@@ -42,13 +42,7 @@ func (v *VersionedPayloadAttestationMessage) String() string {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu:
 		return ""
-	case DataVersionGloas:
-		if v.Gloas == nil {
-			return ""
-		}
-
-		return v.Gloas.String()
-	case DataVersionHeze:
+	case DataVersionGloas, DataVersionHeze:
 		if v.Gloas == nil {
 			return ""
 		}
