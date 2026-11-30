@@ -29,6 +29,7 @@ import (
 	"github.com/goccy/go-yaml"
 	"github.com/golang/snappy"
 	clone "github.com/huandu/go-clone/generic"
+	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
 	require "github.com/stretchr/testify/require"
 )
@@ -221,7 +222,7 @@ func TestConsensusSpec(t *testing.T) {
 		},
 	}
 
-	baseDir := filepath.Join(os.Getenv("CONSENSUS_SPEC_TESTS_DIR"), "tests", "mainnet", "fulu", "ssz_static")
+	baseDir := filepath.Join(os.Getenv("CONSENSUS_SPEC_TESTS_DIR"), "tests", "mainnet", "electra", "ssz_static")
 	for _, test := range tests {
 		dir := filepath.Join(baseDir, test.name, "ssz_random")
 		require.NoError(t, filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
@@ -263,6 +264,11 @@ func TestConsensusSpec(t *testing.T) {
 					require.NoError(t, err)
 					generatedRoot := fmt.Sprintf("{root: '%#x'}\n", string(generatedRootBytes[:]))
 					require.YAMLEq(t, string(specYAMLRoot), generatedRoot)
+
+					// Confirm the merkle tree hashes to the same root, as proofs are generated from it.
+					tree, err := dynssz.GetGlobalDynSsz().GetTree(s2)
+					require.NoError(t, err)
+					require.Equal(t, generatedRootBytes[:], tree.Hash())
 				})
 			}
 

@@ -26,9 +26,10 @@ import (
 
 // FinalizedCheckpointEvent is the data for the finalized checkpoint event.
 type FinalizedCheckpointEvent struct {
-	Block               phase0.Root
-	State               phase0.Root
-	Epoch               phase0.Epoch
+	Block phase0.Root
+	State phase0.Root
+	Epoch phase0.Epoch
+	// ExecutionOptimistic is whether the event includes execution data that has not been fully verified.
 	ExecutionOptimistic bool
 }
 

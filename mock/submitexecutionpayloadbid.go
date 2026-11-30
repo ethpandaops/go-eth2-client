@@ -23,8 +23,3 @@ import (
 func (*Service) SubmitExecutionPayloadBid(_ context.Context, _ *api.SubmitExecutionPayloadBidOpts) error {
 	return nil
 }
-
-// SubmitAgnosticExecutionPayloadBid submits a fork-agnostic execution payload bid.
-func (*Service) SubmitAgnosticExecutionPayloadBid(_ context.Context, _ *api.SubmitAgnosticExecutionPayloadBidOpts) error {
-	return nil
-}

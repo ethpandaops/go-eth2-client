@@ -1,4 +1,4 @@
-// Copyright © 2024 Attestant Limited.
+// Copyright © 2024 - 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -24,6 +24,10 @@ import (
 )
 
 // VersionedAttestation contains a versioned attestation.
+//
+// It has an UnmarshalJSON that reads the attestation as a node sends it, but intentionally no
+// MarshalJSON: json.Marshal emits the struct layout, which carries no fork and no ValidatorIndex,
+// and does not decode back to the same value.
 type VersionedAttestation struct {
 	Version        DataVersion
 	ValidatorIndex *phase0.ValidatorIndex
@@ -40,8 +44,8 @@ type VersionedAttestation struct {
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedAttestation) IsEmpty() bool {
-	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
-		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil
+	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil &&
+		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil
 }
 
 // AggregationBits returns the aggregation bits of the attestation.
