@@ -23,8 +23,9 @@ import (
 // specDynSSZ holds the codec built for one spec snapshot.
 type specDynSSZ struct {
 	mu sync.Mutex
-	// spec identifies the snapshot the codec was built for.
-	spec  uintptr
+	// spec is the snapshot the codec was built for.  Holding the map keeps it
+	// alive, so its address cannot be handed to a later snapshot.
+	spec  map[string]any
 	codec *dynssz.DynSsz
 }
 
@@ -36,15 +37,18 @@ type specDynSSZ struct {
 // the cached spec is cleared and fetched again the map is a new one, and so is
 // the codec.
 func (s *Service) dynSSZForSpec(spec map[string]any) *dynssz.DynSsz {
-	id := reflect.ValueOf(spec).Pointer()
-
 	s.dynSSZ.mu.Lock()
 	defer s.dynSSZ.mu.Unlock()
 
-	if s.dynSSZ.codec == nil || s.dynSSZ.spec != id {
+	if s.dynSSZ.codec == nil || !sameMap(s.dynSSZ.spec, spec) {
 		s.dynSSZ.codec = dynssz.NewDynSsz(spec)
-		s.dynSSZ.spec = id
+		s.dynSSZ.spec = spec
 	}
 
 	return s.dynSSZ.codec
+}
+
+// sameMap reports whether a and b are the same map, rather than equal ones.
+func sameMap(a, b map[string]any) bool {
+	return reflect.ValueOf(a).Pointer() == reflect.ValueOf(b).Pointer()
 }
