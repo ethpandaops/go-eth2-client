@@ -22,6 +22,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
 
@@ -72,6 +73,8 @@ type EventsOpts struct {
 	HeadHandler HeadEventHandlerFunc
 	// HeadV2Handler is a handler for the head_v2 event.
 	HeadV2Handler HeadV2EventHandlerFunc
+	// InclusionListHandler is a handler for the inclusion_list event.
+	InclusionListHandler InclusionListEventHandlerFunc
 	// PayloadAttestationMessageHandler is a handler for the payload_attestation_message event.
 	PayloadAttestationMessageHandler PayloadAttestationMessageEventHandlerFunc
 	// PayloadAttributesHandler is a handler for the payload_attributes event.
@@ -151,6 +154,9 @@ type ExecutionPayloadGossipEventHandlerFunc func(context.Context, *apiv1.Executi
 
 // FastConfirmationEventHandlerFunc is the handler for fast_confirmation events.
 type FastConfirmationEventHandlerFunc func(context.Context, *apiv1.FastConfirmationEvent)
+
+// InclusionListEventHandlerFunc is the handler for inclusion_list events.
+type InclusionListEventHandlerFunc func(context.Context, *heze.SignedInclusionList)
 
 // PayloadAttestationMessageEventHandlerFunc is the handler for payload_attestation_message events.
 type PayloadAttestationMessageEventHandlerFunc func(context.Context, *gloas.PayloadAttestationMessage)
