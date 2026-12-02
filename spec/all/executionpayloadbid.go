@@ -45,6 +45,7 @@ type ExecutionPayloadBid struct {
 	BlobKZGCommitments    []deneb.KZGCommitment
 	ExecutionRequestsRoot phase0.Root
 	InclusionListBits     []byte
+	OmissionClaimsRoot    phase0.Root
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

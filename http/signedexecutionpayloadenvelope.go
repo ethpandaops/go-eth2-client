@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 )
 
 // SignedExecutionPayloadEnvelope fetches a signed execution payload envelope
@@ -41,41 +42,62 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 		return nil, err
 	}
 
-	// All current envelope-bearing forks (Gloas, Heze) reuse the gloas
-	// schema, so the wire bytes always parse into *gloas.SignedExecutionPayloadEnvelope.
-	envelope := &gloas.SignedExecutionPayloadEnvelope{}
 	metadata := metadataFromHeaders(httpResponse.headers)
+	data := &spec.VersionedSignedExecutionPayloadEnvelope{Version: httpResponse.consensusVersion}
 
+	switch httpResponse.consensusVersion {
+	case spec.DataVersionGloas:
+		data.Gloas, err = decodeSignedExecutionPayloadEnvelope(ctx, s, httpResponse, &gloas.SignedExecutionPayloadEnvelope{}, metadata)
+	case spec.DataVersionHeze:
+		data.Heze, err = decodeSignedExecutionPayloadEnvelope(ctx, s, httpResponse, &heze.SignedExecutionPayloadEnvelope{}, metadata)
+	default:
+		err = fmt.Errorf("unhandled consensus version %s", httpResponse.consensusVersion)
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
+		Data:     data,
+		Metadata: metadata,
+	}, nil
+}
+
+// decodeSignedExecutionPayloadEnvelope decodes the response body into envelope, adding any JSON metadata to metadata.
+func decodeSignedExecutionPayloadEnvelope[T any](ctx context.Context,
+	s *Service,
+	httpResponse *httpResponse,
+	envelope T,
+	metadata map[string]any,
+) (
+	T,
+	error,
+) {
 	switch httpResponse.contentType {
 	case ContentTypeSSZ:
 		ds, err := s.dynSSZForRequest(ctx)
 		if err != nil {
-			return nil, err
+			return envelope, err
 		}
 
 		if err := ds.UnmarshalSSZ(envelope, httpResponse.body); err != nil {
-			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
+			return envelope, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
 		}
 	case ContentTypeJSON:
 		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), envelope)
 		if err != nil {
-			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
+			return envelope, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
 		}
 
 		envelope = decoded
 
 		maps.Copy(metadata, jsonMetadata)
 	default:
-		return nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
+		return envelope, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
 	}
 
-	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
-		Data: &spec.VersionedSignedExecutionPayloadEnvelope{
-			Version: httpResponse.consensusVersion,
-			Gloas:   envelope,
-		},
-		Metadata: metadata,
-	}, nil
+	return envelope, nil
 }
 
 // AgnosticSignedExecutionPayloadEnvelope fetches a signed execution payload

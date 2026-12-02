@@ -37,6 +37,7 @@ type executionPayloadBidYAML struct {
 	BlobKZGCommitments    []string `yaml:"blob_kzg_commitments"`
 	ExecutionRequestsRoot string   `yaml:"execution_requests_root"`
 	InclusionListBits     string   `yaml:"inclusion_list_bits"`
+	OmissionClaimsRoot    string   `yaml:"omission_claims_root"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -60,6 +61,7 @@ func (e *ExecutionPayloadBid) MarshalYAML() ([]byte, error) {
 		BlobKZGCommitments:    blobKZGCommitments,
 		ExecutionRequestsRoot: fmt.Sprintf("%#x", e.ExecutionRequestsRoot),
 		InclusionListBits:     fmt.Sprintf("%#x", e.InclusionListBits),
+		OmissionClaimsRoot:    fmt.Sprintf("%#x", e.OmissionClaimsRoot),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

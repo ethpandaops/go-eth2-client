@@ -19,10 +19,12 @@ import (
 
 	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/holiman/uint256"
@@ -72,18 +74,44 @@ func testGloasSignedExecutionPayloadEnvelope() *gloas.SignedExecutionPayloadEnve
 	}
 }
 
+// testHezeSignedExecutionPayloadEnvelope is the gloas test envelope with
+// omission claims, in the Heze schema.
+func testHezeSignedExecutionPayloadEnvelope() *heze.SignedExecutionPayloadEnvelope {
+	g := testGloasSignedExecutionPayloadEnvelope()
+
+	return &heze.SignedExecutionPayloadEnvelope{
+		Message: &heze.ExecutionPayloadEnvelope{
+			Payload:               g.Message.Payload,
+			ExecutionRequests:     g.Message.ExecutionRequests,
+			BuilderIndex:          g.Message.BuilderIndex,
+			BeaconBlockRoot:       g.Message.BeaconBlockRoot,
+			ParentBeaconBlockRoot: g.Message.ParentBeaconBlockRoot,
+			OmissionClaims: []*heze.OmissionClaim{
+				{TransactionHash: phase0.Hash32{0x21}, EvaluationIndex: 0},
+				{TransactionHash: phase0.Hash32{0x22}, EvaluationIndex: 1},
+			},
+		},
+		Signature: g.Signature,
+	}
+}
+
+type signedExecutionPayloadEnvelopeContentsView interface {
+	MarshalSSZ() ([]byte, error)
+	HashTreeRoot() ([32]byte, error)
+}
+
 // signedExecutionPayloadEnvelopeContentsTests enumerates the versions the
 // agnostic SignedExecutionPayloadEnvelopeContents must be wire-compatible
-// with. Gloas and Heze share the gloas view.
+// with.
 func signedExecutionPayloadEnvelopeContentsTests() []struct {
 	name    string
 	version version.DataVersion
-	view    *apiv1gloas.SignedExecutionPayloadEnvelopeContents
+	view    signedExecutionPayloadEnvelopeContentsView
 } {
 	return []struct {
 		name    string
 		version version.DataVersion
-		view    *apiv1gloas.SignedExecutionPayloadEnvelopeContents
+		view    signedExecutionPayloadEnvelopeContentsView
 	}{
 		{
 			name:    "Gloas",
@@ -97,8 +125,8 @@ func signedExecutionPayloadEnvelopeContentsTests() []struct {
 		{
 			name:    "Heze",
 			version: version.DataVersionHeze,
-			view: &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
-				SignedExecutionPayloadEnvelope: testGloasSignedExecutionPayloadEnvelope(),
+			view: &apiv1heze.SignedExecutionPayloadEnvelopeContents{
+				SignedExecutionPayloadEnvelope: testHezeSignedExecutionPayloadEnvelope(),
 				KZGProofs:                      testKZGProofs(),
 				Blobs:                          testBlobs(),
 			},

@@ -19,6 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -26,8 +27,7 @@ import (
 )
 
 // ExecutionPayloadEnvelope is a fork-agnostic execution payload envelope
-// (EIP-7732 and later). Currently only gloas defines this container; later
-// forks that share the schema will reuse the gloas view.
+// (EIP-7732 and later). OmissionClaims is only populated from Heze on.
 type ExecutionPayloadEnvelope struct {
 	Version               version.DataVersion
 	Payload               *ExecutionPayload
@@ -35,14 +35,17 @@ type ExecutionPayloadEnvelope struct {
 	BuilderIndex          gloas.BuilderIndex
 	BeaconBlockRoot       phase0.Root
 	ParentBeaconBlockRoot phase0.Root
+	OmissionClaims        []*heze.OmissionClaim
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
 func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
 	switch e.Version {
-	case version.DataVersionGloas, version.DataVersionHeze:
+	case version.DataVersionGloas:
 		return (*gloas.ExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionHeze:
+		return (*heze.ExecutionPayloadEnvelope)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionPayloadEnvelope: unsupported version %d", e.Version)
 	}

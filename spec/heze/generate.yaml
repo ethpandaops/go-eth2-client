@@ -19,3 +19,9 @@ types:
     output: signedexecutionpayloadbid_ssz.go
   - name: SignedInclusionList
     output: signedinclusionlist_ssz.go
+  - name: OmissionClaim
+    output: omissionclaim_ssz.go
+  - name: ExecutionPayloadEnvelope
+    output: executionpayloadenvelope_ssz.go
+  - name: SignedExecutionPayloadEnvelope
+    output: signedexecutionpayloadenvelope_ssz.go

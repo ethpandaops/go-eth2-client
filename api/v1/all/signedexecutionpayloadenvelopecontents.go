@@ -18,6 +18,7 @@ import (
 	"fmt"
 
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	specall "github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -28,8 +29,7 @@ import (
 // SignedExecutionPayloadEnvelopeContents is the fork-agnostic stateless
 // request body for publishing an execution payload envelope: the signed
 // envelope together with the blob sidecar data (KZG cell proofs and blobs).
-// Envelopes exist as a wire type from Gloas onwards; later forks that share
-// the schema reuse the gloas view.
+// Envelopes exist as a wire type from Gloas onwards.
 type SignedExecutionPayloadEnvelopeContents struct {
 	Version                        version.DataVersion
 	SignedExecutionPayloadEnvelope *specall.SignedExecutionPayloadEnvelope
@@ -41,8 +41,10 @@ type SignedExecutionPayloadEnvelopeContents struct {
 // descriptor for the active Version.
 func (s *SignedExecutionPayloadEnvelopeContents) viewType() (any, error) {
 	switch s.Version {
-	case version.DataVersionGloas, version.DataVersionHeze:
+	case version.DataVersionGloas:
 		return (*apiv1gloas.SignedExecutionPayloadEnvelopeContents)(nil), nil
+	case version.DataVersionHeze:
+		return (*apiv1heze.SignedExecutionPayloadEnvelopeContents)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedExecutionPayloadEnvelopeContents: unsupported version %d", s.Version)
 	}
@@ -156,6 +158,8 @@ func signedExecutionPayloadEnvelopeContentsVersion(view any) (version.DataVersio
 	switch view.(type) {
 	case *apiv1gloas.SignedExecutionPayloadEnvelopeContents:
 		return version.DataVersionGloas, nil
+	case *apiv1heze.SignedExecutionPayloadEnvelopeContents:
+		return version.DataVersionHeze, nil
 	default:
 		return version.DataVersionUnknown,
 			fmt.Errorf("SignedExecutionPayloadEnvelopeContents: unsupported view type %T", view)

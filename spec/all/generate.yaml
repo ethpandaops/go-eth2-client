@@ -130,12 +130,14 @@ types:
     view-only: true
     views:
       - ../gloas.ExecutionPayloadEnvelope
+      - ../heze.ExecutionPayloadEnvelope
 
   - name: SignedExecutionPayloadEnvelope
     output: signedexecutionpayloadenvelope_ssz.go
     view-only: true
     views:
       - ../gloas.SignedExecutionPayloadEnvelope
+      - ../heze.SignedExecutionPayloadEnvelope
 
   - name: ExecutionRequests
     output: executionrequests_ssz.go

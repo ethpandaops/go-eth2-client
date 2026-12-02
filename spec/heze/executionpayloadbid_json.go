@@ -41,6 +41,7 @@ type executionPayloadBidJSON struct {
 	BlobKZGCommitments    []string `json:"blob_kzg_commitments"`
 	ExecutionRequestsRoot string   `json:"execution_requests_root"`
 	InclusionListBits     string   `json:"inclusion_list_bits"`
+	OmissionClaimsRoot    string   `json:"omission_claims_root"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -64,6 +65,7 @@ func (e *ExecutionPayloadBid) MarshalJSON() ([]byte, error) {
 		BlobKZGCommitments:    blobKZGCommitments,
 		ExecutionRequestsRoot: fmt.Sprintf("%#x", e.ExecutionRequestsRoot),
 		InclusionListBits:     fmt.Sprintf("%#x", e.InclusionListBits),
+		OmissionClaimsRoot:    fmt.Sprintf("%#x", e.OmissionClaimsRoot),
 	})
 }
 
@@ -209,6 +211,19 @@ func (e *ExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 		return errors.Wrap(err, "invalid inclusion list bits")
 	}
 	e.InclusionListBits = inclusionListBits
+
+	// Omission claims root
+	if data.OmissionClaimsRoot == "" {
+		return errors.New("omission claims root missing")
+	}
+	omissionClaimsRoot, err := hex.DecodeString(strings.TrimPrefix(data.OmissionClaimsRoot, "0x"))
+	if err != nil {
+		return errors.Wrap(err, "invalid omission claims root")
+	}
+	if len(omissionClaimsRoot) != phase0.RootLength {
+		return fmt.Errorf("incorrect length %d for omission claims root", len(omissionClaimsRoot))
+	}
+	copy(e.OmissionClaimsRoot[:], omissionClaimsRoot)
 
 	return nil
 }

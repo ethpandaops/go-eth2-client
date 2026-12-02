@@ -39,6 +39,7 @@ type ExecutionPayloadBid struct {
 	BlobKZGCommitments    []deneb.KZGCommitment      `ssz-index:"10" ssz-type:"progressive-list"`
 	ExecutionRequestsRoot phase0.Root                `ssz-index:"11"`
 	InclusionListBits     []byte                     `ssz-index:"12" dynssz-size:"INCLUSION_LIST_COMMITTEE_SIZE/8" ssz-size:"2"`
+	OmissionClaimsRoot    phase0.Root                `ssz-index:"13"`
 }
 
 // String returns a string version of the structure.

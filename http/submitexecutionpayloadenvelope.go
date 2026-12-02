@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	apiv2 "github.com/ethpandaops/go-eth2-client/api/v2"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
@@ -57,14 +58,23 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 	var contents any
 
 	switch versioned.Version {
-	case spec.DataVersionGloas, spec.DataVersionHeze:
-		// All current envelope-bearing forks (Gloas, Heze) reuse the gloas schema.
+	case spec.DataVersionGloas:
 		if versioned.Gloas == nil {
 			return errors.Join(errors.New("no gloas envelope supplied"), client.ErrInvalidOptions)
 		}
 
 		contents = &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
 			SignedExecutionPayloadEnvelope: versioned.Gloas,
+			KZGProofs:                      nonNilKZGProofs(opts.KZGProofs),
+			Blobs:                          nonNilBlobs(opts.Blobs),
+		}
+	case spec.DataVersionHeze:
+		if versioned.Heze == nil {
+			return errors.Join(errors.New("no heze envelope supplied"), client.ErrInvalidOptions)
+		}
+
+		contents = &apiv1heze.SignedExecutionPayloadEnvelopeContents{
+			SignedExecutionPayloadEnvelope: versioned.Heze,
 			KZGProofs:                      nonNilKZGProofs(opts.KZGProofs),
 			Blobs:                          nonNilBlobs(opts.Blobs),
 		}
