@@ -1,4 +1,4 @@
-// Copyright © 2021 - 2025 Attestant Limited.
+// Copyright © 2021 - 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -24,7 +24,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
 	"github.com/ethpandaops/go-eth2-client/spec"
-	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
@@ -293,20 +292,6 @@ func (s *Erroring) SubmitAttestations(ctx context.Context, attestations *api.Sub
 	return next.SubmitAttestations(ctx, attestations)
 }
 
-// SubmitAttesterSlashingV2 submits a versioned attester slashing.
-func (s *Erroring) SubmitAttesterSlashingV2(ctx context.Context, opts *api.SubmitAttesterSlashingOpts) error {
-	if err := s.maybeError(ctx); err != nil {
-		return err
-	}
-
-	next, isNext := s.next.(consensusclient.AttesterSlashingSubmitterV2)
-	if !isNext {
-		return fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
-	}
-
-	return next.SubmitAttesterSlashingV2(ctx, opts)
-}
-
 // SubmitProposalPreparations submits proposal preparations.
 func (s *Erroring) SubmitProposalPreparations(ctx context.Context, preparations []*apiv1.ProposalPreparation) error {
 	if err := s.maybeError(ctx); err != nil {
@@ -564,25 +549,6 @@ func (s *Erroring) BeaconState(ctx context.Context,
 	return next.BeaconState(ctx, opts)
 }
 
-// AgnosticBeaconState fetches a fork-agnostic beacon state.
-func (s *Erroring) AgnosticBeaconState(ctx context.Context,
-	opts *api.BeaconStateOpts,
-) (
-	*api.Response[*all.BeaconState],
-	error,
-) {
-	if err := s.maybeError(ctx); err != nil {
-		return nil, err
-	}
-
-	next, isNext := s.next.(consensusclient.BeaconStateProvider)
-	if !isNext {
-		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
-	}
-
-	return next.AgnosticBeaconState(ctx, opts)
-}
-
 // Events feeds requested events with the given topics to the supplied handler.
 func (s *Erroring) Events(ctx context.Context, opts *api.EventsOpts) error {
 	if err := s.maybeError(ctx); err != nil {
@@ -728,6 +694,25 @@ func (s *Erroring) ProposerDuties(ctx context.Context,
 	}
 
 	return next.ProposerDuties(ctx, opts)
+}
+
+// ProposerDutiesV2 obtains proposer duties for the given epoch using the v2 API.
+func (s *Erroring) ProposerDutiesV2(ctx context.Context,
+	opts *api.ProposerDutiesOpts,
+) (
+	*api.Response[[]*apiv1.ProposerDuty],
+	error,
+) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+
+	next, isNext := s.next.(consensusclient.ProposerDutiesV2Provider)
+	if !isNext {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.ProposerDutiesV2(ctx, opts)
 }
 
 // SyncCommittee fetches the sync committee for the given state.
@@ -960,25 +945,6 @@ func (s *Erroring) SignedBeaconBlock(ctx context.Context,
 	return next.SignedBeaconBlock(ctx, opts)
 }
 
-// AgnosticSignedBeaconBlock fetches a fork-agnostic signed beacon block.
-func (s *Erroring) AgnosticSignedBeaconBlock(ctx context.Context,
-	opts *api.SignedBeaconBlockOpts,
-) (
-	*api.Response[*all.SignedBeaconBlock],
-	error,
-) {
-	if err := s.maybeError(ctx); err != nil {
-		return nil, err
-	}
-
-	next, isNext := s.next.(consensusclient.SignedBeaconBlockProvider)
-	if !isNext {
-		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
-	}
-
-	return next.AgnosticSignedBeaconBlock(ctx, opts)
-}
-
 // Blobs fetches the blobs given a block ID.
 func (s *Erroring) Blobs(ctx context.Context,
 	opts *api.BlobsOpts,
@@ -1053,25 +1019,6 @@ func (s *Erroring) ForkChoice(ctx context.Context,
 	}
 
 	return next.ForkChoice(ctx, opts)
-}
-
-// ForkChoiceV2 fetches the node's current fork choice context, with one node per (block root, payload status) pair.
-func (s *Erroring) ForkChoiceV2(ctx context.Context,
-	opts *api.ForkChoiceOpts,
-) (
-	*api.Response[*apiv1.ForkChoiceV2],
-	error,
-) {
-	if err := s.maybeError(ctx); err != nil {
-		return nil, err
-	}
-
-	next, isNext := s.next.(consensusclient.ForkChoiceV2Provider)
-	if !isNext {
-		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
-	}
-
-	return next.ForkChoiceV2(ctx, opts)
 }
 
 // AttestationRewards provides rewards to the given validators for attesting.
@@ -1167,4 +1114,159 @@ func (s *Erroring) PendingDeposits(ctx context.Context,
 	}
 
 	return next.PendingDeposits(ctx, opts)
+}
+
+// SignedExecutionPayloadEnvelope fetches a signed execution payload envelope given a block ID.
+func (s *Erroring) SignedExecutionPayloadEnvelope(ctx context.Context,
+	opts *api.SignedExecutionPayloadEnvelopeOpts,
+) (
+	*api.Response[*spec.VersionedSignedExecutionPayloadEnvelope],
+	error,
+) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+
+	next, isNext := s.next.(consensusclient.ExecutionPayloadProvider)
+	if !isNext {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.SignedExecutionPayloadEnvelope(ctx, opts)
+}
+
+// SubmitExecutionPayloadBid submits an execution payload bid.
+func (s *Erroring) SubmitExecutionPayloadBid(ctx context.Context, opts *api.SubmitExecutionPayloadBidOpts) error {
+	if err := s.maybeError(ctx); err != nil {
+		return err
+	}
+
+	next, isNext := s.next.(consensusclient.ExecutionPayloadBidSubmitter)
+	if !isNext {
+		return fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.SubmitExecutionPayloadBid(ctx, opts)
+}
+
+// SubmitProposerPreferences submits signed proposer preferences.
+func (s *Erroring) SubmitProposerPreferences(ctx context.Context, opts *api.SubmitProposerPreferencesOpts) error {
+	if err := s.maybeError(ctx); err != nil {
+		return err
+	}
+	next, ok := s.next.(consensusclient.ProposerPreferencesSubmitter)
+	if !ok {
+		return fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.SubmitProposerPreferences(ctx, opts)
+}
+
+// SubmitExecutionPayloadEnvelope submits a signed execution payload envelope.
+func (s *Erroring) SubmitExecutionPayloadEnvelope(ctx context.Context, opts *api.SubmitExecutionPayloadEnvelopeOpts) error {
+	if err := s.maybeError(ctx); err != nil {
+		return err
+	}
+
+	next, isNext := s.next.(consensusclient.ExecutionPayloadEnvelopeSubmitter)
+	if !isNext {
+		return fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.SubmitExecutionPayloadEnvelope(ctx, opts)
+}
+
+// EPBSProposal fetches an ePBS proposal for signing.
+func (s *Erroring) EPBSProposal(ctx context.Context,
+	opts *api.EPBSProposalOpts,
+) (
+	*api.Response[*api.VersionedEPBSProposal],
+	error,
+) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+
+	next, isNext := s.next.(consensusclient.EPBSProposalProvider)
+	if !isNext {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.EPBSProposal(ctx, opts)
+}
+
+// ExecutionPayloadEnvelope obtains the cached execution payload envelope for the
+// given slot and beacon block root.
+func (s *Erroring) ExecutionPayloadEnvelope(ctx context.Context,
+	opts *api.ExecutionPayloadEnvelopeOpts,
+) (
+	*api.Response[*spec.VersionedExecutionPayloadEnvelope],
+	error,
+) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+
+	next, isNext := s.next.(consensusclient.ExecutionPayloadEnvelopeProvider)
+	if !isNext {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.ExecutionPayloadEnvelope(ctx, opts)
+}
+
+// PTCDuties obtains payload timeliness committee duties.
+func (s *Erroring) PTCDuties(ctx context.Context, opts *api.PTCDutiesOpts) (*api.Response[[]*apiv1.PTCDuty], error) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+	next, ok := s.next.(consensusclient.PTCDutiesProvider)
+	if !ok {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.PTCDuties(ctx, opts)
+}
+
+// PayloadAttestationData obtains payload attestation data.
+func (s *Erroring) PayloadAttestationData(ctx context.Context,
+	opts *api.PayloadAttestationDataOpts,
+) (*api.Response[*spec.VersionedPayloadAttestationData], error) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+	next, ok := s.next.(consensusclient.PayloadAttestationDataProvider)
+	if !ok {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.PayloadAttestationData(ctx, opts)
+}
+
+// PayloadAttestationPool obtains the payload attestation pool.
+func (s *Erroring) PayloadAttestationPool(ctx context.Context,
+	opts *api.PayloadAttestationPoolOpts,
+) (*api.Response[[]*spec.VersionedPayloadAttestation], error) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+	next, ok := s.next.(consensusclient.PayloadAttestationPoolProvider)
+	if !ok {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.PayloadAttestationPool(ctx, opts)
+}
+
+// SubmitPayloadAttestationMessages submits payload attestation messages.
+func (s *Erroring) SubmitPayloadAttestationMessages(ctx context.Context, opts *api.SubmitPayloadAttestationMessagesOpts) error {
+	if err := s.maybeError(ctx); err != nil {
+		return err
+	}
+	next, ok := s.next.(consensusclient.PayloadAttestationMessagesSubmitter)
+	if !ok {
+		return fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.SubmitPayloadAttestationMessages(ctx, opts)
 }

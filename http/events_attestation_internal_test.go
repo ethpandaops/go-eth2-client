@@ -17,6 +17,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ethpandaops/go-eth2-client/internal/eventtopic"
+	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/stretchr/testify/require"
 )
@@ -61,7 +63,7 @@ func TestIsSingleAttestationPayload(t *testing.T) {
 	}
 }
 
-func TestParseSingleAttestationEvent(t *testing.T) {
+func TestSingleAttestationEventDecode(t *testing.T) {
 	data := `"data":{"slot":"4070","index":"0","beacon_block_root":"0x1111111111111111111111111111111111111111111111111111111111111111","source":{"epoch":"125","root":"0x2222222222222222222222222222222222222222222222222222222222222222"},"target":{"epoch":"127","root":"0x3333333333333333333333333333333333333333333333333333333333333333"}}`
 	single := func(signatureBytes int) string {
 		return `{"committee_index":"3","attester_index":"8123",` + data + `,"signature":"0x` + strings.Repeat("ab", signatureBytes) + `"}`
@@ -80,7 +82,7 @@ func TestParseSingleAttestationEvent(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			attestation, err := parseSingleAttestationEvent([]byte(tt.input))
+			attestation, err := eventtopic.Lookup[electra.SingleAttestation]().Decode([]byte(tt.input))
 			if tt.err {
 				require.Error(t, err)
 

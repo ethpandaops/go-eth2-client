@@ -35,9 +35,12 @@ import (
 )
 
 // defaultUserAgent is sent with requests if no other user agent has been supplied.
-const defaultUserAgent = "go-eth2-client/0.29.0"
+const defaultUserAgent = "go-eth2-client/0.30.3"
 
 // post sends an HTTP post request and returns the body.
+//
+// The response body is not bounded, matching get().  An endpoint that wants a
+// bound passes it through postWithResponseLimit, as EPBSProposal does.
 func (s *Service) post(ctx context.Context,
 	endpoint string,
 	query string,
@@ -45,6 +48,22 @@ func (s *Service) post(ctx context.Context,
 	body io.Reader,
 	contentType ContentType,
 	headers map[string]string,
+) (
+	*httpResponse,
+	error,
+) {
+	return s.postWithResponseLimit(ctx, endpoint, query, opts, body, contentType, headers, 0)
+}
+
+// postWithResponseLimit sends an HTTP POST request and bounds its response body when requested.
+func (s *Service) postWithResponseLimit(ctx context.Context,
+	endpoint string,
+	query string,
+	opts *api.CommonOpts,
+	body io.Reader,
+	contentType ContentType,
+	headers map[string]string,
+	responseLimit int,
 ) (
 	*httpResponse,
 	error,
@@ -89,7 +108,7 @@ func (s *Service) post(ctx context.Context,
 
 	s.addExtraHeaders(req)
 	req.Header.Set("Content-Type", contentType.MediaType())
-	// Always take response of POST in JSON, as it's generally small.
+	// POST defaults to JSON responses; endpoint headers may negotiate another encoding.
 	req.Header.Set("Accept", "application/json")
 
 	for k, v := range headers {
@@ -126,7 +145,7 @@ func (s *Service) post(ctx context.Context,
 	}
 	populateHeaders(res, resp)
 
-	res.body, err = io.ReadAll(resp.Body)
+	res.body, err = readResponseBody(resp.Body, responseLimit)
 	if err != nil {
 		switch {
 		case errors.Is(err, context.Canceled):
@@ -227,14 +246,42 @@ type httpResponse struct {
 	body             []byte
 }
 
+func readResponseBody(body io.Reader, limit int) ([]byte, error) {
+	if limit <= 0 {
+		return io.ReadAll(body)
+	}
+
+	data, err := io.ReadAll(io.LimitReader(body, int64(limit)+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > limit {
+		return nil, fmt.Errorf("response body exceeds %d bytes", limit)
+	}
+
+	return data, nil
+}
+
 // get sends an HTTP get request and returns the response.
-//
-//nolint:revive
 func (s *Service) get(ctx context.Context,
 	endpoint string,
 	query string,
 	opts *api.CommonOpts,
 	supportsSSZ bool,
+) (
+	*httpResponse,
+	error,
+) {
+	return s.getWithResponseLimit(ctx, endpoint, query, opts, supportsSSZ, 0)
+}
+
+//nolint:revive
+func (s *Service) getWithResponseLimit(ctx context.Context,
+	endpoint string,
+	query string,
+	opts *api.CommonOpts,
+	supportsSSZ bool,
+	responseLimit int,
 ) (
 	*httpResponse,
 	error,
@@ -308,7 +355,7 @@ func (s *Service) get(ctx context.Context,
 	// require the calling function to be aware that it needs to close the body
 	// once it is done with it.  To avoid that complexity, we read here and store the
 	// body as a byte array.
-	res.body, err = io.ReadAll(resp.Body)
+	res.body, err = readResponseBody(resp.Body, responseLimit)
 	if err != nil {
 		switch {
 		case errors.Is(err, context.Canceled):

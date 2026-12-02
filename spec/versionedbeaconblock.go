@@ -1,4 +1,4 @@
-// Copyright © 2021 - 2024 Attestant Limited.
+// Copyright © 2021 - 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -44,8 +44,8 @@ type VersionedBeaconBlock struct {
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedBeaconBlock) IsEmpty() bool {
-	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
-		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil &&
+		v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
 }
 
 // Slot returns the slot of the beacon block.
@@ -117,6 +117,8 @@ func (v *VersionedBeaconBlock) Slot() (phase0.Slot, error) {
 }
 
 // RandaoReveal returns the RANDAO reveal of the beacon block.
+//
+//nolint:gocyclo
 func (v *VersionedBeaconBlock) RandaoReveal() (phase0.BLSSignature, error) {
 	switch v.Version {
 	case DataVersionPhase0:
@@ -222,6 +224,8 @@ func (v *VersionedBeaconBlock) RandaoReveal() (phase0.BLSSignature, error) {
 }
 
 // Graffiti returns the graffiti of the beacon block.
+//
+//nolint:gocyclo
 func (v *VersionedBeaconBlock) Graffiti() ([32]byte, error) {
 	switch v.Version {
 	case DataVersionPhase0:
@@ -463,6 +467,8 @@ func (v *VersionedBeaconBlock) Root() (phase0.Root, error) {
 }
 
 // BodyRoot returns the body root of the beacon block.
+//
+//nolint:gocyclo
 func (v *VersionedBeaconBlock) BodyRoot() (phase0.Root, error) {
 	switch v.Version {
 	case DataVersionPhase0:
@@ -704,6 +710,8 @@ func (v *VersionedBeaconBlock) StateRoot() (phase0.Root, error) {
 }
 
 // Attestations returns the attestations of the beacon block.
+//
+//nolint:gocyclo
 func (v *VersionedBeaconBlock) Attestations() ([]VersionedAttestation, error) {
 	switch v.Version {
 	case DataVersionPhase0:
@@ -852,6 +860,8 @@ func (v *VersionedBeaconBlock) Attestations() ([]VersionedAttestation, error) {
 }
 
 // AttesterSlashings returns the attester slashings of the beacon block.
+//
+//nolint:gocyclo
 func (v *VersionedBeaconBlock) AttesterSlashings() ([]VersionedAttesterSlashing, error) {
 	switch v.Version {
 	case DataVersionPhase0:
@@ -1000,6 +1010,8 @@ func (v *VersionedBeaconBlock) AttesterSlashings() ([]VersionedAttesterSlashing,
 }
 
 // ProposerSlashings returns the proposer slashings of the beacon block.
+//
+//nolint:gocyclo
 func (v *VersionedBeaconBlock) ProposerSlashings() ([]*phase0.ProposerSlashing, error) {
 	switch v.Version {
 	case DataVersionPhase0:
@@ -1102,7 +1114,6 @@ func (v *VersionedBeaconBlock) SignedExecutionPayloadBid() (*VersionedSignedExec
 			Version: DataVersionHeze,
 			Heze:    v.Heze.Body.SignedExecutionPayloadBid,
 		}, nil
-
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Body == nil {
 			return nil, errors.New("no heze block")

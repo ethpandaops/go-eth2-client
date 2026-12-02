@@ -23,10 +23,6 @@ import (
 )
 
 // VersionedSignedBlindedProposal contains a versioned signed blinded proposal.
-//
-// Gloas and later hard forks do not have blinded proposals: EIP-7732 delivers
-// the execution payload as a standalone ExecutionPayloadEnvelope, so the
-// beacon block itself never carries a payload header that could be blinded.
 type VersionedSignedBlindedProposal struct {
 	Version   spec.DataVersion
 	Bellatrix *apiv1bellatrix.SignedBlindedBeaconBlock

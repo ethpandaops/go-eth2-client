@@ -1,4 +1,4 @@
-// Copyright © 2021 - 2023 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -11,112 +11,58 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// Package version re-exports the data and builder versions of the spec
+// package. The versions are defined in spec, as they are upstream; this package
+// only exists so that code written against the fork's earlier layout, in which
+// they lived here, keeps compiling.
 package version
 
 import (
-	"fmt"
-	"strings"
+	"github.com/ethpandaops/go-eth2-client/spec"
 )
 
-// DataVersion defines the spec version of the data in a response.
-type DataVersion uint64
+type (
+	// BuilderVersion defines the builder spec version.
+	BuilderVersion = spec.BuilderVersion
+	// DataVersion defines the spec version of the data in a response.
+	DataVersion = spec.DataVersion
+)
 
 const (
 	// DataVersionUnknown is an unknown data version.
-	DataVersionUnknown DataVersion = iota
+	DataVersionUnknown = spec.DataVersionUnknown
 	// DataVersionPhase0 is data applicable for the initial release of the beacon chain.
-	DataVersionPhase0
+	DataVersionPhase0 = spec.DataVersionPhase0
 	// DataVersionAltair is data applicable for the Altair release of the beacon chain.
-	DataVersionAltair
+	DataVersionAltair = spec.DataVersionAltair
 	// DataVersionBellatrix is data applicable for the Bellatrix release of the beacon chain.
-	DataVersionBellatrix
+	DataVersionBellatrix = spec.DataVersionBellatrix
 	// DataVersionCapella is data applicable for the Capella release of the beacon chain.
-	DataVersionCapella
+	DataVersionCapella = spec.DataVersionCapella
 	// DataVersionDeneb is data applicable for the Deneb release of the beacon chain.
-	DataVersionDeneb
+	DataVersionDeneb = spec.DataVersionDeneb
 	// DataVersionElectra is data applicable for the Electra release of the beacon chain.
-	DataVersionElectra
+	DataVersionElectra = spec.DataVersionElectra
 	// DataVersionFulu is data applicable for the Fulu release of the beacon chain.
-	DataVersionFulu
+	DataVersionFulu = spec.DataVersionFulu
 	// DataVersionGloas is data applicable for the Gloas release of the beacon chain.
-	DataVersionGloas
+	DataVersionGloas = spec.DataVersionGloas
 	// DataVersionHeze is data applicable for the Heze release of the beacon chain.
-	DataVersionHeze
+	DataVersionHeze = spec.DataVersionHeze
 	// DataVersionPQ is data applicable for the post-quantum fork of the beacon chain.
-	DataVersionPQ
+	DataVersionPQ = spec.DataVersionPQ
+
+	// BuilderVersionV1 is applicable for the V1 release of the builder spec.
+	BuilderVersionV1 = spec.BuilderVersionV1
 )
-
-var dataVersionStrings = [...]string{
-	"unknown",
-	"phase0",
-	"altair",
-	"bellatrix",
-	"capella",
-	"deneb",
-	"electra",
-	"fulu",
-	"gloas",
-	"heze",
-	"pq",
-}
-
-var dataVersionMap = map[string]DataVersion{
-	`"phase0"`:    DataVersionPhase0,
-	`"altair"`:    DataVersionAltair,
-	`"bellatrix"`: DataVersionBellatrix,
-	`"capella"`:   DataVersionCapella,
-	`"deneb"`:     DataVersionDeneb,
-	`"electra"`:   DataVersionElectra,
-	`"fulu"`:      DataVersionFulu,
-	`"gloas"`:     DataVersionGloas,
-	`"heze"`:      DataVersionHeze,
-	`"pq"`:        DataVersionPQ,
-}
-
-// MarshalJSON implements json.Marshaler.
-func (d *DataVersion) MarshalJSON() ([]byte, error) {
-	return fmt.Appendf(nil, "%q", dataVersionStrings[*d]), nil
-}
-
-// UnmarshalJSON implements json.Unmarshaler.
-func (d *DataVersion) UnmarshalJSON(input []byte) error {
-	lower := strings.ToLower(string(input))
-
-	version, ok := dataVersionMap[lower]
-	if !ok {
-		return fmt.Errorf("unrecognised data version %s", string(input))
-	}
-
-	*d = version
-
-	return nil
-}
-
-// String returns a string representation of the struct.
-func (d DataVersion) String() string {
-	if int(d) >= len(dataVersionStrings) {
-		return "unknown"
-	}
-
-	return dataVersionStrings[d]
-}
 
 // DataVersionFromString turns a fork string into a DataVersion
 // returns an error if the fork is not recognized.
 func DataVersionFromString(fork string) (DataVersion, error) {
-	var version DataVersion
-
-	return version, version.UnmarshalJSON(fmt.Appendf(nil, "\"%v\"", fork))
+	return spec.DataVersionFromString(fork)
 }
 
 // AddDataVersionAlias adds an alias for a data version.
 func AddDataVersionAlias(alias string, version DataVersion) error {
-	key := fmt.Sprintf("\"%v\"", strings.ToLower(alias))
-	if _, ok := dataVersionMap[key]; ok {
-		return fmt.Errorf("alias %s already exists", alias)
-	}
-
-	dataVersionMap[key] = version
-
-	return nil
+	return spec.AddDataVersionAlias(alias, version)
 }

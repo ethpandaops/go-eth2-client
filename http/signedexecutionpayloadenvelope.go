@@ -1,4 +1,4 @@
-// Copyright © 2020 - 2024 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -23,9 +23,9 @@ import (
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
-	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	dynssz "github.com/pk910/dynamic-ssz"
 )
 
 // SignedExecutionPayloadEnvelope fetches a signed execution payload envelope
@@ -42,48 +42,38 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 		return nil, err
 	}
 
-	metadata := metadataFromHeaders(httpResponse.headers)
+	return s.signedExecutionPayloadEnvelopeFromResponse(ctx, httpResponse)
+}
+
+// signedExecutionPayloadEnvelopeFromResponse decodes a fetched signed envelope
+// response.  It is separate from the fetch so that both encodings, and the
+// empty-response guard, stay testable without a node serving the endpoint.
+func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context,
+	httpResponse *httpResponse,
+) (
+	*api.Response[*spec.VersionedSignedExecutionPayloadEnvelope],
+	error,
+) {
 	versioned := &spec.VersionedSignedExecutionPayloadEnvelope{Version: httpResponse.consensusVersion}
 
-	var envelope any
+	var (
+		metadata map[string]any
+		err      error
+	)
 
+	// PQ has an envelope of its own; Gloas and Heze share the gloas container.
 	if httpResponse.consensusVersion == spec.DataVersionPQ {
-		versioned.PQ = &pq.SignedExecutionPayloadEnvelope{}
-		envelope = versioned.PQ
+		versioned.PQ, metadata, err = decodeSignedExecutionPayloadEnvelope[pq.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
 	} else {
-		versioned.Gloas = &gloas.SignedExecutionPayloadEnvelope{}
-		envelope = versioned.Gloas
+		versioned.Gloas, metadata, err = decodeSignedExecutionPayloadEnvelope[gloas.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
 	}
 
-	switch httpResponse.contentType {
-	case ContentTypeSSZ:
-		ds, err := s.dynSSZForRequest(ctx)
-		if err != nil {
-			return nil, err
-		}
-
-		if err := ds.UnmarshalSSZ(envelope, httpResponse.body); err != nil {
-			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
-		}
-	case ContentTypeJSON:
-		var (
-			jsonMetadata map[string]any
-			err          error
-		)
-
-		if versioned.PQ != nil {
-			versioned.PQ, jsonMetadata, err = decodeJSONResponse(bytes.NewReader(httpResponse.body), versioned.PQ)
-		} else {
-			versioned.Gloas, jsonMetadata, err = decodeJSONResponse(bytes.NewReader(httpResponse.body), versioned.Gloas)
-		}
-
-		if err != nil {
-			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
-		}
-
-		maps.Copy(metadata, jsonMetadata)
-	default:
-		return nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
+	if err != nil {
+		return nil, err
 	}
 
 	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
@@ -92,58 +82,63 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 	}, nil
 }
 
-// AgnosticSignedExecutionPayloadEnvelope fetches a signed execution payload
-// envelope and decodes it directly into a fork-agnostic
-// *all.SignedExecutionPayloadEnvelope. The Version is set from the consensus
-// version header before unmarshaling so the union type's view-aware codec
-// dispatches into the correct fork's schema. No intermediate copy.
-func (s *Service) AgnosticSignedExecutionPayloadEnvelope(ctx context.Context,
-	opts *api.SignedExecutionPayloadEnvelopeOpts,
+// decodeSignedExecutionPayloadEnvelope decodes a signed envelope response into T.
+func decodeSignedExecutionPayloadEnvelope[T any](ctx context.Context,
+	s *Service,
+	httpResponse *httpResponse,
 ) (
-	*api.Response[*all.SignedExecutionPayloadEnvelope],
+	*T,
+	map[string]any,
 	error,
 ) {
-	httpResponse, err := s.fetchSignedExecutionPayloadEnvelope(ctx, opts)
-	if err != nil {
-		return nil, err
-	}
-
-	envelope := &all.SignedExecutionPayloadEnvelope{Version: httpResponse.consensusVersion}
+	envelope := new(T)
 	metadata := metadataFromHeaders(httpResponse.headers)
 
 	switch httpResponse.contentType {
 	case ContentTypeSSZ:
 		ds, err := s.dynSSZForRequest(ctx)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 
-		if err := envelope.UnmarshalSSZDyn(ds, httpResponse.body); err != nil {
-			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
+		if err := ds.UnmarshalSSZ(envelope, httpResponse.body); err != nil {
+			return nil, nil, errors.Join(
+				fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion),
+				err,
+			)
 		}
 	case ContentTypeJSON:
-		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), envelope)
+		// Seeded with a typed nil pointer so that a body with no data key in it
+		// is distinguishable from one carrying a zero-valued envelope, matching
+		// the sibling unsigned-envelope endpoint.  decodeJSONResponse only
+		// unmarshals when a data key is present and does not error when it is
+		// absent, so a non-nil seed would return a zero-valued envelope as
+		// success and every downstream accessor would read garbage.
+		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), (*T)(nil))
 		if err != nil {
-			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
+			return nil, nil, errors.Join(
+				fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion),
+				err,
+			)
+		}
+
+		if decoded == nil {
+			return nil, nil, fmt.Errorf("no %s signed execution payload envelope in response", httpResponse.consensusVersion)
 		}
 
 		envelope = decoded
 
 		maps.Copy(metadata, jsonMetadata)
 	default:
-		return nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
+		return nil, nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
 	}
 
-	return &api.Response[*all.SignedExecutionPayloadEnvelope]{
-		Data:     envelope,
-		Metadata: metadata,
-	}, nil
+	return envelope, metadata, nil
 }
 
-// fetchSignedExecutionPayloadEnvelope performs the GET request shared by both
-// SignedExecutionPayloadEnvelope and AgnosticSignedExecutionPayloadEnvelope:
-// validates opts, hits the endpoint, and rejects responses for forks where
-// the envelope doesn't apply.
+// fetchSignedExecutionPayloadEnvelope performs the GET request for
+// SignedExecutionPayloadEnvelope: validates opts, hits the endpoint, and
+// rejects responses for forks where the envelope doesn't apply.
 func (s *Service) fetchSignedExecutionPayloadEnvelope(ctx context.Context,
 	opts *api.SignedExecutionPayloadEnvelopeOpts,
 ) (*httpResponse, error) {
@@ -161,15 +156,30 @@ func (s *Service) fetchSignedExecutionPayloadEnvelope(ctx context.Context,
 
 	endpoint := fmt.Sprintf("/eth/v1/beacon/execution_payload_envelopes/%s", opts.Block)
 
-	httpResponse, err := s.get(ctx, endpoint, "", &opts.Common, true)
+	httpResponse, err := s.getWithResponseLimit(ctx, endpoint, "", &opts.Common, true, maxEPBSResponseSize)
 	if err != nil {
 		return nil, err
 	}
 
+	// Heze reuses the Gloas envelope; PQ has its own.
 	if httpResponse.consensusVersion != spec.DataVersionGloas && httpResponse.consensusVersion != spec.DataVersionHeze &&
 		httpResponse.consensusVersion != spec.DataVersionPQ {
 		return nil, fmt.Errorf("execution payload envelope not available for block version %s", httpResponse.consensusVersion)
 	}
 
 	return httpResponse, nil
+}
+
+// dynSSZForRequest returns a codec for a custom preset or the default global codec.
+func (s *Service) dynSSZForRequest(ctx context.Context) (*dynssz.DynSsz, error) {
+	if !s.customSpecSupport {
+		return dynssz.GetGlobalDynSsz(), nil
+	}
+
+	specs, err := s.Spec(ctx, &api.SpecOpts{})
+	if err != nil {
+		return nil, errors.Join(errors.New("failed to request specs"), err)
+	}
+
+	return s.dynSSZForSpec(specs.Data), nil
 }

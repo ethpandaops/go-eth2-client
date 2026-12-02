@@ -35,19 +35,3 @@ func (s *Service) SubmitExecutionPayloadBid(ctx context.Context,
 
 	return err
 }
-
-// SubmitAgnosticExecutionPayloadBid submits a fork-agnostic execution payload bid.
-func (s *Service) SubmitAgnosticExecutionPayloadBid(ctx context.Context,
-	opts *api.SubmitAgnosticExecutionPayloadBidOpts,
-) error {
-	_, err := s.doCall(ctx, func(ctx context.Context, client consensusclient.Service) (any, error) {
-		err := client.(consensusclient.ExecutionPayloadBidSubmitter).SubmitAgnosticExecutionPayloadBid(ctx, opts)
-		if err != nil {
-			return nil, err
-		}
-
-		return true, nil
-	}, nil)
-
-	return err
-}
