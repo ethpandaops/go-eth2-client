@@ -28,7 +28,7 @@ import (
 type builderPreregistrationJSON struct {
 	PublicKey             string `json:"pubkey"`
 	WithdrawalCredentials string `json:"withdrawal_credentials"`
-	ExpirySlot            string `json:"expiry_slot"`
+	ExpiryEpoch           string `json:"expiry_epoch"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -36,7 +36,7 @@ func (b *BuilderPreregistration) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&builderPreregistrationJSON{
 		PublicKey:             fmt.Sprintf("%#x", b.PublicKey),
 		WithdrawalCredentials: fmt.Sprintf("%#x", b.WithdrawalCredentials),
-		ExpirySlot:            fmt.Sprintf("%d", b.ExpirySlot),
+		ExpiryEpoch:           fmt.Sprintf("%d", b.ExpiryEpoch),
 	})
 }
 
@@ -71,14 +71,14 @@ func (b *BuilderPreregistration) UnmarshalJSON(input []byte) error {
 	}
 	b.WithdrawalCredentials = withdrawalCredentials
 
-	if data.ExpirySlot == "" {
-		return errors.New("expiry slot missing")
+	if data.ExpiryEpoch == "" {
+		return errors.New("expiry epoch missing")
 	}
-	expirySlot, err := strconv.ParseUint(data.ExpirySlot, 10, 64)
+	expiryEpoch, err := strconv.ParseUint(data.ExpiryEpoch, 10, 64)
 	if err != nil {
-		return errors.Wrap(err, "invalid value for expiry slot")
+		return errors.Wrap(err, "invalid value for expiry epoch")
 	}
-	b.ExpirySlot = phase0.Slot(expirySlot)
+	b.ExpiryEpoch = phase0.Epoch(expiryEpoch)
 
 	return nil
 }

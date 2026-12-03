@@ -26,7 +26,7 @@ import (
 type builderPreregistrationYAML struct {
 	PublicKey             string `yaml:"pubkey"`
 	WithdrawalCredentials string `yaml:"withdrawal_credentials"`
-	ExpirySlot            uint64 `yaml:"expiry_slot"`
+	ExpiryEpoch           uint64 `yaml:"expiry_epoch"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -34,7 +34,7 @@ func (b *BuilderPreregistration) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&builderPreregistrationYAML{
 		PublicKey:             fmt.Sprintf("%#x", b.PublicKey),
 		WithdrawalCredentials: fmt.Sprintf("%#x", b.WithdrawalCredentials),
-		ExpirySlot:            uint64(b.ExpirySlot),
+		ExpiryEpoch:           uint64(b.ExpiryEpoch),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

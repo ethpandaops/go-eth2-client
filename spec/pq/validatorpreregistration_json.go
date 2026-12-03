@@ -29,7 +29,7 @@ type validatorPreregistrationJSON struct {
 	PublicKey             string `json:"pubkey"`
 	WithdrawalCredentials string `json:"withdrawal_credentials"`
 	VRFRoot               string `json:"vrf_root"`
-	ExpirySlot            string `json:"expiry_slot"`
+	ExpiryEpoch           string `json:"expiry_epoch"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -38,7 +38,7 @@ func (v *ValidatorPreregistration) MarshalJSON() ([]byte, error) {
 		PublicKey:             fmt.Sprintf("%#x", v.PublicKey),
 		WithdrawalCredentials: fmt.Sprintf("%#x", v.WithdrawalCredentials),
 		VRFRoot:               fmt.Sprintf("%#x", v.VRFRoot),
-		ExpirySlot:            fmt.Sprintf("%d", v.ExpirySlot),
+		ExpiryEpoch:           fmt.Sprintf("%d", v.ExpiryEpoch),
 	})
 }
 
@@ -85,14 +85,14 @@ func (v *ValidatorPreregistration) UnmarshalJSON(input []byte) error {
 	}
 	copy(v.VRFRoot[:], vRFRoot)
 
-	if data.ExpirySlot == "" {
-		return errors.New("expiry slot missing")
+	if data.ExpiryEpoch == "" {
+		return errors.New("expiry epoch missing")
 	}
-	expirySlot, err := strconv.ParseUint(data.ExpirySlot, 10, 64)
+	expiryEpoch, err := strconv.ParseUint(data.ExpiryEpoch, 10, 64)
 	if err != nil {
-		return errors.Wrap(err, "invalid value for expiry slot")
+		return errors.Wrap(err, "invalid value for expiry epoch")
 	}
-	v.ExpirySlot = phase0.Slot(expirySlot)
+	v.ExpiryEpoch = phase0.Epoch(expiryEpoch)
 
 	return nil
 }
