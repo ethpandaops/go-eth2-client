@@ -25,7 +25,7 @@ type ValidatorPreregistration struct {
 	PublicKey             XMSSPubKey  `ssz-size:"32"`
 	WithdrawalCredentials []byte      `ssz-size:"32"`
 	VRFRoot               phase0.Root `ssz-size:"32"`
-	ExpirySlot            phase0.Slot
+	ExpiryEpoch           phase0.Epoch
 }
 
 // String returns a string version of the structure.

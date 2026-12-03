@@ -27,7 +27,7 @@ type validatorPreregistrationYAML struct {
 	PublicKey             string `yaml:"pubkey"`
 	WithdrawalCredentials string `yaml:"withdrawal_credentials"`
 	VRFRoot               string `yaml:"vrf_root"`
-	ExpirySlot            uint64 `yaml:"expiry_slot"`
+	ExpiryEpoch           uint64 `yaml:"expiry_epoch"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -36,7 +36,7 @@ func (v *ValidatorPreregistration) MarshalYAML() ([]byte, error) {
 		PublicKey:             fmt.Sprintf("%#x", v.PublicKey),
 		WithdrawalCredentials: fmt.Sprintf("%#x", v.WithdrawalCredentials),
 		VRFRoot:               fmt.Sprintf("%#x", v.VRFRoot),
-		ExpirySlot:            uint64(v.ExpirySlot),
+		ExpiryEpoch:           uint64(v.ExpiryEpoch),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err
