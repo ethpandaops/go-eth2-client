@@ -15,10 +15,9 @@ package multi_test
 
 import (
 	"context"
-	"testing"
-
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
+	"testing"
 
 	consensusclient "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/mock"
