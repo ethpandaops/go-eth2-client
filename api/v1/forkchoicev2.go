@@ -337,7 +337,7 @@ func (f *ForkChoiceNodeV2) UnmarshalJSON(input []byte) error {
 	if nodeJSON.BlockRoot == "" {
 		return errors.New("block root missing")
 	}
-	if err := decodeFixedBytes(f.BlockRoot[:], nodeJSON.BlockRoot, rootLength, "block root"); err != nil {
+	if err := decodeFixedBytes(f.BlockRoot[:], nodeJSON.BlockRoot, "block root"); err != nil {
 		return err
 	}
 
@@ -351,7 +351,7 @@ func (f *ForkChoiceNodeV2) UnmarshalJSON(input []byte) error {
 	if nodeJSON.ParentRoot == "" {
 		return errors.New("parent root missing")
 	}
-	if err := decodeFixedBytes(f.ParentRoot[:], nodeJSON.ParentRoot, rootLength, "parent root"); err != nil {
+	if err := decodeFixedBytes(f.ParentRoot[:], nodeJSON.ParentRoot, "parent root"); err != nil {
 		return err
 	}
 
@@ -398,7 +398,7 @@ func (f *ForkChoiceNodeV2) UnmarshalJSON(input []byte) error {
 	if nodeJSON.ExecutionBlockHash == "" {
 		return errors.New("execution block hash missing")
 	}
-	if err := decodeFixedBytes(f.ExecutionBlockHash[:], nodeJSON.ExecutionBlockHash, rootLength, "execution block hash"); err != nil {
+	if err := decodeFixedBytes(f.ExecutionBlockHash[:], nodeJSON.ExecutionBlockHash, "execution block hash"); err != nil {
 		return err
 	}
 

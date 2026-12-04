@@ -16,7 +16,6 @@ package api
 import (
 	apiv2 "github.com/ethpandaops/go-eth2-client/api/v2"
 	"github.com/ethpandaops/go-eth2-client/spec"
-	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 )
 
@@ -32,29 +31,6 @@ type SubmitExecutionPayloadEnvelopeOpts struct {
 	// SignedExecutionPayloadEnvelope is the signed envelope to publish.
 	// Its Version selects the wire schema and the consensus version header.
 	SignedExecutionPayloadEnvelope *spec.VersionedSignedExecutionPayloadEnvelope
-
-	// KZGProofs are the cell KZG proofs for the blobs committed to by the
-	// envelope's payload.
-	KZGProofs []deneb.KZGProof
-
-	// Blobs are the blobs committed to by the envelope's payload.
-	Blobs []deneb.Blob
-
-	// BroadcastValidation is the validation required of the consensus node
-	// before broadcasting the envelope.
-	BroadcastValidation *apiv2.BroadcastValidation
-}
-
-// SubmitAgnosticExecutionPayloadEnvelopeOpts are the options for submitting
-// execution payload envelopes supplied as a fork-agnostic
-// *all.SignedExecutionPayloadEnvelope. See
-// SubmitExecutionPayloadEnvelopeOpts for the request form semantics.
-type SubmitAgnosticExecutionPayloadEnvelopeOpts struct {
-	Common CommonOpts
-
-	// SignedExecutionPayloadEnvelope is the signed envelope to publish.
-	// Its Version selects the wire schema and the consensus version header.
-	SignedExecutionPayloadEnvelope *all.SignedExecutionPayloadEnvelope
 
 	// KZGProofs are the cell KZG proofs for the blobs committed to by the
 	// envelope's payload.

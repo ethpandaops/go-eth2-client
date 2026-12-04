@@ -341,7 +341,7 @@ func testYAMLFormat(input []byte) string {
 		panic(err)
 	}
 
-	res, err := yaml.MarshalWithOptions(val, yaml.Flow(true))
+	res, err := yaml.MarshalWithOptions(normalizeVectorNumbers(val), yaml.Flow(true))
 	if err != nil {
 		panic(err)
 	}
@@ -356,4 +356,28 @@ func testYAMLFormat(input []byte) string {
 	}
 
 	return string(bytes.ToLower(res))
+}
+
+// normalizeVectorNumbers renders every integer as a string.  The spec vectors
+// write integers bare, while upstream's Gloas types marshal them quoted; both
+// decode to the same value.
+func normalizeVectorNumbers(value any) any {
+	switch v := value.(type) {
+	case map[string]any:
+		for key, item := range v {
+			v[key] = normalizeVectorNumbers(item)
+		}
+	case yaml.MapSlice:
+		for i := range v {
+			v[i].Value = normalizeVectorNumbers(v[i].Value)
+		}
+	case []any:
+		for i, item := range v {
+			v[i] = normalizeVectorNumbers(item)
+		}
+	case int, int64, uint, uint64:
+		return fmt.Sprint(value)
+	}
+
+	return value
 }

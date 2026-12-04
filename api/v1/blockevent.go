@@ -113,7 +113,7 @@ func (e *BlockEvent) UnmarshalJSON(input []byte) error {
 	e.BlockHash = nil
 	if blockEventJSON.BlockHash != "" {
 		var blockHash phase0.Hash32
-		if err := decodeFixedBytes(blockHash[:], blockEventJSON.BlockHash, phase0.Hash32Length, "block hash"); err != nil {
+		if err := decodeFixedBytes(blockHash[:], blockEventJSON.BlockHash, "block hash"); err != nil {
 			return err
 		}
 

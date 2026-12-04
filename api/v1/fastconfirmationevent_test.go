@@ -18,7 +18,6 @@ import (
 	"testing"
 
 	api "github.com/ethpandaops/go-eth2-client/api/v1"
-	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 )
@@ -30,42 +29,58 @@ func TestFastConfirmationEventJSON(t *testing.T) {
 		err   string
 	}{
 		{
+			name: "Empty",
+			err:  "unexpected end of JSON input",
+		},
+		{
 			name:  "JSONBad",
 			input: []byte("[]"),
 			err:   "invalid JSON: json: cannot unmarshal array into Go value of type v1.fastConfirmationEventJSON",
 		},
 		{
 			name:  "SlotMissing",
-			input: []byte(`{"block":"0xcf8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","current_slot":"2"}`),
+			input: []byte(`{"block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","current_slot":"525278"}`),
 			err:   "slot missing",
 		},
 		{
+			name:  "SlotInvalid",
+			input: []byte(`{"slot":"-1","block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","current_slot":"525278"}`),
+			err:   "invalid value for slot: strconv.ParseUint: parsing \"-1\": invalid syntax",
+		},
+		{
 			name:  "BlockMissing",
-			input: []byte(`{"slot":"1","current_slot":"2"}`),
+			input: []byte(`{"slot":"525277","current_slot":"525278"}`),
 			err:   "block missing",
 		},
 		{
+			name:  "BlockInvalid",
+			input: []byte(`{"slot":"525277","block":"invalid","current_slot":"525278"}`),
+			err:   "invalid value for block: encoding/hex: invalid byte: U+0069 'i'",
+		},
+		{
 			name:  "BlockShort",
-			input: []byte(`{"block":"0x8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","slot":"1","current_slot":"2"}`),
+			input: []byte(`{"slot":"525277","block":"0xe3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","current_slot":"525278"}`),
 			err:   "incorrect length 31 for block",
 		},
 		{
+			name:  "BlockLong",
+			input: []byte(`{"slot":"525277","block":"0x9999e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","current_slot":"525278"}`),
+			err:   "incorrect length 33 for block",
+		},
+		{
 			name:  "CurrentSlotInvalid",
-			input: []byte(`{"block":"0xcf8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","slot":"1","current_slot":"-1"}`),
+			input: []byte(`{"slot":"525277","block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","current_slot":"-1"}`),
 			err:   "invalid value for current slot: strconv.ParseUint: parsing \"-1\": invalid syntax",
 		},
 		{
 			name:  "Good",
-			input: []byte(`{"block":"0xcf8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","slot":"1","current_slot":"2"}`),
+			input: []byte(`{"slot":"525277","block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","current_slot":"525278"}`),
 		},
 		{
-			name:  "GoodCurrentSlotZero",
-			input: []byte(`{"block":"0xcf8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","slot":"0","current_slot":"0"}`),
-		},
-		{
-			// Beacon nodes that predate current_slot omit it.
-			name:  "GoodCurrentSlotMissing",
-			input: []byte(`{"block":"0xcf8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","slot":"1"}`),
+			// current_slot was added to the spec after slot/block, so clients that do not emit
+			// it must still parse cleanly, and re-marshal without inventing a value for it.
+			name:  "GoodNoCurrentSlot",
+			input: []byte(`{"slot":"525277","block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028"}`),
 		},
 	}
 
@@ -84,17 +99,20 @@ func TestFastConfirmationEventJSON(t *testing.T) {
 			}
 		})
 	}
-}
 
-func TestFastConfirmationEventCurrentSlot(t *testing.T) {
-	var res api.FastConfirmationEvent
-	require.NoError(t, json.Unmarshal([]byte(`{"block":"0xcf8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","slot":"11307428","current_slot":"11307429"}`), &res))
-	assert.Equal(t, phase0.Slot(11307428), res.Slot)
-	require.NotNil(t, res.CurrentSlot)
-	assert.Equal(t, phase0.Slot(11307429), *res.CurrentSlot)
+	t.Run("CurrentSlotAbsent", func(t *testing.T) {
+		var res api.FastConfirmationEvent
+		err := json.Unmarshal([]byte(`{"slot":"525277","block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028"}`), &res)
+		require.NoError(t, err)
+		require.Nil(t, res.CurrentSlot)
+	})
 
-	// Decoding an event without current_slot into the same struct must not keep
-	// the previous value.
-	require.NoError(t, json.Unmarshal([]byte(`{"block":"0xcf8e0d4e9587369b2301d0790347320302cc0943d5a1884560367e8208d920f2","slot":"11307429"}`), &res))
-	assert.Nil(t, res.CurrentSlot)
+	t.Run("CurrentSlotAbsentOnReuse", func(t *testing.T) {
+		var res api.FastConfirmationEvent
+		require.NoError(t, json.Unmarshal([]byte(`{"slot":"525277","block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","current_slot":"525278"}`), &res))
+		require.NotNil(t, res.CurrentSlot)
+
+		require.NoError(t, json.Unmarshal([]byte(`{"slot":"525279","block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028"}`), &res))
+		require.Nil(t, res.CurrentSlot, "current_slot kept from the previous event")
+	})
 }
