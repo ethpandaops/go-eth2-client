@@ -33,6 +33,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/r3labs/sse/v2"
 	"github.com/rs/zerolog"
@@ -167,6 +168,8 @@ func (*Service) checkEventSpecificHandler(opts *api.EventsOpts, topic string) er
 		hasHandler = opts.HeadHandler != nil
 	case "head_v2":
 		hasHandler = opts.HeadV2Handler != nil
+	case "inclusion_list":
+		hasHandler = opts.InclusionListHandler != nil
 	case "payload_attestation_message":
 		hasHandler = opts.PayloadAttestationMessageHandler != nil
 	case "payload_attributes":
@@ -238,6 +241,8 @@ func (s *Service) handleEvent(ctx context.Context,
 		s.handleHeadEvent(ctx, msg, opts)
 	case "head_v2":
 		s.handleHeadV2Event(ctx, msg, opts)
+	case "inclusion_list":
+		s.handleInclusionListEvent(ctx, msg, opts)
 	case "payload_attestation_message":
 		s.handlePayloadAttestationMessageEvent(ctx, msg, opts)
 	case "payload_attributes":
@@ -868,6 +873,33 @@ func unmarshalVersionedEventData(raw []byte, v any) error {
 	}
 
 	return json.Unmarshal(raw, v)
+}
+
+func (*Service) handleInclusionListEvent(ctx context.Context,
+	msg *sse.Event,
+	opts *api.EventsOpts,
+) {
+	log := zerolog.Ctx(ctx)
+	data := &heze.SignedInclusionList{}
+
+	err := unmarshalVersionedEventData(msg.Data, data)
+	if err != nil {
+		log.Error().Err(err).RawJSON("data", msg.Data).Msg("Failed to parse inclusion list event")
+
+		return
+	}
+
+	switch {
+	case opts.InclusionListHandler != nil:
+		opts.InclusionListHandler(ctx, data)
+	case opts.Handler != nil:
+		opts.Handler(&apiv1.Event{
+			Topic: string(msg.Event),
+			Data:  data,
+		})
+	default:
+		log.Debug().Msg("No specific or generic handler supplied; ignoring")
+	}
 }
 
 func (*Service) handlePayloadAttestationMessageEvent(ctx context.Context,
