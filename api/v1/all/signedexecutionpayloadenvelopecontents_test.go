@@ -19,11 +19,13 @@ import (
 
 	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/holiman/uint256"
 	"github.com/stretchr/testify/require"
@@ -181,4 +183,39 @@ func TestSignedExecutionPayloadEnvelopeContentsSSZWireCompat(t *testing.T) {
 			require.Equal(t, test.version, rt.SignedExecutionPayloadEnvelope.Version)
 		})
 	}
+}
+
+func TestSignedExecutionPayloadEnvelopeContentsPQViewRoundtrip(t *testing.T) {
+	envelope := testGloasSignedExecutionPayloadEnvelope()
+	view := &apiv1pq.SignedExecutionPayloadEnvelopeContents{
+		SignedExecutionPayloadEnvelope: &pq.SignedExecutionPayloadEnvelope{
+			Message: &pq.ExecutionPayloadEnvelope{
+				Payload: envelope.Message.Payload,
+				ExecutionRequests: &pq.ExecutionRequests{
+					VoluntaryExits: []*pq.VoluntaryExitRequest{{PublicKey: pq.XMSSPubKey{0x01}}},
+				},
+				BuilderIndex:    envelope.Message.BuilderIndex,
+				BeaconBlockRoot: envelope.Message.BeaconBlockRoot,
+			},
+			XMSSSignature: pq.XMSSSignature{0x02},
+		},
+	}
+
+	agnostic := &apiv1all.SignedExecutionPayloadEnvelopeContents{}
+	require.NoError(t, agnostic.FromView(view))
+	require.Equal(t, version.DataVersionPQ, agnostic.Version)
+
+	roundTripped, err := agnostic.ToView()
+	require.NoError(t, err)
+
+	expected, err := view.MarshalSSZ()
+	require.NoError(t, err)
+
+	encoded, err := roundTripped.(*apiv1pq.SignedExecutionPayloadEnvelopeContents).MarshalSSZ()
+	require.NoError(t, err)
+	require.Equal(t, expected, encoded)
+
+	agnosticEncoded, err := agnostic.MarshalSSZ()
+	require.NoError(t, err)
+	require.Equal(t, expected, agnosticEncoded)
 }

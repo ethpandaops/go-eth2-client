@@ -159,6 +159,8 @@ func signedExecutionPayloadEnvelopeContentsVersion(view any) (version.DataVersio
 	switch view.(type) {
 	case *apiv1gloas.SignedExecutionPayloadEnvelopeContents:
 		return version.DataVersionGloas, nil
+	case *apiv1pq.SignedExecutionPayloadEnvelopeContents:
+		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown,
 			fmt.Errorf("SignedExecutionPayloadEnvelopeContents: unsupported view type %T", view)
