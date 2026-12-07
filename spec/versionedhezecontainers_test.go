@@ -146,3 +146,21 @@ func TestVersionedHezeContainers(t *testing.T) {
 		})
 	}
 }
+
+// TestVersionedPayloadAttestationDataPQ confirms that payload attestation data,
+// which PQ takes over from Gloas unchanged, is read from its PQ field at PQ.
+func TestVersionedPayloadAttestationDataPQ(t *testing.T) {
+	data := &gloas.PayloadAttestationData{Slot: 7}
+
+	populated := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionPQ, PQ: data}
+	require.False(t, populated.IsEmpty())
+	require.Equal(t, data.String(), populated.String())
+
+	slot, err := populated.Slot()
+	require.NoError(t, err)
+	require.Equal(t, phase0.Slot(7), slot)
+
+	misplaced := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionPQ, Gloas: data}
+	_, err = misplaced.Slot()
+	require.ErrorContains(t, err, "no pq payload attestation data")
+}

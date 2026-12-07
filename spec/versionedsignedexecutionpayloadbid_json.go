@@ -17,9 +17,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // versionedSignedExecutionPayloadBidJSON is the beacon-API representation of a
@@ -35,6 +37,13 @@ type bidIdentificationJSON struct {
 	Message *struct {
 		InclusionListBits *string `json:"inclusion_list_bits"`
 	} `json:"message"`
+	Signature string `json:"signature"`
+}
+
+// isXMSSSignatureJSON reports whether a hex-encoded signature has the length of
+// an XMSS signature, which is what tells a bare PQ container from a Gloas one.
+func isXMSSSignatureJSON(signature string) bool {
+	return len(strings.TrimPrefix(signature, "0x")) == 2*pq.XMSSSignatureSize
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -54,6 +63,12 @@ func (v *VersionedSignedExecutionPayloadBid) MarshalJSON() ([]byte, error) {
 		}
 
 		data = v.Heze
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq bid")
+		}
+
+		data = v.PQ
 	default:
 		return nil, fmt.Errorf("unsupported bid version %s", v.Version)
 	}
@@ -73,7 +88,8 @@ func (v *VersionedSignedExecutionPayloadBid) MarshalJSON() ([]byte, error) {
 //
 // It reads the versioned form, {"version": "...", "data": {...}}, into the field
 // of that fork.  A bare bid is accepted as well, for nodes that do not wrap it;
-// its fork is taken from its shape, as only a Heze bid has inclusion list bits.
+// its fork is taken from its shape, as only a Heze bid has inclusion list bits
+// and only a PQ bid has an XMSS signature.
 func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 	var wrapper versionedSignedExecutionPayloadBidJSON
 	if err := json.Unmarshal(input, &wrapper); err != nil {
@@ -91,9 +107,13 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 			return errors.Join(errors.New("invalid JSON"), err)
 		}
 
-		version = DataVersionGloas
-		if id.Message != nil && id.Message.InclusionListBits != nil {
+		switch {
+		case id.Message != nil && id.Message.InclusionListBits != nil:
 			version = DataVersionHeze
+		case isXMSSSignatureJSON(id.Signature):
+			version = DataVersionPQ
+		default:
+			version = DataVersionGloas
 		}
 
 		data = input
@@ -106,6 +126,7 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 	v.Version = version
 	v.Gloas = nil
 	v.Heze = nil
+	v.PQ = nil
 
 	switch version {
 	case DataVersionGloas:
@@ -116,6 +137,10 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 		v.Heze = &heze.SignedExecutionPayloadBid{}
 
 		return json.Unmarshal(data, v.Heze)
+	case DataVersionPQ:
+		v.PQ = &pq.SignedExecutionPayloadBid{}
+
+		return json.Unmarshal(data, v.PQ)
 	default:
 		return fmt.Errorf("unsupported bid version %s", version)
 	}

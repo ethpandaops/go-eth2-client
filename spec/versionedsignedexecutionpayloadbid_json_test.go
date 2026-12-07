@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/require"
 )
 
@@ -73,6 +74,30 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 		require.NoError(t, json.Unmarshal(hezeBid, &bid))
 		require.Equal(t, spec.DataVersionHeze, bid.Version)
 		require.Equal(t, []byte{0x05, 0x80}, bid.Heze.Message.InclusionListBits)
+	})
+
+	t.Run("PQ", func(t *testing.T) {
+		pqBid, err := json.Marshal(&pq.SignedExecutionPayloadBid{
+			Message:       &gloas.ExecutionPayloadBid{Slot: 7},
+			XMSSSignature: pq.XMSSSignature{0x01},
+		})
+		require.NoError(t, err)
+
+		var wrapped spec.VersionedSignedExecutionPayloadBid
+		require.NoError(t, json.Unmarshal(wrap("pq", pqBid), &wrapped))
+		require.Equal(t, spec.DataVersionPQ, wrapped.Version)
+		require.Nil(t, wrapped.Gloas)
+		require.Equal(t, pq.XMSSSignature{0x01}, wrapped.PQ.XMSSSignature)
+
+		output, err := json.Marshal(&wrapped)
+		require.NoError(t, err)
+		require.JSONEq(t, string(wrap("pq", pqBid)), string(output))
+
+		// A bare PQ bid is told from a Gloas one by its XMSS signature.
+		var bare spec.VersionedSignedExecutionPayloadBid
+		require.NoError(t, json.Unmarshal(pqBid, &bare))
+		require.Equal(t, spec.DataVersionPQ, bare.Version)
+		require.NotNil(t, bare.PQ)
 	})
 
 	t.Run("ReusedValueDropsOtherFork", func(t *testing.T) {

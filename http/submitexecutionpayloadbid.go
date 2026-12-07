@@ -61,7 +61,7 @@ func (s *Service) SubmitExecutionPayloadBid(ctx context.Context,
 		bid = versioned.Heze
 	case spec.DataVersionPQ:
 		if versioned.PQ == nil {
-			return errors.Join(errors.New("no heze bid supplied"), client.ErrInvalidOptions)
+			return errors.Join(errors.New("no pq bid supplied"), client.ErrInvalidOptions)
 		}
 
 		bid = versioned.PQ
