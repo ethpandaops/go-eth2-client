@@ -79,34 +79,29 @@ func (v *VersionedPayloadAttestationMessage) UnmarshalJSON(input []byte) error {
 		return errors.Join(errors.New("invalid JSON"), err)
 	}
 
-	var (
-		version DataVersion
-		data    []byte
-	)
+	var wrapper versionedPayloadAttestationMessageJSON
+	if err := json.Unmarshal(input, &wrapper); err != nil {
+		return errors.Join(errors.New("invalid JSON"), err)
+	}
+
+	version := wrapper.Version
+	data := []byte(wrapper.Data)
 
 	if id.ValidatorIndex != nil {
 		version = DataVersionGloas
-		if isXMSSSignatureJSON(id.Signature) {
-			version = DataVersionPQ
-		}
-
 		data = input
-	} else {
-		var wrapper versionedPayloadAttestationMessageJSON
-		if err := json.Unmarshal(input, &wrapper); err != nil {
-			return errors.Join(errors.New("invalid JSON"), err)
-		}
+	}
 
-		if wrapper.Version == DataVersionUnknown {
-			return errors.New("version missing")
-		}
+	if id.ValidatorIndex != nil && isXMSSSignatureJSON(id.Signature) {
+		version = DataVersionPQ
+	}
 
-		if len(wrapper.Data) == 0 || string(wrapper.Data) == "null" {
-			return errors.New("data missing")
-		}
+	if version == DataVersionUnknown {
+		return errors.New("version missing")
+	}
 
-		version = wrapper.Version
-		data = wrapper.Data
+	if len(data) == 0 || string(data) == "null" {
+		return errors.New("data missing")
 	}
 
 	v.Version = version
