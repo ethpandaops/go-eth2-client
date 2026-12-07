@@ -53,7 +53,6 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 
 	versioned := opts.SignedExecutionPayloadEnvelope
 
-	// Heze reuses the Gloas envelope container, so both forks share the contents type.
 	var envelope *gloas.SignedExecutionPayloadEnvelope
 
 	switch versioned.Version {

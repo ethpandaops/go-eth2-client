@@ -175,8 +175,6 @@ func TestEventVersionedGloasRoundTrip(t *testing.T) {
 	}
 }
 
-// TestEventVersionedBidRoundTrip confirms that an execution_payload_bid event decodes into the
-// field of its own fork, so that a Heze bid keeps the inclusion list bits a Gloas bid lacks.
 func TestEventVersionedBidRoundTrip(t *testing.T) {
 	gloasBid, err := json.Marshal(&gloas.SignedExecutionPayloadBid{Message: &gloas.ExecutionPayloadBid{}})
 	require.NoError(t, err)
@@ -234,9 +232,6 @@ func TestEventVersionedBidRoundTrip(t *testing.T) {
 	})
 }
 
-// TestEventVersionedPayloadAttestationMessageRoundTrip confirms that a
-// payload_attestation_message event decodes into the field of its own fork, so that a PQ
-// message keeps the XMSS signature that does not fit the Gloas container.
 func TestEventVersionedPayloadAttestationMessageRoundTrip(t *testing.T) {
 	gloasMessage, err := json.Marshal(&gloas.PayloadAttestationMessage{
 		ValidatorIndex: 5,

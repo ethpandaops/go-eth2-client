@@ -144,12 +144,8 @@ func (s *Service) EPBSProposal(ctx context.Context,
 	return response, nil
 }
 
-// epbsProposalVersion returns the fork of a proposal for the given slot, which the
-// endpoint requires in the request's Eth-Consensus-Version header.
-//
-// Every way of failing to tell that the slot is in Heze falls back to Gloas, the
-// first fork with the endpoint: Spec() is cached, and a node that does not publish
-// the spec, or publishes it without these keys, has no Heze to produce a block for.
+// epbsProposalVersion returns the fork of a proposal for the given slot, falling
+// back to Gloas if the node's spec does not say.
 func (s *Service) epbsProposalVersion(ctx context.Context, slot phase0.Slot) spec.DataVersion {
 	response, err := s.Spec(ctx, &api.SpecOpts{})
 	if err != nil {
@@ -159,8 +155,7 @@ func (s *Service) epbsProposalVersion(ctx context.Context, slot phase0.Slot) spe
 	return epbsProposalVersionFromSpec(response.Data, slot)
 }
 
-// epbsProposalVersionFromSpec returns the fork of a proposal for the given slot
-// according to a node's spec values.
+// epbsProposalVersionFromSpec returns the fork of a proposal for the given slot.
 func epbsProposalVersionFromSpec(specData map[string]any, slot phase0.Slot) spec.DataVersion {
 	hezeForkEpoch, ok := specData["HEZE_FORK_EPOCH"].(uint64)
 	if !ok {
@@ -732,9 +727,8 @@ func assertIncludedEPBSProposalEnvelopeMatchesBlock(proposal *api.VersionedEPBSP
 	return nil
 }
 
-// newEPBSProposalData allocates the container a proposal's response body decodes
-// into, sets it on the arm of the proposal that its version and payload inclusion
-// select, and returns it.  The version must be one epbsProposalFromResponse accepts.
+// newEPBSProposalData allocates and returns the proposal's container for its
+// version and payload inclusion.
 func newEPBSProposalData(proposal *api.VersionedEPBSProposal) any {
 	if proposal.Version == spec.DataVersionHeze {
 		if proposal.ExecutionPayloadIncluded {
@@ -759,8 +753,7 @@ func newEPBSProposalData(proposal *api.VersionedEPBSProposal) any {
 	return proposal.Gloas
 }
 
-// epbsProposalBody returns the body of a proposal's beacon block, or nil if the
-// proposal has none.
+// epbsProposalBody returns the body of a proposal's beacon block, or nil.
 func epbsProposalBody(proposal *api.VersionedEPBSProposal) any {
 	switch proposal.Version {
 	case spec.DataVersionGloas:
@@ -790,21 +783,17 @@ func epbsProposalBody(proposal *api.VersionedEPBSProposal) any {
 	}
 }
 
-// epbsProposalBidView is the part of a proposal's execution payload bid that is
-// checked here, lifted out of the fork-specific container that carries it.
+// epbsProposalBidView is the fork-independent view of a proposal's bid.
 type epbsProposalBidView struct {
-	builderIndex     gloas.BuilderIndex
-	value            phase0.Gwei
-	executionPayment phase0.Gwei
-	blockHash        phase0.Hash32
-	parentBlockRoot  phase0.Root
-	// executionRequestsRoot is the hash tree root of the execution requests
-	// the bid commits to.
+	builderIndex          gloas.BuilderIndex
+	value                 phase0.Gwei
+	executionPayment      phase0.Gwei
+	blockHash             phase0.Hash32
+	parentBlockRoot       phase0.Root
 	executionRequestsRoot phase0.Root
 }
 
-// epbsProposalBid returns the execution payload bid a proposal's beacon block
-// commits to.
+// epbsProposalBid returns the bid of a proposal's beacon block.
 func epbsProposalBid(proposal *api.VersionedEPBSProposal) (*epbsProposalBidView, error) {
 	errNoBid := errors.Join(errors.New("no execution payload bid in epbs proposal response"), client.ErrInconsistentResult)
 

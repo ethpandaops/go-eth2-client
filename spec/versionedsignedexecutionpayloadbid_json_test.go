@@ -93,7 +93,6 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 		require.NoError(t, err)
 		require.JSONEq(t, string(wrap("pq", pqBid)), string(output))
 
-		// A bare PQ bid is told from a Gloas one by its XMSS signature.
 		var bare spec.VersionedSignedExecutionPayloadBid
 		require.NoError(t, json.Unmarshal(pqBid, &bare))
 		require.Equal(t, spec.DataVersionPQ, bare.Version)

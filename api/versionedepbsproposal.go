@@ -269,8 +269,7 @@ func (v *VersionedEPBSProposal) String() string {
 	}
 }
 
-// SignedExecutionPayloadBid returns the signed execution payload bid the
-// proposal's beacon block commits to.
+// SignedExecutionPayloadBid returns the signed execution payload bid of the proposal.
 func (v *VersionedEPBSProposal) SignedExecutionPayloadBid() (*spec.VersionedSignedExecutionPayloadBid, error) {
 	block, err := v.block()
 	if err != nil {
@@ -284,21 +283,17 @@ func (v *VersionedEPBSProposal) SignedExecutionPayloadBid() (*spec.VersionedSign
 	return block.bid, nil
 }
 
-// epbsProposalBlock is the part of a proposal's beacon block that the accessors
-// read, lifted out of the fork-specific container that carries it.
+// epbsProposalBlock is the fork-independent view of a proposal's beacon block.
 type epbsProposalBlock struct {
 	slot          phase0.Slot
 	proposerIndex phase0.ValidatorIndex
 	parentRoot    phase0.Root
 	stateRoot     phase0.Root
-	// randaoReveal is nil when the block has no body.
-	randaoReveal *phase0.BLSSignature
-	// bid is nil when the block has no body.
-	bid *spec.VersionedSignedExecutionPayloadBid
+	randaoReveal  *phase0.BLSSignature
+	bid           *spec.VersionedSignedExecutionPayloadBid
 }
 
-// epbsProposalContents is the part of a proposal's block contents that the
-// accessors read, lifted out of the fork-specific container that carries it.
+// epbsProposalContents is the fork-independent view of a proposal's block contents.
 type epbsProposalContents struct {
 	envelope  *gloas.ExecutionPayloadEnvelope
 	kzgProofs []deneb.KZGProof

@@ -22,15 +22,13 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
-// versionedPayloadAttestationMessageJSON is the beacon-API representation of a
-// versioned payload attestation message: {"version": "...", "data": {...}}.
+// versionedPayloadAttestationMessageJSON is the spec representation of the struct.
 type versionedPayloadAttestationMessageJSON struct {
 	Version DataVersion     `json:"version"`
 	Data    json.RawMessage `json:"data"`
 }
 
-// payloadAttestationMessageIdentificationJSON contains the fields that tell a
-// bare payload attestation message from the versioned form, and identify its fork.
+// payloadAttestationMessageIdentificationJSON contains fields that identify an unversioned message.
 type payloadAttestationMessageIdentificationJSON struct {
 	ValidatorIndex *string `json:"validator_index"`
 	Signature      string  `json:"signature"`
@@ -75,12 +73,6 @@ func (v *VersionedPayloadAttestationMessage) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
-//
-// It reads the versioned form, {"version": "...", "data": {...}}, into the field
-// of that fork.  A bare message is accepted as well, for nodes that do not wrap
-// it.  The message itself has a data key, so the two are told apart by the
-// validator index only a bare message has; a bare message is taken to be PQ if it
-// carries an XMSS signature and Gloas otherwise, as Heze has the Gloas shape.
 func (v *VersionedPayloadAttestationMessage) UnmarshalJSON(input []byte) error {
 	var id payloadAttestationMessageIdentificationJSON
 	if err := json.Unmarshal(input, &id); err != nil {

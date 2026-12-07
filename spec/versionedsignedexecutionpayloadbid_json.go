@@ -24,15 +24,13 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
-// versionedSignedExecutionPayloadBidJSON is the beacon-API representation of a
-// versioned bid: {"version": "...", "data": {...}}.
+// versionedSignedExecutionPayloadBidJSON is the spec representation of the struct.
 type versionedSignedExecutionPayloadBidJSON struct {
 	Version DataVersion     `json:"version"`
 	Data    json.RawMessage `json:"data"`
 }
 
-// bidIdentificationJSON contains the fields that identify the fork of a bid
-// that arrives without a version.
+// bidIdentificationJSON contains fields that identify the fork of an unversioned bid.
 type bidIdentificationJSON struct {
 	Message *struct {
 		InclusionListBits *string `json:"inclusion_list_bits"`
@@ -40,8 +38,7 @@ type bidIdentificationJSON struct {
 	Signature string `json:"signature"`
 }
 
-// isXMSSSignatureJSON reports whether a hex-encoded signature has the length of
-// an XMSS signature, which is what tells a bare PQ container from a Gloas one.
+// isXMSSSignatureJSON reports whether a hex-encoded signature is an XMSS signature.
 func isXMSSSignatureJSON(signature string) bool {
 	return len(strings.TrimPrefix(signature, "0x")) == 2*pq.XMSSSignatureSize
 }
@@ -85,11 +82,6 @@ func (v *VersionedSignedExecutionPayloadBid) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
-//
-// It reads the versioned form, {"version": "...", "data": {...}}, into the field
-// of that fork.  A bare bid is accepted as well, for nodes that do not wrap it;
-// its fork is taken from its shape, as only a Heze bid has inclusion list bits
-// and only a PQ bid has an XMSS signature.
 func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 	var wrapper versionedSignedExecutionPayloadBidJSON
 	if err := json.Unmarshal(input, &wrapper); err != nil {

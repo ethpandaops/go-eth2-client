@@ -242,9 +242,6 @@ func TestExecutionPayloadVersionedFulu(t *testing.T) {
 // isn't enough to keep the import used.
 var _ = electra.IndexedAttestation{}
 
-// TestExecutionPayloadEnvelopeVersionedHeze verifies that the envelope types with
-// Version=Heze map to and from the Heze field of their versioned types (which is
-// the gloas container), rather than failing for want of one.
 func TestExecutionPayloadEnvelopeVersionedHeze(t *testing.T) {
 	src := &all.SignedExecutionPayloadEnvelope{
 		Version: version.DataVersionHeze,

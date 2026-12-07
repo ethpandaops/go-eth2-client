@@ -112,8 +112,7 @@ func (s *Service) EPBSProposal(ctx context.Context,
 	}, nil
 }
 
-// mockHezeBeaconBlock is mockGloasBeaconBlock for Heze, whose bid carries the
-// inclusion list bits.
+// mockHezeBeaconBlock is mockGloasBeaconBlock for Heze.
 func mockHezeBeaconBlock(opts *api.EPBSProposalOpts) *heze.BeaconBlock {
 	return &heze.BeaconBlock{
 		Slot: opts.Slot,

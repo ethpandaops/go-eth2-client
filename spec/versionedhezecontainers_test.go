@@ -23,9 +23,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestVersionedHezeContainers confirms that the versioned types whose container
-// Heze takes over from Gloas unchanged read their Heze field at Heze, as every
-// other versioned type does, rather than the Gloas one.
 func TestVersionedHezeContainers(t *testing.T) {
 	root := phase0.Root{0x01}
 	signature := phase0.BLSSignature{0x02}
@@ -38,8 +35,7 @@ func TestVersionedHezeContainers(t *testing.T) {
 	}
 
 	tests := []struct {
-		name string
-		// populated has its Heze field set, misplaced only its Gloas one.
+		name      string
 		populated interface{ IsEmpty() bool }
 		misplaced interface{ IsEmpty() bool }
 		accessor  func(any) (any, error)
@@ -147,8 +143,6 @@ func TestVersionedHezeContainers(t *testing.T) {
 	}
 }
 
-// TestVersionedPayloadAttestationDataPQ confirms that payload attestation data,
-// which PQ takes over from Gloas unchanged, is read from its PQ field at PQ.
 func TestVersionedPayloadAttestationDataPQ(t *testing.T) {
 	data := &gloas.PayloadAttestationData{Slot: 7}
 

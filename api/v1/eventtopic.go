@@ -44,8 +44,6 @@ var eventTopics = []eventtopic.Descriptor{
 	eventtopic.New[DataColumnSidecarEvent]("data_column_sidecar"),
 	eventtopic.New[ExecutionPayloadEvent]("execution_payload"),
 	eventtopic.New[ExecutionPayloadAvailableEvent]("execution_payload_available"),
-	// Not NewVersioned: the bid changes shape in Heze, so no single fork's container holds every
-	// event.  VersionedSignedExecutionPayloadBid unwraps itself into the field of the event's fork.
 	eventtopic.New[spec.VersionedSignedExecutionPayloadBid]("execution_payload_bid"),
 	eventtopic.New[ExecutionPayloadGossipEvent]("execution_payload_gossip"),
 	eventtopic.New[FastConfirmationEvent]("fast_confirmation"),
@@ -59,9 +57,6 @@ var eventTopics = []eventtopic.Descriptor{
 	eventtopic.New[InclusionListEvent]("inclusion_list"),
 	eventtopic.New[LightClientFinalityUpdateEvent]("light_client_finality_update"),
 	eventtopic.New[LightClientOptimisticUpdateEvent]("light_client_optimistic_update"),
-	// Not NewVersioned: the message carries an XMSS signature in PQ, so no single fork's
-	// container holds every event.  VersionedPayloadAttestationMessage unwraps itself into the
-	// field of the event's fork.
 	eventtopic.New[spec.VersionedPayloadAttestationMessage]("payload_attestation_message"),
 	eventtopic.New[PayloadAttributesEvent]("payload_attributes"),
 	eventtopic.NewVersioned[gloas.SignedProposerPreferences]("proposer_preferences", spec.DataVersionGloas),

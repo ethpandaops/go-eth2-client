@@ -26,7 +26,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestBlockContentsRoundTrip confirms the container survives each of its codecs.
 func TestBlockContentsRoundTrip(t *testing.T) {
 	contents := &apiv1heze.BlockContents{
 		Block: &heze.BeaconBlock{

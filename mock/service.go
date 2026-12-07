@@ -100,10 +100,7 @@ type Service struct {
 	AgnosticSignedExecutionPayloadEnvelopeFunc func(context.Context, *api.SignedExecutionPayloadEnvelopeOpts) (*api.Response[*all.SignedExecutionPayloadEnvelope], error)
 	ForkChoiceV2Func                           func(context.Context, *api.ForkChoiceOpts) (*api.Response[*apiv1.ForkChoiceV2], error)
 
-	// EPBSVersion is the fork of the data served by the endpoints introduced in
-	// Gloas: the ePBS proposal, the execution payload envelopes and the payload
-	// attestations.  It can be set to spec.DataVersionHeze; left unset the mock
-	// serves Gloas data.
+	// EPBSVersion is the fork of the data served by the Gloas-onwards endpoints; Gloas if unset.
 	EPBSVersion spec.DataVersion
 }
 
