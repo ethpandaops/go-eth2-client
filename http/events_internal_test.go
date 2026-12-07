@@ -99,7 +99,7 @@ func TestHandleEventDispatchesEverySupportedTopic(t *testing.T) {
 		{topic: "inclusion_list", expected: &apiv1.InclusionListEvent{}},
 		{topic: "light_client_finality_update", expected: &apiv1.LightClientFinalityUpdateEvent{}},
 		{topic: "light_client_optimistic_update", expected: &apiv1.LightClientOptimisticUpdateEvent{}},
-		{topic: "payload_attestation_message", expected: &gloas.PayloadAttestationMessage{}},
+		{topic: "payload_attestation_message", expected: &spec.VersionedPayloadAttestationMessage{}},
 		{topic: "payload_attributes", expected: &apiv1.PayloadAttributesEvent{}},
 		{topic: "proposer_preferences", expected: &gloas.SignedProposerPreferences{}},
 		{topic: "proposer_slashing", expected: &phase0.ProposerSlashing{}},
@@ -183,7 +183,7 @@ func gloasHandlerTests() []gloasHandlerTest {
 		{
 			topic: "payload_attestation_message",
 			setHandler: func(opts *api.EventsOpts, handled func()) {
-				opts.PayloadAttestationMessageHandler = func(context.Context, *gloas.PayloadAttestationMessage) { handled() }
+				opts.PayloadAttestationMessageHandler = func(context.Context, *spec.VersionedPayloadAttestationMessage) { handled() }
 			},
 		},
 		{

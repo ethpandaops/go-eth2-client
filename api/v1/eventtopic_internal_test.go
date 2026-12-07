@@ -58,7 +58,7 @@ func TestEventTopicDecodeTypes(t *testing.T) {
 		{name: "inclusion_list", expected: &InclusionListEvent{}},
 		{name: "light_client_finality_update", expected: &LightClientFinalityUpdateEvent{}},
 		{name: "light_client_optimistic_update", expected: &LightClientOptimisticUpdateEvent{}},
-		{name: "payload_attestation_message", expected: &gloas.PayloadAttestationMessage{}},
+		{name: "payload_attestation_message", expected: &spec.VersionedPayloadAttestationMessage{}},
 		{name: "payload_attributes", expected: &PayloadAttributesEvent{}},
 		{name: "proposer_preferences", expected: &gloas.SignedProposerPreferences{}},
 		{name: "proposer_slashing", expected: &phase0.ProposerSlashing{}},

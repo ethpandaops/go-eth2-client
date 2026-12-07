@@ -21,6 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 )
@@ -151,7 +152,6 @@ func TestEventVersionedGloasRoundTrip(t *testing.T) {
 		topic string
 		data  any
 	}{
-		{name: "Attestation", topic: "payload_attestation_message", data: &gloas.PayloadAttestationMessage{Data: &gloas.PayloadAttestationData{}}},
 		{name: "Preferences", topic: "proposer_preferences", data: &gloas.SignedProposerPreferences{Message: &gloas.ProposerPreferences{}}},
 	}
 	for _, test := range tests {
@@ -231,6 +231,82 @@ func TestEventVersionedBidRoundTrip(t *testing.T) {
 	t.Run("WrongFork", func(t *testing.T) {
 		var event api.Event
 		require.ErrorContains(t, json.Unmarshal(wrap("fulu", gloasBid), &event), "unsupported bid version fulu")
+	})
+}
+
+// TestEventVersionedPayloadAttestationMessageRoundTrip confirms that a
+// payload_attestation_message event decodes into the field of its own fork, so that a PQ
+// message keeps the XMSS signature that does not fit the Gloas container.
+func TestEventVersionedPayloadAttestationMessageRoundTrip(t *testing.T) {
+	gloasMessage, err := json.Marshal(&gloas.PayloadAttestationMessage{
+		ValidatorIndex: 5,
+		Data:           &gloas.PayloadAttestationData{Slot: 7},
+	})
+	require.NoError(t, err)
+	pqMessage, err := json.Marshal(&pq.PayloadAttestationMessage{
+		ValidatorIndex: 5,
+		Data:           &gloas.PayloadAttestationData{Slot: 7},
+		XMSSSignature:  pq.XMSSSignature{0x01},
+	})
+	require.NoError(t, err)
+
+	tests := []struct {
+		version string
+		message []byte
+		field   func(*spec.VersionedPayloadAttestationMessage) any
+	}{
+		{version: "gloas", message: gloasMessage, field: func(v *spec.VersionedPayloadAttestationMessage) any { return v.Gloas }},
+		{version: "heze", message: gloasMessage, field: func(v *spec.VersionedPayloadAttestationMessage) any { return v.Heze }},
+		{version: "pq", message: pqMessage, field: func(v *spec.VersionedPayloadAttestationMessage) any { return v.PQ }},
+	}
+	for _, test := range tests {
+		t.Run(test.version, func(t *testing.T) {
+			input, err := json.Marshal(map[string]any{
+				"topic": "payload_attestation_message",
+				"data":  map[string]any{"version": test.version, "data": json.RawMessage(test.message)},
+			})
+			require.NoError(t, err)
+
+			var event api.Event
+			require.NoError(t, json.Unmarshal(input, &event))
+			message, isMessage := event.Data.(*spec.VersionedPayloadAttestationMessage)
+			require.True(t, isMessage)
+			require.Equal(t, test.version, message.Version.String())
+			require.NotNil(t, test.field(message))
+
+			index, err := message.ValidatorIndex()
+			require.NoError(t, err)
+			require.EqualValues(t, 5, index)
+
+			output, err := json.Marshal(&event)
+			require.NoError(t, err)
+			require.JSONEq(t, string(input), string(output))
+		})
+	}
+
+	t.Run("PQKeepsSignature", func(t *testing.T) {
+		var message spec.VersionedPayloadAttestationMessage
+		require.NoError(t, json.Unmarshal(pqMessage, &message))
+		require.Equal(t, spec.DataVersionPQ, message.Version)
+		require.Equal(t, pq.XMSSSignature{0x01}, message.PQ.XMSSSignature)
+	})
+
+	t.Run("BareGloas", func(t *testing.T) {
+		var message spec.VersionedPayloadAttestationMessage
+		require.NoError(t, json.Unmarshal(gloasMessage, &message))
+		require.Equal(t, spec.DataVersionGloas, message.Version)
+		require.NotNil(t, message.Gloas)
+	})
+
+	t.Run("WrongFork", func(t *testing.T) {
+		input, err := json.Marshal(map[string]any{
+			"topic": "payload_attestation_message",
+			"data":  map[string]any{"version": "fulu", "data": json.RawMessage(gloasMessage)},
+		})
+		require.NoError(t, err)
+
+		var event api.Event
+		require.ErrorContains(t, json.Unmarshal(input, &event), "unsupported payload attestation message version fulu")
 	})
 }
 

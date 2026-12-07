@@ -59,7 +59,10 @@ var eventTopics = []eventtopic.Descriptor{
 	eventtopic.New[InclusionListEvent]("inclusion_list"),
 	eventtopic.New[LightClientFinalityUpdateEvent]("light_client_finality_update"),
 	eventtopic.New[LightClientOptimisticUpdateEvent]("light_client_optimistic_update"),
-	eventtopic.NewVersioned[gloas.PayloadAttestationMessage]("payload_attestation_message", spec.DataVersionGloas),
+	// Not NewVersioned: the message carries an XMSS signature in PQ, so no single fork's
+	// container holds every event.  VersionedPayloadAttestationMessage unwraps itself into the
+	// field of the event's fork.
+	eventtopic.New[spec.VersionedPayloadAttestationMessage]("payload_attestation_message"),
 	eventtopic.New[PayloadAttributesEvent]("payload_attributes"),
 	eventtopic.NewVersioned[gloas.SignedProposerPreferences]("proposer_preferences", spec.DataVersionGloas),
 	eventtopic.New[phase0.ProposerSlashing]("proposer_slashing"),

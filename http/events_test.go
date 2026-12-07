@@ -180,7 +180,7 @@ func TestEventsGloasTopics(t *testing.T) {
 			name: "PayloadAttestationMessageSpecificHandler",
 			opts: &api.EventsOpts{
 				Topics:                           []string{"payload_attestation_message"},
-				PayloadAttestationMessageHandler: func(context.Context, *gloas.PayloadAttestationMessage) {},
+				PayloadAttestationMessageHandler: func(context.Context, *spec.VersionedPayloadAttestationMessage) {},
 			},
 		},
 		{

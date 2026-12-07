@@ -153,7 +153,7 @@ type ExecutionPayloadGossipEventHandlerFunc func(context.Context, *apiv1.Executi
 type FastConfirmationEventHandlerFunc func(context.Context, *apiv1.FastConfirmationEvent)
 
 // PayloadAttestationMessageEventHandlerFunc is the handler for payload_attestation_message events.
-type PayloadAttestationMessageEventHandlerFunc func(context.Context, *gloas.PayloadAttestationMessage)
+type PayloadAttestationMessageEventHandlerFunc func(context.Context, *spec.VersionedPayloadAttestationMessage)
 
 // ProposerPreferencesEventHandlerFunc is the handler for proposer_preferences events.
 type ProposerPreferencesEventHandlerFunc func(context.Context, *gloas.SignedProposerPreferences)
