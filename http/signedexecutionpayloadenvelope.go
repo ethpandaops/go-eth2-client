@@ -62,14 +62,22 @@ func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context
 	)
 
 	// PQ has an envelope of its own; Gloas and Heze share the gloas container.
-	if httpResponse.consensusVersion == spec.DataVersionPQ {
-		versioned.PQ, metadata, err = decodeSignedExecutionPayloadEnvelope[pq.SignedExecutionPayloadEnvelope](
-			ctx, s, httpResponse,
-		)
-	} else {
+	switch httpResponse.consensusVersion {
+	case spec.DataVersionGloas:
 		versioned.Gloas, metadata, err = decodeSignedExecutionPayloadEnvelope[gloas.SignedExecutionPayloadEnvelope](
 			ctx, s, httpResponse,
 		)
+	case spec.DataVersionHeze:
+		versioned.Heze, metadata, err = decodeSignedExecutionPayloadEnvelope[gloas.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
+	case spec.DataVersionPQ:
+		versioned.PQ, metadata, err = decodeSignedExecutionPayloadEnvelope[pq.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
+	default:
+		return nil, fmt.Errorf("execution payload envelope not available for block version %s",
+			httpResponse.consensusVersion)
 	}
 
 	if err != nil {

@@ -30,12 +30,13 @@ import (
 type VersionedPayloadAttestationMessage struct {
 	Version DataVersion
 	Gloas   *gloas.PayloadAttestationMessage
+	Heze    *gloas.PayloadAttestationMessage
 	PQ      *pq.PayloadAttestationMessage
 }
 
 // IsEmpty returns true if no fork-specific message is populated.
 func (v *VersionedPayloadAttestationMessage) IsEmpty() bool {
-	return v.Gloas == nil && v.PQ == nil
+	return v.Gloas == nil && v.Heze == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -44,12 +45,18 @@ func (v *VersionedPayloadAttestationMessage) String() string {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu:
 		return ""
-	case DataVersionGloas, DataVersionHeze:
+	case DataVersionGloas:
 		if v.Gloas == nil {
 			return ""
 		}
 
 		return v.Gloas.String()
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -134,11 +141,11 @@ func (v *VersionedPayloadAttestationMessage) message() (*gloas.PayloadAttestatio
 
 		return v.Gloas, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return nil, errors.New("no heze payload attestation message")
 		}
 
-		return v.Gloas, nil
+		return v.Heze, nil
 	case DataVersionPQ:
 		return nil, errors.New("pq payload attestation messages are not gloas containers")
 	default:

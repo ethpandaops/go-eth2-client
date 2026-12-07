@@ -26,6 +26,7 @@ import (
 	apiv2 "github.com/ethpandaops/go-eth2-client/api/v2"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
+	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 )
 
 // SubmitExecutionPayloadEnvelope submits a signed execution payload envelope
@@ -52,19 +53,31 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 
 	versioned := opts.SignedExecutionPayloadEnvelope
 
-	// Heze reuses the Gloas envelope.
-	if versioned.Version != spec.DataVersionGloas && versioned.Version != spec.DataVersionHeze {
+	// Heze reuses the Gloas envelope container, so both forks share the contents type.
+	var envelope *gloas.SignedExecutionPayloadEnvelope
+
+	switch versioned.Version {
+	case spec.DataVersionGloas:
+		if versioned.Gloas == nil {
+			return errors.Join(errors.New("no gloas envelope supplied"), client.ErrInvalidOptions)
+		}
+
+		envelope = versioned.Gloas
+	case spec.DataVersionHeze:
+		if versioned.Heze == nil {
+			return errors.Join(errors.New("no heze envelope supplied"), client.ErrInvalidOptions)
+		}
+
+		envelope = versioned.Heze
+	default:
 		return errors.Join(
 			fmt.Errorf("unsupported envelope version %s", versioned.Version),
 			client.ErrInvalidOptions,
 		)
 	}
-	if versioned.Gloas == nil {
-		return errors.Join(errors.New("no gloas envelope supplied"), client.ErrInvalidOptions)
-	}
 
 	contents := &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
-		SignedExecutionPayloadEnvelope: versioned.Gloas,
+		SignedExecutionPayloadEnvelope: envelope,
 		KZGProofs:                      opts.KZGProofs,
 		Blobs:                          opts.Blobs,
 	}

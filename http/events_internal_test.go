@@ -90,7 +90,7 @@ func TestHandleEventDispatchesEverySupportedTopic(t *testing.T) {
 		{topic: "data_column_sidecar", expected: &apiv1.DataColumnSidecarEvent{}},
 		{topic: "execution_payload", expected: &apiv1.ExecutionPayloadEvent{}},
 		{topic: "execution_payload_available", expected: &apiv1.ExecutionPayloadAvailableEvent{}},
-		{topic: "execution_payload_bid", expected: &gloas.SignedExecutionPayloadBid{}},
+		{topic: "execution_payload_bid", expected: &spec.VersionedSignedExecutionPayloadBid{}},
 		{topic: "execution_payload_gossip", expected: &apiv1.ExecutionPayloadGossipEvent{}},
 		{topic: "fast_confirmation", expected: &apiv1.FastConfirmationEvent{}},
 		{topic: "finalized_checkpoint", expected: &apiv1.FinalizedCheckpointEvent{}},
@@ -165,7 +165,7 @@ func gloasHandlerTests() []gloasHandlerTest {
 		{
 			topic: "execution_payload_bid",
 			setHandler: func(opts *api.EventsOpts, handled func()) {
-				opts.ExecutionPayloadBidHandler = func(context.Context, *gloas.SignedExecutionPayloadBid) { handled() }
+				opts.ExecutionPayloadBidHandler = func(context.Context, *spec.VersionedSignedExecutionPayloadBid) { handled() }
 			},
 		},
 		{

@@ -75,7 +75,9 @@ func payloadAttestationPoolFromResponse(httpResponse *httpResponse) (
 	*api.Response[[]*spec.VersionedPayloadAttestation],
 	error,
 ) {
-	if httpResponse.consensusVersion != spec.DataVersionGloas {
+	// Heze reuses the Gloas payload attestation container.
+	if httpResponse.consensusVersion != spec.DataVersionGloas &&
+		httpResponse.consensusVersion != spec.DataVersionHeze {
 		return nil, fmt.Errorf("payload attestations not available for version %s", httpResponse.consensusVersion)
 	}
 
@@ -108,7 +110,16 @@ func payloadAttestationPoolFromResponse(httpResponse *httpResponse) (
 
 		data[i] = &spec.VersionedPayloadAttestation{
 			Version: httpResponse.consensusVersion,
-			Gloas:   attestations[i],
+		}
+
+		switch httpResponse.consensusVersion {
+		case spec.DataVersionGloas:
+			data[i].Gloas = attestations[i]
+		case spec.DataVersionHeze:
+			data[i].Heze = attestations[i]
+		default:
+			return nil, fmt.Errorf("payload attestations not available for version %s",
+				httpResponse.consensusVersion)
 		}
 	}
 

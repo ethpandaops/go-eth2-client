@@ -38,14 +38,23 @@ func (s *Service) ExecutionPayloadEnvelope(ctx context.Context,
 		return s.ExecutionPayloadEnvelopeFunc(ctx, opts)
 	}
 
+	version, err := s.epbsVersion()
+	if err != nil {
+		return nil, err
+	}
+
 	envelope := mockGloasExecutionPayloadEnvelope()
 	envelope.BeaconBlockRoot = opts.BeaconBlockRoot
 
+	data := &spec.VersionedExecutionPayloadEnvelope{Version: version}
+	if version == spec.DataVersionHeze {
+		data.Heze = envelope
+	} else {
+		data.Gloas = envelope
+	}
+
 	return &api.Response[*spec.VersionedExecutionPayloadEnvelope]{
-		Data: &spec.VersionedExecutionPayloadEnvelope{
-			Version: spec.DataVersionGloas,
-			Gloas:   envelope,
-		},
+		Data:     data,
 		Metadata: make(map[string]any),
 	}, nil
 }

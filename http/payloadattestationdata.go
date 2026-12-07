@@ -90,7 +90,9 @@ func payloadAttestationDataFromResponse(httpResponse *httpResponse) (
 		return nil, client.ErrNoPayloadAttestationData
 	}
 
-	if httpResponse.consensusVersion != spec.DataVersionGloas {
+	// Heze reuses the Gloas payload attestation data container.
+	if httpResponse.consensusVersion != spec.DataVersionGloas &&
+		httpResponse.consensusVersion != spec.DataVersionHeze {
 		return nil, fmt.Errorf("payload attestation data not available for version %s", httpResponse.consensusVersion)
 	}
 
@@ -138,11 +140,22 @@ func payloadAttestationDataFromResponse(httpResponse *httpResponse) (
 		return nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
 	}
 
+	versioned := &spec.VersionedPayloadAttestationData{
+		Version: httpResponse.consensusVersion,
+	}
+
+	switch httpResponse.consensusVersion {
+	case spec.DataVersionGloas:
+		versioned.Gloas = data
+	case spec.DataVersionHeze:
+		versioned.Heze = data
+	default:
+		return nil, fmt.Errorf("payload attestation data not available for version %s",
+			httpResponse.consensusVersion)
+	}
+
 	return &api.Response[*spec.VersionedPayloadAttestationData]{
-		Data: &spec.VersionedPayloadAttestationData{
-			Version: httpResponse.consensusVersion,
-			Gloas:   data,
-		},
+		Data:     versioned,
 		Metadata: metadata,
 	}, nil
 }

@@ -17,7 +17,6 @@ import (
 	"context"
 
 	"github.com/ethpandaops/go-eth2-client/api"
-	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
@@ -37,18 +36,23 @@ func (s *Service) AgnosticSignedExecutionPayloadEnvelope(ctx context.Context,
 		return s.AgnosticSignedExecutionPayloadEnvelopeFunc(ctx, opts)
 	}
 
+	version, err := s.epbsVersion()
+	if err != nil {
+		return nil, err
+	}
+
 	return &api.Response[*all.SignedExecutionPayloadEnvelope]{
 		Data: &all.SignedExecutionPayloadEnvelope{
-			Version: spec.DataVersionGloas,
+			Version: version,
 			Message: &all.ExecutionPayloadEnvelope{
-				Version: spec.DataVersionGloas,
+				Version: version,
 				Payload: &all.ExecutionPayload{
-					Version:      spec.DataVersionGloas,
+					Version:      version,
 					Transactions: []bellatrix.Transaction{},
 					Withdrawals:  []*capella.Withdrawal{},
 				},
 				ExecutionRequests: &all.ExecutionRequests{
-					Version:         spec.DataVersionGloas,
+					Version:         version,
 					Deposits:        []*electra.DepositRequest{},
 					Withdrawals:     []*electra.WithdrawalRequest{},
 					Consolidations:  []*electra.ConsolidationRequest{},
