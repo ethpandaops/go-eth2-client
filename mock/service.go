@@ -15,6 +15,7 @@ package mock
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/ethpandaops/go-eth2-client/api"
@@ -98,6 +99,24 @@ type Service struct {
 	AgnosticSignedBeaconBlockFunc              func(context.Context, *api.SignedBeaconBlockOpts) (*api.Response[*all.SignedBeaconBlock], error)
 	AgnosticSignedExecutionPayloadEnvelopeFunc func(context.Context, *api.SignedExecutionPayloadEnvelopeOpts) (*api.Response[*all.SignedExecutionPayloadEnvelope], error)
 	ForkChoiceV2Func                           func(context.Context, *api.ForkChoiceOpts) (*api.Response[*apiv1.ForkChoiceV2], error)
+
+	// EPBSVersion is the fork of the data served by the endpoints introduced in
+	// Gloas: the ePBS proposal, the execution payload envelopes and the payload
+	// attestations.  It can be set to spec.DataVersionHeze; left unset the mock
+	// serves Gloas data.
+	EPBSVersion spec.DataVersion
+}
+
+// epbsVersion returns the fork of the data served by the Gloas-onwards endpoints.
+func (s *Service) epbsVersion() (spec.DataVersion, error) {
+	switch s.EPBSVersion {
+	case spec.DataVersionUnknown, spec.DataVersionGloas:
+		return spec.DataVersionGloas, nil
+	case spec.DataVersionHeze:
+		return spec.DataVersionHeze, nil
+	default:
+		return spec.DataVersionUnknown, fmt.Errorf("mock does not serve ePBS data for version %s", s.EPBSVersion)
+	}
 }
 
 // log is a service-wide logger.

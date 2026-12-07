@@ -98,11 +98,22 @@ func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context
 		return nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
 	}
 
+	data := &spec.VersionedSignedExecutionPayloadEnvelope{
+		Version: httpResponse.consensusVersion,
+	}
+
+	switch httpResponse.consensusVersion {
+	case spec.DataVersionGloas:
+		data.Gloas = envelope
+	case spec.DataVersionHeze:
+		data.Heze = envelope
+	default:
+		return nil, fmt.Errorf("execution payload envelope not available for block version %s",
+			httpResponse.consensusVersion)
+	}
+
 	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
-		Data: &spec.VersionedSignedExecutionPayloadEnvelope{
-			Version: httpResponse.consensusVersion,
-			Gloas:   envelope,
-		},
+		Data:     data,
 		Metadata: metadata,
 	}, nil
 }
@@ -132,7 +143,7 @@ func (s *Service) fetchSignedExecutionPayloadEnvelope(ctx context.Context,
 		return nil, err
 	}
 
-	// Heze reuses the Gloas envelope.
+	// Heze reuses the Gloas envelope container.
 	if httpResponse.consensusVersion != spec.DataVersionGloas && httpResponse.consensusVersion != spec.DataVersionHeze {
 		return nil, fmt.Errorf("execution payload envelope not available for block version %s", httpResponse.consensusVersion)
 	}

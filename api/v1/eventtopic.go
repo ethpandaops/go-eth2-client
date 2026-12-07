@@ -41,7 +41,9 @@ var eventTopics = []eventtopic.Descriptor{
 	eventtopic.New[DataColumnSidecarEvent]("data_column_sidecar"),
 	eventtopic.New[ExecutionPayloadEvent]("execution_payload"),
 	eventtopic.New[ExecutionPayloadAvailableEvent]("execution_payload_available"),
-	eventtopic.NewVersioned[gloas.SignedExecutionPayloadBid]("execution_payload_bid", spec.DataVersionGloas),
+	// Not NewVersioned: the bid changes shape in Heze, so no single fork's container holds every
+	// event.  VersionedSignedExecutionPayloadBid unwraps itself into the field of the event's fork.
+	eventtopic.New[spec.VersionedSignedExecutionPayloadBid]("execution_payload_bid"),
 	eventtopic.New[ExecutionPayloadGossipEvent]("execution_payload_gossip"),
 	eventtopic.New[FastConfirmationEvent]("fast_confirmation"),
 	eventtopic.New[FinalizedCheckpointEvent]("finalized_checkpoint"),

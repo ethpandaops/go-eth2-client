@@ -20,6 +20,7 @@ import (
 	"github.com/OffchainLabs/go-bitfield"
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
@@ -27,6 +28,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/holiman/uint256"
 )
@@ -46,40 +48,97 @@ func (s *Service) EPBSProposal(ctx context.Context,
 		return s.EPBSProposalFunc(ctx, opts)
 	}
 
-	block := mockGloasBeaconBlock(opts)
+	version, err := s.epbsVersion()
+	if err != nil {
+		return nil, err
+	}
+
+	proposal := &api.VersionedEPBSProposal{
+		Version:                  version,
+		ConsensusValue:           big.NewInt(1),
+		ExecutionValue:           big.NewInt(2),
+		ExecutionPayloadIncluded: opts.IncludePayload != nil && *opts.IncludePayload,
+	}
 
 	// The mock serves mainnet-preset data, so the generated Body.HashTreeRoot
 	// is the correct root here -- unlike the http client, which decodes
 	// against whatever preset the connected node runs and so cannot use it.
-	bodyRoot, err := block.Body.HashTreeRoot()
-	if err != nil {
-		return nil, err
-	}
-	root := phase0.Root(bodyRoot)
+	var bodyRoot [32]byte
 
-	proposal := &api.VersionedEPBSProposal{
-		Version:             spec.DataVersionGloas,
-		ConsensusValue:      big.NewInt(1),
-		ExecutionValue:      big.NewInt(2),
-		BeaconBlockBodyRoot: &root,
-	}
+	if version == spec.DataVersionHeze {
+		block := mockHezeBeaconBlock(opts)
 
-	if opts.IncludePayload != nil && *opts.IncludePayload {
-		proposal.ExecutionPayloadIncluded = true
-		proposal.GloasContents = &apiv1gloas.BlockContents{
-			Block:                    block,
-			ExecutionPayloadEnvelope: mockGloasExecutionPayloadEnvelope(),
-			KZGProofs:                []deneb.KZGProof{},
-			Blobs:                    []deneb.Blob{},
+		bodyRoot, err = block.Body.HashTreeRoot()
+		if err != nil {
+			return nil, err
+		}
+
+		if proposal.ExecutionPayloadIncluded {
+			proposal.HezeContents = &apiv1heze.BlockContents{
+				Block:                    block,
+				ExecutionPayloadEnvelope: mockGloasExecutionPayloadEnvelope(),
+				KZGProofs:                []deneb.KZGProof{},
+				Blobs:                    []deneb.Blob{},
+			}
+		} else {
+			proposal.Heze = block
 		}
 	} else {
-		proposal.Gloas = block
+		block := mockGloasBeaconBlock(opts)
+
+		bodyRoot, err = block.Body.HashTreeRoot()
+		if err != nil {
+			return nil, err
+		}
+
+		if proposal.ExecutionPayloadIncluded {
+			proposal.GloasContents = &apiv1gloas.BlockContents{
+				Block:                    block,
+				ExecutionPayloadEnvelope: mockGloasExecutionPayloadEnvelope(),
+				KZGProofs:                []deneb.KZGProof{},
+				Blobs:                    []deneb.Blob{},
+			}
+		} else {
+			proposal.Gloas = block
+		}
 	}
+
+	root := phase0.Root(bodyRoot)
+	proposal.BeaconBlockBodyRoot = &root
 
 	return &api.Response[*api.VersionedEPBSProposal]{
 		Data:     proposal,
 		Metadata: make(map[string]any),
 	}, nil
+}
+
+// mockHezeBeaconBlock is mockGloasBeaconBlock for Heze, whose bid carries the
+// inclusion list bits.
+func mockHezeBeaconBlock(opts *api.EPBSProposalOpts) *heze.BeaconBlock {
+	return &heze.BeaconBlock{
+		Slot: opts.Slot,
+		Body: &heze.BeaconBlockBody{
+			RANDAOReveal:      opts.RandaoReveal,
+			Graffiti:          opts.Graffiti,
+			ProposerSlashings: []*phase0.ProposerSlashing{},
+			AttesterSlashings: []*gloas.AttesterSlashing{},
+			Attestations:      []*gloas.Attestation{},
+			VoluntaryExits:    []*phase0.SignedVoluntaryExit{},
+			SyncAggregate: &altair.SyncAggregate{
+				SyncCommitteeBits: bitfield.NewBitvector512(),
+			},
+			BLSToExecutionChanges: []*capella.SignedBLSToExecutionChange{},
+			SignedExecutionPayloadBid: &heze.SignedExecutionPayloadBid{
+				Message: &heze.ExecutionPayloadBid{
+					Slot:               opts.Slot,
+					BlobKZGCommitments: []deneb.KZGCommitment{},
+					InclusionListBits:  make([]byte, 2),
+				},
+			},
+			PayloadAttestations:     []*gloas.PayloadAttestation{},
+			ParentExecutionRequests: mockGloasExecutionRequests(),
+		},
+	}
 }
 
 // mockGloasBeaconBlock returns a block for the requested slot, echoing back the

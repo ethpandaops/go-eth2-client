@@ -24,12 +24,17 @@ import (
 )
 
 // PayloadAttestationPool obtains the payload attestation pool for the given options.
-func (*Service) PayloadAttestationPool(_ context.Context,
+func (s *Service) PayloadAttestationPool(_ context.Context,
 	opts *api.PayloadAttestationPoolOpts,
 ) (
 	*api.Response[[]*spec.VersionedPayloadAttestation],
 	error,
 ) {
+	version, err := s.epbsVersion()
+	if err != nil {
+		return nil, err
+	}
+
 	var slot phase0.Slot
 	if opts.Slot != nil {
 		slot = *opts.Slot
@@ -37,16 +42,20 @@ func (*Service) PayloadAttestationPool(_ context.Context,
 
 	data := make([]*spec.VersionedPayloadAttestation, 2)
 	for i := range data {
-		data[i] = &spec.VersionedPayloadAttestation{
-			Version: spec.DataVersionGloas,
-			Gloas: &gloas.PayloadAttestation{
-				AggregationBits: bitfield.NewBitvector512(),
-				Data: &gloas.PayloadAttestationData{
-					Slot:              slot,
-					PayloadPresent:    true,
-					BlobDataAvailable: true,
-				},
+		attestation := &gloas.PayloadAttestation{
+			AggregationBits: bitfield.NewBitvector512(),
+			Data: &gloas.PayloadAttestationData{
+				Slot:              slot,
+				PayloadPresent:    true,
+				BlobDataAvailable: true,
 			},
+		}
+
+		data[i] = &spec.VersionedPayloadAttestation{Version: version}
+		if version == spec.DataVersionHeze {
+			data[i].Heze = attestation
+		} else {
+			data[i].Gloas = attestation
 		}
 	}
 
