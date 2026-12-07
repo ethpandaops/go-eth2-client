@@ -15,7 +15,6 @@ package api
 
 import (
 	"github.com/ethpandaops/go-eth2-client/spec"
-	"github.com/ethpandaops/go-eth2-client/spec/all"
 )
 
 // SubmitExecutionPayloadBidOpts are the options for submitting execution
@@ -26,15 +25,4 @@ type SubmitExecutionPayloadBidOpts struct {
 	// SignedExecutionPayloadBid is the signed bid to publish. Its Version
 	// selects the wire schema and the consensus version header.
 	SignedExecutionPayloadBid *spec.VersionedSignedExecutionPayloadBid
-}
-
-// SubmitAgnosticExecutionPayloadBidOpts are the options for submitting
-// execution payload bids supplied as a fork-agnostic
-// *all.SignedExecutionPayloadBid.
-type SubmitAgnosticExecutionPayloadBidOpts struct {
-	Common CommonOpts
-
-	// SignedExecutionPayloadBid is the signed bid to publish. Its Version
-	// selects the wire schema and the consensus version header.
-	SignedExecutionPayloadBid *all.SignedExecutionPayloadBid
 }

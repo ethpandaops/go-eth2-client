@@ -1,4 +1,4 @@
-// Copyright © 2020, 2025 Attestant Limited.
+// Copyright © 2020 - 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -18,6 +18,7 @@ import (
 	"testing"
 
 	api "github.com/ethpandaops/go-eth2-client/api/v1"
+	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 )
@@ -27,6 +28,8 @@ func TestEvent(t *testing.T) {
 		name  string
 		input []byte
 		err   string
+		// expected is the JSON the event re-marshals to, where that is not the input.
+		expected string
 	}{
 		{
 			name: "Empty",
@@ -60,10 +63,16 @@ func TestEvent(t *testing.T) {
 		{
 			name:  "GoodPhase0Attestation",
 			input: []byte(`{"topic":"attestation","data":{"aggregation_bits":"0x010203","data":{"beacon_block_root":"0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","index":"1","slot":"100","source":{"epoch":"1","root":"0x202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"},"target":{"epoch":"2","root":"0x404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"}},"signature":"0x606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"}}`),
+			// spec.VersionedAttestation intentionally has no MarshalJSON, so it re-marshals as its
+			// own struct layout rather than the bare attestation the node sent.
+			expected: `{"topic":"attestation","data":{"Altair":null,"Bellatrix":null,"Capella":null,"Deneb":null,"Electra":null,"Fulu":null,"Gloas":null,"Heze":null,"PQ":null,"Phase0":{"aggregation_bits":"0x010203","data":{"beacon_block_root":"0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","index":"1","slot":"100","source":{"epoch":"1","root":"0x202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"},"target":{"epoch":"2","root":"0x404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"}},"signature":"0x606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"},"ValidatorIndex":null,"Version":"phase0"}}`,
 		},
 		{
 			name:  "GoodElectraAttestation",
 			input: []byte(`{"topic":"attestation","data":{"aggregation_bits":"0xf77ffffffdfbfffffffdbfffffe5fff71f","data":{"slot":"98106","index":"0","beacon_block_root":"0xf8df02ed08b9adcb88a22cb22cd2a6074b184128ae6a240e3172109fdfacaa7b","source":{"epoch":"3064","root":"0x19ffd95e92753046cf63b4298f859e1fb1271a160ef0139ea1eb9f06d45d3b93"},"target":{"epoch":"3065","root":"0xffac9506e2262991ed19b1804bec9f7a1c4c4e61eb37444e6c8826bb362716d6"}},"signature":"0xb4f12c02e0f1a5db07999ceb8c1a4ccd41a3cb46ca15abe1c145337f1287360c49d5780fb7b44dfebeb96f3898824605008c9d458bdd2413358da3edf1b181d4e98edfe90d5fd016ac8f6aebc6646b2da83ab98722a7b4ee5264506bf6ae08e9","committee_bits":"0x0040000000000000"}}`),
+			// spec.VersionedAttestation intentionally has no MarshalJSON, so it re-marshals as its
+			// own struct layout rather than the bare attestation the node sent.
+			expected: `{"topic":"attestation","data":{"Altair":null,"Bellatrix":null,"Capella":null,"Deneb":null,"Electra":{"aggregation_bits":"0xf77ffffffdfbfffffffdbfffffe5fff71f","committee_bits":"0x0040000000000000","data":{"beacon_block_root":"0xf8df02ed08b9adcb88a22cb22cd2a6074b184128ae6a240e3172109fdfacaa7b","index":"0","slot":"98106","source":{"epoch":"3064","root":"0x19ffd95e92753046cf63b4298f859e1fb1271a160ef0139ea1eb9f06d45d3b93"},"target":{"epoch":"3065","root":"0xffac9506e2262991ed19b1804bec9f7a1c4c4e61eb37444e6c8826bb362716d6"}},"signature":"0xb4f12c02e0f1a5db07999ceb8c1a4ccd41a3cb46ca15abe1c145337f1287360c49d5780fb7b44dfebeb96f3898824605008c9d458bdd2413358da3edf1b181d4e98edfe90d5fd016ac8f6aebc6646b2da83ab98722a7b4ee5264506bf6ae08e9"},"Fulu":null,"Gloas":null,"Heze":null,"PQ":null,"Phase0":null,"ValidatorIndex":null,"Version":"electra"}}`,
 		},
 		{
 			name:  "GoodSingleAttestation",
@@ -72,18 +81,36 @@ func TestEvent(t *testing.T) {
 		{
 			name:  "GoodBlock",
 			input: []byte(`{"topic":"block","data":{"block":"0xbe36e714a6114cf718e35dafc4ac530ce8f01e4a9a360e78098eb129772dcc39","slot":"1"}}`),
+			// BlockEvent carries execution_optimistic, which the node omitted here.
+			expected: `{"topic":"block","data":{"block":"0xbe36e714a6114cf718e35dafc4ac530ce8f01e4a9a360e78098eb129772dcc39","slot":"1","execution_optimistic":false}}`,
 		},
 		{
 			name:  "GoodChainReorg",
-			input: []byte(`{"topic":"chain_reorg","data":{"depth":"2","epoch":"16405","new_head_block":"0xa3fe14d8d749318359aa3790d3588a23e12ea3b02bd879fbfbf04c3a66770df7","new_head_state":"0x4ab800aaa51c14c786fe7e924abd1355aa2ac2e0434d7cb5ae568720ed1bf522","old_head_block":"0x2ffc0a5b75de20f2a12853dff3e09b263e7c3cb19515134cba756b28e5ba25ee","old_head_state":"0x97cc0a37b77fbac6fa140f330c92521ddcd5b1dfefeef99d86996a51f1993d60","slot":"524986"}}`),
+			input: []byte(`{"topic":"chain_reorg","data":{"depth":"2","epoch":"16405","new_head_block":"0xa3fe14d8d749318359aa3790d3588a23e12ea3b02bd879fbfbf04c3a66770df7","new_head_state":"0x4ab800aaa51c14c786fe7e924abd1355aa2ac2e0434d7cb5ae568720ed1bf522","old_head_block":"0x2ffc0a5b75de20f2a12853dff3e09b263e7c3cb19515134cba756b28e5ba25ee","old_head_state":"0x97cc0a37b77fbac6fa140f330c92521ddcd5b1dfefeef99d86996a51f1993d60","slot":"524986","execution_optimistic":false}}`),
+		},
+		{
+			name:  "GoodChainReorgOptimistic",
+			input: []byte(`{"topic":"chain_reorg","data":{"depth":"2","epoch":"16405","new_head_block":"0xa3fe14d8d749318359aa3790d3588a23e12ea3b02bd879fbfbf04c3a66770df7","new_head_state":"0x4ab800aaa51c14c786fe7e924abd1355aa2ac2e0434d7cb5ae568720ed1bf522","old_head_block":"0x2ffc0a5b75de20f2a12853dff3e09b263e7c3cb19515134cba756b28e5ba25ee","old_head_state":"0x97cc0a37b77fbac6fa140f330c92521ddcd5b1dfefeef99d86996a51f1993d60","slot":"524986","execution_optimistic":true}}`),
 		},
 		{
 			name:  "GoodFinalizedCheckpoint",
-			input: []byte(`{"topic":"finalized_checkpoint","data":{"block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","epoch":"2","state":"0x749a95b1355828b758864ea601c007e69aabed7b34a0f2084c43c26242f77e28"}}`),
+			input: []byte(`{"topic":"finalized_checkpoint","data":{"block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","epoch":"2","state":"0x749a95b1355828b758864ea601c007e69aabed7b34a0f2084c43c26242f77e28","execution_optimistic":false}}`),
+		},
+		{
+			name:  "GoodFinalizedCheckpointOptimistic",
+			input: []byte(`{"topic":"finalized_checkpoint","data":{"block":"0x99e3f24aab3dd084045a0c927a33b8463eb5c7b17eeadfecdcf4e4badf7b6028","epoch":"2","state":"0x749a95b1355828b758864ea601c007e69aabed7b34a0f2084c43c26242f77e28","execution_optimistic":true}}`),
+		},
+		{
+			name:  "GoodHeadV2Fulu",
+			input: []byte(`{"topic":"head_v2","data":{"version":"fulu","data":{"slot":"10","block":"0x9a2fefd2fdb57f74993c7780ea5b9030d2897b615b89f808011ca5aebed54eaf","state":"0x600e852a08c1200654ddf11025f1ceacb3c2e74bdd5c630cde0838b2591b69f9","payload_status":"full","epoch_transition":false,"current_epoch_dependent_root":"0x5e0043f107cb57913498fbf2f99ff55e730bf1e151f02f221e977c91a90a0e91","next_epoch_dependent_root":"0x5e0043f107cb57913498fbf2f99ff55e730bf1e151f02f221e977c91a90a0e91","execution_optimistic":false}}}`),
 		},
 		{
 			name:  "GoodHead",
-			input: []byte(`{"topic":"head","data":{"block":"0xbe36e714a6114cf718e35dafc4ac530ce8f01e4a9a360e78098eb129772dcc39","current_duty_dependent_root":"0x92c6b763f610d5941d2041906007bf9449d37772aacf0483a76275ac27c096b4","epoch_transition":false,"previous_duty_dependent_root":"0xa692c095bbca3eeaf99eeabada78874c028c02b176ccf691f3e8fa075d67f5c6","slot":"231192","state":"0x61099b2c1dee0104c93ce0e14e5f5fc4b6faceff4cb863278d055bdfb73b7dc7"}}`),
+			input: []byte(`{"topic":"head","data":{"block":"0xbe36e714a6114cf718e35dafc4ac530ce8f01e4a9a360e78098eb129772dcc39","current_duty_dependent_root":"0x92c6b763f610d5941d2041906007bf9449d37772aacf0483a76275ac27c096b4","epoch_transition":false,"previous_duty_dependent_root":"0xa692c095bbca3eeaf99eeabada78874c028c02b176ccf691f3e8fa075d67f5c6","slot":"231192","state":"0x61099b2c1dee0104c93ce0e14e5f5fc4b6faceff4cb863278d055bdfb73b7dc7","execution_optimistic":true}}`),
+		},
+		{
+			name:  "GoodExecutionPayloadAvailable",
+			input: []byte(`{"topic":"execution_payload_available","data":{"slot":"10","block_root":"0x9a2fefd2fdb57f74993c7780ea5b9030d2897b615b89f808011ca5aebed54eaf"}}`),
 		},
 		{
 			name:  "GoodVoluntaryExit",
@@ -105,9 +132,83 @@ func TestEvent(t *testing.T) {
 				require.NoError(t, err)
 				rt, err := json.Marshal(&res)
 				require.NoError(t, err)
-				assert.JSONEq(t, string(test.input), string(rt))
+				expected := test.expected
+				if expected == "" {
+					expected = string(test.input)
+				}
+				assert.JSONEq(t, expected, string(rt))
 				assert.JSONEq(t, string(rt), res.String())
 			}
+		})
+	}
+}
+
+func TestEventVersionedGloasRoundTrip(t *testing.T) {
+	tests := []struct {
+		name  string
+		topic string
+		data  any
+	}{
+		{name: "Bid", topic: "execution_payload_bid", data: &gloas.SignedExecutionPayloadBid{Message: &gloas.ExecutionPayloadBid{}}},
+		{name: "Attestation", topic: "payload_attestation_message", data: &gloas.PayloadAttestationMessage{Data: &gloas.PayloadAttestationData{}}},
+		{name: "Preferences", topic: "proposer_preferences", data: &gloas.SignedProposerPreferences{Message: &gloas.ProposerPreferences{}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			inner, err := json.Marshal(test.data)
+			require.NoError(t, err)
+			input, err := json.Marshal(map[string]any{"topic": test.topic, "data": map[string]any{"version": "gloas", "data": json.RawMessage(inner)}})
+			require.NoError(t, err)
+
+			var event api.Event
+			require.NoError(t, json.Unmarshal(input, &event))
+			require.IsType(t, test.data, event.Data)
+			output, err := json.Marshal(&event)
+			require.NoError(t, err)
+			require.JSONEq(t, string(input), string(output))
+
+			wrongFork, err := json.Marshal(map[string]any{"topic": test.topic, "data": map[string]any{"version": "fulu", "data": json.RawMessage(inner)}})
+			require.NoError(t, err)
+			require.ErrorContains(t, json.Unmarshal(wrongFork, &event), "unsupported version")
+		})
+	}
+}
+
+func TestEventUnmarshalHeadV2Typed(t *testing.T) {
+	input := []byte(`{"topic":"head_v2","data":{"version":"gloas","data":{"slot":"10","block":"0x9a2fefd2fdb57f74993c7780ea5b9030d2897b615b89f808011ca5aebed54eaf","state":"0x600e852a08c1200654ddf11025f1ceacb3c2e74bdd5c630cde0838b2591b69f9","payload_status":"empty","epoch_transition":false,"current_epoch_dependent_root":"0x5e0043f107cb57913498fbf2f99ff55e730bf1e151f02f221e977c91a90a0e91","next_epoch_dependent_root":"0x5e0043f107cb57913498fbf2f99ff55e730bf1e151f02f221e977c91a90a0e91","execution_optimistic":false}}}`)
+
+	var event api.Event
+	require.NoError(t, json.Unmarshal(input, &event))
+	require.IsType(t, &api.HeadEventV2{}, event.Data)
+	require.Equal(t, "empty", event.Data.(*api.HeadEventV2).PayloadStatus)
+	encoded, err := json.Marshal(&event)
+	require.NoError(t, err)
+	require.JSONEq(t, string(input), string(encoded))
+}
+
+// TestSupportedEventTopicsGloas confirms SupportedEventTopics lists the event
+// topics introduced by the Gloas (ePBS) fork. It is built from the topic list
+// the clients subscribe and dispatch from, so a topic missing from it when the
+// package loads is missing from that list too. Callers can edit the map
+// afterwards, which changes nothing the clients do.
+//
+// The http package's dispatch test also pins the list, but this keeps a guard
+// beside the list itself that does not depend on the http client.
+func TestSupportedEventTopicsGloas(t *testing.T) {
+	topics := []string{
+		"execution_payload",
+		"execution_payload_available",
+		"execution_payload_bid",
+		"execution_payload_gossip",
+		"fast_confirmation",
+		"payload_attestation_message",
+		"proposer_preferences",
+	}
+
+	for _, topic := range topics {
+		t.Run(topic, func(t *testing.T) {
+			require.True(t, api.SupportedEventTopics[topic],
+				"topic %s missing from SupportedEventTopics, so from the event topic list", topic)
 		})
 	}
 }

@@ -14,4 +14,4 @@
 package capella
 
 //go:generate rm -f withdrawals_ssz.go
-//go:generate go tool dynssz-gen -config generate.yaml -remove
+//go:generate go tool dynssz-gen -config generate.yaml

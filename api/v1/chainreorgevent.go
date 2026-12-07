@@ -32,14 +32,10 @@ type ChainReorgEvent struct {
 	NewHeadBlock phase0.Root
 	OldHeadState phase0.Root
 	NewHeadState phase0.Root
-	// Epoch is the epoch of Slot as reported by the beacon node.
-	//
-	// The beacon-APIs chain_reorg event has no formal schema, only an example,
-	// and not every beacon node sends this field (Nimbus omits it). It is left
-	// at zero when absent; consumers that need it should derive it from Slot
-	// (epoch = slot / SLOTS_PER_EPOCH), which is what every client that does
-	// send it reports.
-	Epoch               phase0.Epoch
+	// Epoch is the epoch of Slot as reported by the beacon node.  Not every beacon node sends
+	// it (Nimbus omits it), in which case it is left at zero; it can be derived from Slot.
+	Epoch phase0.Epoch
+	// ExecutionOptimistic is whether the event includes execution data that has not been fully verified.
 	ExecutionOptimistic bool
 }
 

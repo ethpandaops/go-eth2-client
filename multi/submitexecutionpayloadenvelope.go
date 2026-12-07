@@ -20,28 +20,12 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 )
 
-// SubmitExecutionPayloadEnvelope submits an execution payload envelope.
+// SubmitExecutionPayloadEnvelope submits a signed execution payload envelope.
 func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 	opts *api.SubmitExecutionPayloadEnvelopeOpts,
 ) error {
 	_, err := s.doCall(ctx, func(ctx context.Context, client consensusclient.Service) (any, error) {
 		err := client.(consensusclient.ExecutionPayloadEnvelopeSubmitter).SubmitExecutionPayloadEnvelope(ctx, opts)
-		if err != nil {
-			return nil, err
-		}
-
-		return true, nil
-	}, nil)
-
-	return err
-}
-
-// SubmitAgnosticExecutionPayloadEnvelope submits a fork-agnostic execution payload envelope.
-func (s *Service) SubmitAgnosticExecutionPayloadEnvelope(ctx context.Context,
-	opts *api.SubmitAgnosticExecutionPayloadEnvelopeOpts,
-) error {
-	_, err := s.doCall(ctx, func(ctx context.Context, client consensusclient.Service) (any, error) {
-		err := client.(consensusclient.ExecutionPayloadEnvelopeSubmitter).SubmitAgnosticExecutionPayloadEnvelope(ctx, opts)
 		if err != nil {
 			return nil, err
 		}
