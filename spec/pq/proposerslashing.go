@@ -36,17 +36,22 @@ func (p *ProposerSlashing) String() string {
 	return string(data)
 }
 
-// Legacy returns the proposer slashing as a phase0 proposer slashing, without
-// the XMSS signatures of its headers.
+// Legacy returns the proposer slashing as a phase0 proposer slashing.
 func (p *ProposerSlashing) Legacy() *phase0.ProposerSlashing {
 	slashing := &phase0.ProposerSlashing{}
 
 	if p.SignedHeader1 != nil {
-		slashing.SignedHeader1 = &phase0.SignedBeaconBlockHeader{Message: p.SignedHeader1.Message}
+		slashing.SignedHeader1 = &phase0.SignedBeaconBlockHeader{
+			Message:       p.SignedHeader1.Message,
+			XMSSSignature: p.SignedHeader1.XMSSSignature[:],
+		}
 	}
 
 	if p.SignedHeader2 != nil {
-		slashing.SignedHeader2 = &phase0.SignedBeaconBlockHeader{Message: p.SignedHeader2.Message}
+		slashing.SignedHeader2 = &phase0.SignedBeaconBlockHeader{
+			Message:       p.SignedHeader2.Message,
+			XMSSSignature: p.SignedHeader2.XMSSSignature[:],
+		}
 	}
 
 	return slashing

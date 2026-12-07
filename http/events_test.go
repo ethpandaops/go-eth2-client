@@ -24,7 +24,6 @@ import (
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
 	beaconhttp "github.com/ethpandaops/go-eth2-client/http"
 	"github.com/ethpandaops/go-eth2-client/spec"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/stretchr/testify/require"
 )
 
@@ -187,7 +186,7 @@ func TestEventsGloasTopics(t *testing.T) {
 			name: "ProposerPreferencesSpecificHandler",
 			opts: &api.EventsOpts{
 				Topics:                     []string{"proposer_preferences"},
-				ProposerPreferencesHandler: func(context.Context, *gloas.SignedProposerPreferences) {},
+				ProposerPreferencesHandler: func(context.Context, *spec.VersionedSignedProposerPreferences) {},
 			},
 		},
 		{

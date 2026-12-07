@@ -99,7 +99,7 @@ func (v *VersionedAggregateAndProof) AggregatorIndex() (phase0.ValidatorIndex, e
 		return v.Heze.AggregatorIndex, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no heze aggregate and proof")
+			return 0, errors.New("no pq aggregate and proof")
 		}
 
 		return v.PQ.AggregatorIndex, nil
@@ -167,7 +167,7 @@ func (v *VersionedAggregateAndProof) HashTreeRoot() ([32]byte, error) {
 		return v.Heze.HashTreeRoot()
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return [32]byte{}, errors.New("no heze aggregate and proof")
+			return [32]byte{}, errors.New("no pq aggregate and proof")
 		}
 
 		return v.PQ.HashTreeRoot()
@@ -309,11 +309,28 @@ func (v *VersionedAggregateAndProof) SelectionProof() (phase0.BLSSignature, erro
 		return v.Heze.SelectionProof, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no heze aggregate and proof")
+			return phase0.BLSSignature{}, errors.New("no pq aggregate and proof")
 		}
 
 		return phase0.BLSSignature{}, errors.New("PQ aggregates carry no selection proof")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
+	}
+}
+
+// Proof returns the proof of the signatures of the aggregate.
+func (v *VersionedAggregateAndProof) Proof() ([]byte, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("attestation proof not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq aggregate and proof")
+		}
+
+		return v.PQ.Proof, nil
+	default:
+		return nil, errors.New("unknown version")
 	}
 }

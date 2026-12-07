@@ -41,7 +41,7 @@ func (a *IndexedAttestation) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&indexedAttestationJSON{
 		AttestingIndices: attestingIndices,
 		Data:             a.Data,
-		Proof:            fmt.Sprintf("%#x", a.Proof),
+		Proof:            fmt.Sprintf("0x%x", a.Proof),
 	})
 }
 

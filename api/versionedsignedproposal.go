@@ -127,7 +127,7 @@ func (v *VersionedSignedProposal) AssertPresent() error {
 		}
 	case spec.DataVersionPQ:
 		if v.PQ == nil {
-			return errors.New("heze proposal not present")
+			return errors.New("pq proposal not present")
 		}
 	default:
 		return errors.New("unsupported version")

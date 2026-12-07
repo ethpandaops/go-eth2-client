@@ -35,7 +35,7 @@ func (a *IndexedAttestation) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&indexedAttestationYAML{
 		AttestingIndices: a.AttestingIndices,
 		Data:             a.Data,
-		Proof:            fmt.Sprintf("%#x", a.Proof),
+		Proof:            fmt.Sprintf("0x%x", a.Proof),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

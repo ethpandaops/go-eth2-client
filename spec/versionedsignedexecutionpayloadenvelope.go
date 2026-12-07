@@ -346,3 +346,20 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Signature() (phase0.BLSSignatu
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
 }
+
+// XMSSSignature returns the XMSS signature of the envelope.
+func (v *VersionedSignedExecutionPayloadEnvelope) XMSSSignature() (pq.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return pq.XMSSSignature{}, errors.New("xmss signature not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return pq.XMSSSignature{}, errors.New("no pq signed execution payload envelope")
+		}
+
+		return v.PQ.XMSSSignature, nil
+	default:
+		return pq.XMSSSignature{}, errors.New("unknown version")
+	}
+}

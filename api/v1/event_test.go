@@ -163,14 +163,18 @@ func TestEventVersionedGloasRoundTrip(t *testing.T) {
 
 			var event api.Event
 			require.NoError(t, json.Unmarshal(input, &event))
-			require.IsType(t, test.data, event.Data)
+			preferences, ok := event.Data.(*spec.VersionedSignedProposerPreferences)
+			require.True(t, ok)
+			require.Equal(t, spec.DataVersionGloas, preferences.Version)
+			require.Equal(t, test.data, preferences.Gloas)
+
 			output, err := json.Marshal(&event)
 			require.NoError(t, err)
 			require.JSONEq(t, string(input), string(output))
 
 			wrongFork, err := json.Marshal(map[string]any{"topic": test.topic, "data": map[string]any{"version": "fulu", "data": json.RawMessage(inner)}})
 			require.NoError(t, err)
-			require.ErrorContains(t, json.Unmarshal(wrongFork, &event), "unsupported version")
+			require.ErrorContains(t, json.Unmarshal(wrongFork, &event), "unsupported signed proposer preferences version")
 		})
 	}
 }

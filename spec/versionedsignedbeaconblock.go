@@ -103,7 +103,7 @@ func (v *VersionedSignedBeaconBlock) Slot() (phase0.Slot, error) {
 		return v.Heze.Message.Slot, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return 0, errors.New("no heze block")
+			return 0, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.Slot, nil
@@ -173,7 +173,7 @@ func (v *VersionedSignedBeaconBlock) ProposerIndex() (phase0.ValidatorIndex, err
 		return v.Heze.Message.ProposerIndex, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return 0, errors.New("no heze block")
+			return 0, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.ProposerIndex, nil
@@ -252,7 +252,7 @@ func (v *VersionedSignedBeaconBlock) ExecutionBlockHash() (phase0.Hash32, error)
 			v.PQ.Message.Body == nil ||
 			v.PQ.Message.Body.SignedExecutionPayloadBid == nil ||
 			v.PQ.Message.Body.SignedExecutionPayloadBid.Message == nil {
-			return phase0.Hash32{}, errors.New("no heze block")
+			return phase0.Hash32{}, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.Body.SignedExecutionPayloadBid.Message.BlockHash, nil
@@ -434,7 +434,7 @@ func (v *VersionedSignedBeaconBlock) Graffiti() ([32]byte, error) {
 		return v.Heze.Message.Body.Graffiti, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return [32]byte{}, errors.New("no heze block")
+			return [32]byte{}, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.Body.Graffiti, nil
@@ -576,7 +576,7 @@ func (v *VersionedSignedBeaconBlock) Attestations() ([]*VersionedAttestation, er
 		return versionedAttestations, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		versionedAttestations := make([]*VersionedAttestation, len(v.PQ.Message.Body.Attestations))
@@ -654,7 +654,7 @@ func (v *VersionedSignedBeaconBlock) Root() (phase0.Root, error) {
 		return v.Heze.Message.HashTreeRoot()
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return phase0.Root{}, errors.New("no heze block")
+			return phase0.Root{}, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.HashTreeRoot()
@@ -724,7 +724,7 @@ func (v *VersionedSignedBeaconBlock) BodyRoot() (phase0.Root, error) {
 		return v.Heze.Message.Body.HashTreeRoot()
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return phase0.Root{}, errors.New("no heze block")
+			return phase0.Root{}, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.Body.HashTreeRoot()
@@ -794,7 +794,7 @@ func (v *VersionedSignedBeaconBlock) ParentRoot() (phase0.Root, error) {
 		return v.Heze.Message.ParentRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return phase0.Root{}, errors.New("no heze block")
+			return phase0.Root{}, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.ParentRoot, nil
@@ -864,7 +864,7 @@ func (v *VersionedSignedBeaconBlock) StateRoot() (phase0.Root, error) {
 		return v.Heze.Message.StateRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return phase0.Root{}, errors.New("no heze block")
+			return phase0.Root{}, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.StateRoot, nil
@@ -934,7 +934,7 @@ func (v *VersionedSignedBeaconBlock) RandaoReveal() (phase0.BLSSignature, error)
 		return v.Heze.Message.Body.RANDAOReveal, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return phase0.BLSSignature{}, errors.New("no heze block")
+			return phase0.BLSSignature{}, errors.New("no pq block")
 		}
 
 		return phase0.BLSSignature{}, errors.New("PQ blocks carry a VRF proof as RANDAO reveal")
@@ -999,7 +999,11 @@ func (v *VersionedSignedBeaconBlock) ETH1Data() (*phase0.ETH1Data, error) {
 	case DataVersionHeze:
 		return nil, errors.New("no eth1 data in heze")
 	case DataVersionPQ:
-		return nil, errors.New("no eth1 data in pq")
+		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
+			return nil, errors.New("no pq block")
+		}
+
+		return v.PQ.Message.Body.ETH1Data, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1061,7 +1065,11 @@ func (v *VersionedSignedBeaconBlock) Deposits() ([]*phase0.Deposit, error) {
 	case DataVersionHeze:
 		return nil, errors.New("no deposits in heze")
 	case DataVersionPQ:
-		return nil, errors.New("no deposits in pq")
+		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
+			return nil, errors.New("no pq block")
+		}
+
+		return v.PQ.Message.Body.Deposits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1128,7 +1136,7 @@ func (v *VersionedSignedBeaconBlock) VoluntaryExits() ([]*phase0.SignedVoluntary
 		return v.Heze.Message.Body.VoluntaryExits, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		return []*phase0.SignedVoluntaryExit{}, nil
@@ -1270,7 +1278,7 @@ func (v *VersionedSignedBeaconBlock) AttesterSlashings() ([]VersionedAttesterSla
 		return versionedAttesterSlashings, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		versionedAttesterSlashings := make([]VersionedAttesterSlashing, len(v.PQ.Message.Body.AttesterSlashings))
@@ -1348,7 +1356,7 @@ func (v *VersionedSignedBeaconBlock) ProposerSlashings() ([]*phase0.ProposerSlas
 		return v.Heze.Message.Body.ProposerSlashings, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		return pq.LegacyProposerSlashings(v.PQ.Message.Body.XMSSProposerSlashings), nil
@@ -1414,7 +1422,7 @@ func (v *VersionedSignedBeaconBlock) SyncAggregate() (*altair.SyncAggregate, err
 		return v.Heze.Message.Body.SyncAggregate, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		return nil, errors.New("PQ blocks carry no sync aggregate")
@@ -1472,7 +1480,7 @@ func (v *VersionedSignedBeaconBlock) BLSToExecutionChanges() ([]*capella.SignedB
 		return v.Heze.Message.Body.BLSToExecutionChanges, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		return []*capella.SignedBLSToExecutionChange{}, nil
@@ -1582,7 +1590,7 @@ func (v *VersionedSignedBeaconBlock) BlobKZGCommitments() ([]deneb.KZGCommitment
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil ||
 			v.PQ.Message.Body.SignedExecutionPayloadBid == nil ||
 			v.PQ.Message.Body.SignedExecutionPayloadBid.Message == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		return v.PQ.Message.Body.SignedExecutionPayloadBid.Message.BlobKZGCommitments, nil
@@ -1788,7 +1796,7 @@ func (v *VersionedSignedBeaconBlock) SignedExecutionPayloadBid() (*VersionedSign
 		}, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no heze block")
+			return nil, errors.New("no pq block")
 		}
 
 		return &VersionedSignedExecutionPayloadBid{
@@ -1804,4 +1812,72 @@ func (v *VersionedSignedBeaconBlock) SignedExecutionPayloadBid() (*VersionedSign
 func (v *VersionedSignedBeaconBlock) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
 		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+}
+
+// VRFReveal returns the VRF proof that takes the place of the RANDAO reveal.
+func (v *VersionedSignedBeaconBlock) VRFReveal() (pq.VRFProof, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return pq.VRFProof{}, errors.New("vrf reveal not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
+			return pq.VRFProof{}, errors.New("no pq block")
+		}
+
+		return v.PQ.Message.Body.VRFReveal, nil
+	default:
+		return pq.VRFProof{}, errors.New("unknown version")
+	}
+}
+
+// AttestationProof returns the proof of the signatures of the attestations of the beacon block.
+func (v *VersionedSignedBeaconBlock) AttestationProof() ([]byte, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("attestation proof not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
+			return nil, errors.New("no pq block")
+		}
+
+		return v.PQ.Message.Body.AttestationProof, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// XMSSProposerSlashings returns the XMSS-signed proposer slashings of the beacon block.
+func (v *VersionedSignedBeaconBlock) XMSSProposerSlashings() ([]*pq.ProposerSlashing, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("xmss proposer slashings not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
+			return nil, errors.New("no pq block")
+		}
+
+		return v.PQ.Message.Body.XMSSProposerSlashings, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// XMSSSignature returns the XMSS signature of the beacon block.
+func (v *VersionedSignedBeaconBlock) XMSSSignature() (pq.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return pq.XMSSSignature{}, errors.New("xmss signature not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return pq.XMSSSignature{}, errors.New("no pq block")
+		}
+
+		return v.PQ.XMSSSignature, nil
+	default:
+		return pq.XMSSSignature{}, errors.New("unknown version")
+	}
 }

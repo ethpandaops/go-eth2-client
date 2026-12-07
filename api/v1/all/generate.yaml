@@ -49,3 +49,4 @@ types:
     view-only: true
     views:
       - ../gloas.SignedExecutionPayloadEnvelopeContents
+      - ../pq.SignedExecutionPayloadEnvelopeContents

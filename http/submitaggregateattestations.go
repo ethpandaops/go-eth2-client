@@ -145,6 +145,12 @@ func createUnversionedAggregates(aggregateAndProofs []*spec.VersionedSignedAggre
 			}
 
 			unversionedAggregates = append(unversionedAggregates, aggregateAndProofs[i].Heze)
+		case spec.DataVersionPQ:
+			if aggregateAndProofs[i].PQ == nil {
+				return nil, errors.Join(errors.New("nil pq aggregate and proof supplied"), client.ErrInvalidOptions)
+			}
+
+			unversionedAggregates = append(unversionedAggregates, aggregateAndProofs[i].PQ)
 		default:
 			return nil, errors.Join(errors.New("unknown aggregate and proof version"), client.ErrInvalidOptions)
 		}

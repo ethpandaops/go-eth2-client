@@ -109,7 +109,7 @@ func (v *VersionedAttestation) AggregationBits() (bitfield.Bitlist, error) {
 		return v.Heze.AggregationBits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no PQ attestation")
+			return nil, errors.New("no pq attestation")
 		}
 
 		return v.PQ.AggregationBits, nil
@@ -177,7 +177,7 @@ func (v *VersionedAttestation) Data() (*phase0.AttestationData, error) {
 		return v.Heze.Data, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no PQ attestation")
+			return nil, errors.New("no pq attestation")
 		}
 
 		return v.PQ.Data, nil
@@ -217,7 +217,7 @@ func (v *VersionedAttestation) CommitteeBits() (bitfield.Bitvector64, error) {
 		return v.Heze.CommitteeBits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no PQ attestation")
+			return nil, errors.New("no pq attestation")
 		}
 
 		return v.PQ.CommitteeBits, nil
@@ -285,7 +285,7 @@ func (v *VersionedAttestation) CommitteeIndex() (phase0.CommitteeIndex, error) {
 		return v.Heze.CommitteeIndex()
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no PQ attestation")
+			return 0, errors.New("no pq attestation")
 		}
 
 		return v.PQ.CommitteeIndex()
@@ -352,7 +352,7 @@ func (v *VersionedAttestation) HashTreeRoot() ([32]byte, error) {
 		return v.Heze.HashTreeRoot()
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return [32]byte{}, errors.New("no PQ attestation")
+			return [32]byte{}, errors.New("no pq attestation")
 		}
 
 		return v.PQ.HashTreeRoot()
@@ -420,7 +420,7 @@ func (v *VersionedAttestation) Signature() (phase0.BLSSignature, error) {
 		return v.Heze.Signature, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no PQ attestation")
+			return phase0.BLSSignature{}, errors.New("no pq attestation")
 		}
 
 		return phase0.BLSSignature{}, errors.New("PQ attestations carry no signature")

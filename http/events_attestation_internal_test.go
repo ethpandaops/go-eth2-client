@@ -18,8 +18,9 @@ import (
 	"testing"
 
 	"github.com/ethpandaops/go-eth2-client/internal/eventtopic"
-	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/require"
 )
 
@@ -70,19 +71,19 @@ func TestSingleAttestationEventDecode(t *testing.T) {
 	}
 
 	tests := []struct {
-		name          string
-		input         string
-		err           bool
-		signatureKept bool
+		name    string
+		input   string
+		err     bool
+		version spec.DataVersion
 	}{
-		{name: "Electra", input: single(96), signatureKept: true},
-		{name: "PQ", input: single(2404)},
+		{name: "Electra", input: single(96), version: spec.DataVersionElectra},
+		{name: "PQ", input: single(pq.XMSSSignatureSize), version: spec.DataVersionPQ},
 		{name: "WrongSignatureLength", input: single(100), err: true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			attestation, err := eventtopic.Lookup[electra.SingleAttestation]().Decode([]byte(tt.input))
+			attestation, err := eventtopic.Lookup[spec.VersionedSingleAttestation]().Decode([]byte(tt.input))
 			if tt.err {
 				require.Error(t, err)
 
@@ -90,11 +91,31 @@ func TestSingleAttestationEventDecode(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.Equal(t, phase0.CommitteeIndex(3), attestation.CommitteeIndex)
-			require.Equal(t, phase0.ValidatorIndex(8123), attestation.AttesterIndex)
-			require.Equal(t, phase0.Slot(4070), attestation.Data.Slot)
-			require.Equal(t, phase0.Epoch(127), attestation.Data.Target.Epoch)
-			require.Equal(t, tt.signatureKept, attestation.Signature != phase0.BLSSignature{})
+			require.Equal(t, tt.version, attestation.Version)
+
+			committeeIndex, err := attestation.CommitteeIndex()
+			require.NoError(t, err)
+			require.Equal(t, phase0.CommitteeIndex(3), committeeIndex)
+
+			attesterIndex, err := attestation.AttesterIndex()
+			require.NoError(t, err)
+			require.Equal(t, phase0.ValidatorIndex(8123), attesterIndex)
+
+			data, err := attestation.Data()
+			require.NoError(t, err)
+			require.Equal(t, phase0.Slot(4070), data.Slot)
+
+			if tt.version == spec.DataVersionPQ {
+				signature, err := attestation.XMSSSignature()
+				require.NoError(t, err)
+				require.False(t, signature.IsZero())
+
+				return
+			}
+
+			signature, err := attestation.Signature()
+			require.NoError(t, err)
+			require.NotEqual(t, phase0.BLSSignature{}, signature)
 		})
 	}
 }

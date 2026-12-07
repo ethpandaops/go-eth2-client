@@ -32,6 +32,11 @@ type VersionedSignedExecutionPayloadBid struct {
 	PQ      *pq.SignedExecutionPayloadBid
 }
 
+// IsEmpty returns true if no fork-specific bid is populated.
+func (v *VersionedSignedExecutionPayloadBid) IsEmpty() bool {
+	return v.Gloas == nil && v.Heze == nil && v.PQ == nil
+}
+
 // String returns a string version of the structure.
 func (v *VersionedSignedExecutionPayloadBid) String() string {
 	switch v.Version {
@@ -92,7 +97,7 @@ func (v *VersionedSignedExecutionPayloadBid) ParentBlockHash() (phase0.Hash32, e
 		return v.Heze.Message.ParentBlockHash, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return phase0.Hash32{}, errors.New("no heze execution payload bid")
+			return phase0.Hash32{}, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.ParentBlockHash, nil
@@ -132,7 +137,7 @@ func (v *VersionedSignedExecutionPayloadBid) ParentBlockRoot() (phase0.Root, err
 		return v.Heze.Message.ParentBlockRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return phase0.Root{}, errors.New("no heze execution payload bid")
+			return phase0.Root{}, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.ParentBlockRoot, nil
@@ -172,7 +177,7 @@ func (v *VersionedSignedExecutionPayloadBid) BlockHash() (phase0.Hash32, error) 
 		return v.Heze.Message.BlockHash, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return phase0.Hash32{}, errors.New("no heze execution payload bid")
+			return phase0.Hash32{}, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.BlockHash, nil
@@ -212,7 +217,7 @@ func (v *VersionedSignedExecutionPayloadBid) FeeRecipient() (bellatrix.Execution
 		return v.Heze.Message.FeeRecipient, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return bellatrix.ExecutionAddress{}, errors.New("no heze execution payload bid")
+			return bellatrix.ExecutionAddress{}, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.FeeRecipient, nil
@@ -252,7 +257,7 @@ func (v *VersionedSignedExecutionPayloadBid) GasLimit() (uint64, error) {
 		return v.Heze.Message.GasLimit, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return 0, errors.New("no heze execution payload bid")
+			return 0, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.GasLimit, nil
@@ -292,7 +297,7 @@ func (v *VersionedSignedExecutionPayloadBid) BuilderIndex() (gloas.BuilderIndex,
 		return v.Heze.Message.BuilderIndex, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return 0, errors.New("no heze execution payload bid")
+			return 0, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.BuilderIndex, nil
@@ -332,7 +337,7 @@ func (v *VersionedSignedExecutionPayloadBid) Slot() (phase0.Slot, error) {
 		return v.Heze.Message.Slot, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return 0, errors.New("no heze execution payload bid")
+			return 0, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.Slot, nil
@@ -372,7 +377,7 @@ func (v *VersionedSignedExecutionPayloadBid) Value() (phase0.Gwei, error) {
 		return v.Heze.Message.Value, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return 0, errors.New("no heze execution payload bid")
+			return 0, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.Value, nil
@@ -412,7 +417,7 @@ func (v *VersionedSignedExecutionPayloadBid) ExecutionPayment() (phase0.Gwei, er
 		return v.Heze.Message.ExecutionPayment, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return 0, errors.New("no heze execution payload bid")
+			return 0, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.ExecutionPayment, nil
@@ -452,7 +457,7 @@ func (v *VersionedSignedExecutionPayloadBid) BlobKZGCommitments() ([]deneb.KZGCo
 		return v.Heze.Message.BlobKZGCommitments, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
-			return nil, errors.New("no heze execution payload bid")
+			return nil, errors.New("no pq execution payload bid")
 		}
 
 		return v.PQ.Message.BlobKZGCommitments, nil
@@ -492,11 +497,28 @@ func (v *VersionedSignedExecutionPayloadBid) Signature() (phase0.BLSSignature, e
 		return v.Heze.Signature, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no heze execution payload bid")
+			return phase0.BLSSignature{}, errors.New("no pq execution payload bid")
 		}
 
 		return phase0.BLSSignature{}, errors.New("PQ bids carry no BLS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
+	}
+}
+
+// XMSSSignature returns the XMSS signature of the bid.
+func (v *VersionedSignedExecutionPayloadBid) XMSSSignature() (pq.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return pq.XMSSSignature{}, errors.New("xmss signature not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return pq.XMSSSignature{}, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.XMSSSignature, nil
+	default:
+		return pq.XMSSSignature{}, errors.New("unknown version")
 	}
 }

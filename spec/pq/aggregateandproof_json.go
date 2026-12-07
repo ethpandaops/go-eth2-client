@@ -36,7 +36,7 @@ func (a *AggregateAndProof) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&aggregateAndProofJSON{
 		AggregatorIndex: fmt.Sprintf("%d", a.AggregatorIndex),
 		Aggregate:       a.Aggregate,
-		Proof:           fmt.Sprintf("%#x", a.Proof),
+		Proof:           fmt.Sprintf("0x%x", a.Proof),
 	})
 }
 

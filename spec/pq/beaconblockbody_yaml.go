@@ -74,7 +74,7 @@ func (b *BeaconBlockBody) MarshalYAML() ([]byte, error) {
 		Deposits:                  deposits,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
-		AttestationProof:          fmt.Sprintf("%#x", b.AttestationProof),
+		AttestationProof:          fmt.Sprintf("0x%x", b.AttestationProof),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

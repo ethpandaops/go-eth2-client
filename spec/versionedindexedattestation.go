@@ -102,7 +102,7 @@ func (v *VersionedIndexedAttestation) AttestingIndices() ([]uint64, error) {
 		return v.Heze.AttestingIndices, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no PQ indexed attestation")
+			return nil, errors.New("no pq indexed attestation")
 		}
 
 		return v.PQ.AttestingIndices, nil
@@ -170,7 +170,7 @@ func (v *VersionedIndexedAttestation) Data() (*phase0.AttestationData, error) {
 		return v.Heze.Data, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no PQ indexed attestation")
+			return nil, errors.New("no pq indexed attestation")
 		}
 
 		return v.PQ.Data, nil
@@ -238,7 +238,7 @@ func (v *VersionedIndexedAttestation) Signature() (phase0.BLSSignature, error) {
 		return v.Heze.Signature, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no PQ indexed attestation")
+			return phase0.BLSSignature{}, errors.New("no pq indexed attestation")
 		}
 
 		return phase0.BLSSignature{}, errors.New("PQ indexed attestations carry no signature")
@@ -312,5 +312,22 @@ func (v *VersionedIndexedAttestation) String() string {
 		return v.PQ.String()
 	default:
 		return "unknown version"
+	}
+}
+
+// Proof returns the proof of the signatures of the indexed attestation.
+func (v *VersionedIndexedAttestation) Proof() ([]byte, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("attestation proof not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq indexed attestation")
+		}
+
+		return v.PQ.Proof, nil
+	default:
+		return nil, errors.New("unknown version")
 	}
 }

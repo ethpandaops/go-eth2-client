@@ -147,7 +147,7 @@ func (v *VersionedAttesterSlashing) Attestation1() (*VersionedIndexedAttestation
 		return &versionedIndexedAttestation, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no PQ indexed attestation")
+			return nil, errors.New("no pq indexed attestation")
 		}
 
 		versionedIndexedAttestation := VersionedIndexedAttestation{
@@ -265,7 +265,7 @@ func (v *VersionedAttesterSlashing) Attestation2() (*VersionedIndexedAttestation
 		return &versionedIndexedAttestation, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no PQ indexed attestation")
+			return nil, errors.New("no pq indexed attestation")
 		}
 
 		versionedIndexedAttestation := VersionedIndexedAttestation{

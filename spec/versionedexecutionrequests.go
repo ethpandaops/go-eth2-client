@@ -69,7 +69,7 @@ func (v *VersionedExecutionRequests) Deposits() ([]*electra.DepositRequest, erro
 		return v.Heze.Deposits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution requests")
+			return nil, errors.New("no pq execution requests")
 		}
 
 		return v.PQ.Deposits, nil
@@ -109,7 +109,7 @@ func (v *VersionedExecutionRequests) Withdrawals() ([]*electra.WithdrawalRequest
 		return v.Heze.Withdrawals, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution requests")
+			return nil, errors.New("no pq execution requests")
 		}
 
 		return v.PQ.Withdrawals, nil
@@ -149,7 +149,7 @@ func (v *VersionedExecutionRequests) Consolidations() ([]*electra.ConsolidationR
 		return v.Heze.Consolidations, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution requests")
+			return nil, errors.New("no pq execution requests")
 		}
 
 		return v.PQ.Consolidations, nil
@@ -178,7 +178,7 @@ func (v *VersionedExecutionRequests) BuilderDeposits() ([]*gloas.BuilderDepositR
 		return v.Heze.BuilderDeposits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution requests")
+			return nil, errors.New("no pq execution requests")
 		}
 
 		return v.PQ.BuilderDeposits, nil
@@ -207,7 +207,7 @@ func (v *VersionedExecutionRequests) BuilderExits() ([]*gloas.BuilderExitRequest
 		return v.Heze.BuilderExits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution requests")
+			return nil, errors.New("no pq execution requests")
 		}
 
 		return v.PQ.BuilderExits, nil
@@ -253,5 +253,56 @@ func (v *VersionedExecutionRequests) String() string {
 		return v.PQ.String()
 	default:
 		return "unknown version"
+	}
+}
+
+// ValidatorPreregistrations returns the validator preregistration requests.
+func (v *VersionedExecutionRequests) ValidatorPreregistrations() ([]*pq.ValidatorPreregistrationRequest, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("validator preregistration requests not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq execution requests")
+		}
+
+		return v.PQ.ValidatorPreregistrations, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// BuilderPreregistrations returns the builder preregistration requests.
+func (v *VersionedExecutionRequests) BuilderPreregistrations() ([]*pq.BuilderPreregistrationRequest, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("builder preregistration requests not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq execution requests")
+		}
+
+		return v.PQ.BuilderPreregistrations, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// VoluntaryExits returns the voluntary exit requests.
+func (v *VersionedExecutionRequests) VoluntaryExits() ([]*pq.VoluntaryExitRequest, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("voluntary exit requests not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq execution requests")
+		}
+
+		return v.PQ.VoluntaryExits, nil
+	default:
+		return nil, errors.New("unknown version")
 	}
 }

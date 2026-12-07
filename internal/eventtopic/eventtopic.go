@@ -48,8 +48,6 @@ type Topic[T any] struct { //nolint:attgo // Checked above; attgo cannot see a c
 	// beacon-API spec wraps as {"version": "...", "data": {...}}, and DataVersionUnknown
 	// otherwise.
 	version spec.DataVersion
-	// fallback, if set, decodes data that does not decode into T as it stands.
-	fallback func(input []byte) (*T, error)
 }
 
 // New creates a topic whose events carry their data bare.
@@ -64,14 +62,6 @@ func NewVersioned[T any](name string, version spec.DataVersion) Topic[T] {
 		name:    name,
 		version: version,
 	}
-}
-
-// WithFallback returns the topic with a decoder for data that does not decode into T as it
-// stands, such as data of a fork whose container differs from T.
-func (t Topic[T]) WithFallback(fallback func(input []byte) (*T, error)) Topic[T] {
-	t.fallback = fallback
-
-	return t
 }
 
 // Name returns the name of the topic.
@@ -120,12 +110,6 @@ func (t Topic[T]) Decode(input []byte) (*T, error) {
 
 	data := new(T)
 	if err := json.Unmarshal(input, data); err != nil {
-		if t.fallback != nil {
-			if fallbackData, fallbackErr := t.fallback(input); fallbackErr == nil {
-				return fallbackData, nil
-			}
-		}
-
 		return nil, err
 	}
 

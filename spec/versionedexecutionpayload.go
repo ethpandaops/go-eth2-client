@@ -94,7 +94,7 @@ func (v *VersionedExecutionPayload) ParentHash() (phase0.Hash32, error) {
 		return v.Heze.ParentHash, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.Hash32{}, errors.New("no heze execution payload")
+			return phase0.Hash32{}, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.ParentHash, nil
@@ -154,7 +154,7 @@ func (v *VersionedExecutionPayload) FeeRecipient() (bellatrix.ExecutionAddress, 
 		return v.Heze.FeeRecipient, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return bellatrix.ExecutionAddress{}, errors.New("no heze execution payload")
+			return bellatrix.ExecutionAddress{}, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.FeeRecipient, nil
@@ -214,7 +214,7 @@ func (v *VersionedExecutionPayload) StateRoot() (phase0.Root, error) {
 		return v.Heze.StateRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no heze execution payload")
+			return phase0.Root{}, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.StateRoot, nil
@@ -274,7 +274,7 @@ func (v *VersionedExecutionPayload) ReceiptsRoot() (phase0.Root, error) {
 		return v.Heze.ReceiptsRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no heze execution payload")
+			return phase0.Root{}, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.ReceiptsRoot, nil
@@ -334,7 +334,7 @@ func (v *VersionedExecutionPayload) LogsBloom() ([256]byte, error) {
 		return v.Heze.LogsBloom, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return [256]byte{}, errors.New("no heze execution payload")
+			return [256]byte{}, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.LogsBloom, nil
@@ -394,7 +394,7 @@ func (v *VersionedExecutionPayload) PrevRandao() ([32]byte, error) {
 		return v.Heze.PrevRandao, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return [32]byte{}, errors.New("no heze execution payload")
+			return [32]byte{}, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.PrevRandao, nil
@@ -454,7 +454,7 @@ func (v *VersionedExecutionPayload) BlockNumber() (uint64, error) {
 		return v.Heze.BlockNumber, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no heze execution payload")
+			return 0, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.BlockNumber, nil
@@ -514,7 +514,7 @@ func (v *VersionedExecutionPayload) GasLimit() (uint64, error) {
 		return v.Heze.GasLimit, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no heze execution payload")
+			return 0, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.GasLimit, nil
@@ -574,7 +574,7 @@ func (v *VersionedExecutionPayload) GasUsed() (uint64, error) {
 		return v.Heze.GasUsed, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no heze execution payload")
+			return 0, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.GasUsed, nil
@@ -634,7 +634,7 @@ func (v *VersionedExecutionPayload) Timestamp() (uint64, error) {
 		return v.Heze.Timestamp, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no heze execution payload")
+			return 0, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.Timestamp, nil
@@ -694,7 +694,7 @@ func (v *VersionedExecutionPayload) ExtraData() ([]byte, error) {
 		return v.Heze.ExtraData, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution payload")
+			return nil, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.ExtraData, nil
@@ -766,7 +766,7 @@ func (v *VersionedExecutionPayload) BaseFeePerGas() (*uint256.Int, error) {
 		return v.Heze.BaseFeePerGas, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution payload")
+			return nil, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.BaseFeePerGas, nil
@@ -826,7 +826,7 @@ func (v *VersionedExecutionPayload) BlockHash() (phase0.Hash32, error) {
 		return v.Heze.BlockHash, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.Hash32{}, errors.New("no heze execution payload")
+			return phase0.Hash32{}, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.BlockHash, nil
@@ -886,7 +886,7 @@ func (v *VersionedExecutionPayload) Transactions() ([]bellatrix.Transaction, err
 		return v.Heze.Transactions, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution payload")
+			return nil, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.Transactions, nil
@@ -942,7 +942,7 @@ func (v *VersionedExecutionPayload) Withdrawals() ([]*capella.Withdrawal, error)
 		return v.Heze.Withdrawals, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return nil, errors.New("no heze execution payload")
+			return nil, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.Withdrawals, nil
@@ -994,7 +994,7 @@ func (v *VersionedExecutionPayload) BlobGasUsed() (uint64, error) {
 		return v.Heze.BlobGasUsed, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no heze execution payload")
+			return 0, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.BlobGasUsed, nil
@@ -1046,7 +1046,7 @@ func (v *VersionedExecutionPayload) ExcessBlobGas() (uint64, error) {
 		return v.Heze.ExcessBlobGas, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return 0, errors.New("no heze execution payload")
+			return 0, errors.New("no pq execution payload")
 		}
 
 		return v.PQ.ExcessBlobGas, nil
