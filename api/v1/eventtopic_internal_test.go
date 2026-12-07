@@ -49,7 +49,7 @@ func TestEventTopicDecodeTypes(t *testing.T) {
 		{name: "data_column_sidecar", expected: &DataColumnSidecarEvent{}},
 		{name: "execution_payload", expected: &ExecutionPayloadEvent{}},
 		{name: "execution_payload_available", expected: &ExecutionPayloadAvailableEvent{}},
-		{name: "execution_payload_bid", expected: &gloas.SignedExecutionPayloadBid{}},
+		{name: "execution_payload_bid", expected: &spec.VersionedSignedExecutionPayloadBid{}},
 		{name: "execution_payload_gossip", expected: &ExecutionPayloadGossipEvent{}},
 		{name: "fast_confirmation", expected: &FastConfirmationEvent{}},
 		{name: "finalized_checkpoint", expected: &FinalizedCheckpointEvent{}},

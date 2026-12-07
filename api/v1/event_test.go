@@ -18,7 +18,9 @@ import (
 	"testing"
 
 	api "github.com/ethpandaops/go-eth2-client/api/v1"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 )
@@ -149,7 +151,6 @@ func TestEventVersionedGloasRoundTrip(t *testing.T) {
 		topic string
 		data  any
 	}{
-		{name: "Bid", topic: "execution_payload_bid", data: &gloas.SignedExecutionPayloadBid{Message: &gloas.ExecutionPayloadBid{}}},
 		{name: "Attestation", topic: "payload_attestation_message", data: &gloas.PayloadAttestationMessage{Data: &gloas.PayloadAttestationData{}}},
 		{name: "Preferences", topic: "proposer_preferences", data: &gloas.SignedProposerPreferences{Message: &gloas.ProposerPreferences{}}},
 	}
@@ -172,6 +173,65 @@ func TestEventVersionedGloasRoundTrip(t *testing.T) {
 			require.ErrorContains(t, json.Unmarshal(wrongFork, &event), "unsupported version")
 		})
 	}
+}
+
+// TestEventVersionedBidRoundTrip confirms that an execution_payload_bid event decodes into the
+// field of its own fork, so that a Heze bid keeps the inclusion list bits a Gloas bid lacks.
+func TestEventVersionedBidRoundTrip(t *testing.T) {
+	gloasBid, err := json.Marshal(&gloas.SignedExecutionPayloadBid{Message: &gloas.ExecutionPayloadBid{}})
+	require.NoError(t, err)
+	hezeBid, err := json.Marshal(&heze.SignedExecutionPayloadBid{
+		Message: &heze.ExecutionPayloadBid{InclusionListBits: []byte{0x05, 0x80}},
+	})
+	require.NoError(t, err)
+
+	wrap := func(version string, bid []byte) []byte {
+		input, err := json.Marshal(map[string]any{
+			"topic": "execution_payload_bid",
+			"data":  map[string]any{"version": version, "data": json.RawMessage(bid)},
+		})
+		require.NoError(t, err)
+
+		return input
+	}
+
+	t.Run("Gloas", func(t *testing.T) {
+		input := wrap("gloas", gloasBid)
+
+		var event api.Event
+		require.NoError(t, json.Unmarshal(input, &event))
+		bid, isBid := event.Data.(*spec.VersionedSignedExecutionPayloadBid)
+		require.True(t, isBid)
+		require.Equal(t, spec.DataVersionGloas, bid.Version)
+		require.NotNil(t, bid.Gloas)
+		require.Nil(t, bid.Heze)
+
+		output, err := json.Marshal(&event)
+		require.NoError(t, err)
+		require.JSONEq(t, string(input), string(output))
+	})
+
+	t.Run("Heze", func(t *testing.T) {
+		input := wrap("heze", hezeBid)
+
+		var event api.Event
+		require.NoError(t, json.Unmarshal(input, &event))
+		bid, isBid := event.Data.(*spec.VersionedSignedExecutionPayloadBid)
+		require.True(t, isBid)
+		require.Equal(t, spec.DataVersionHeze, bid.Version)
+		require.Nil(t, bid.Gloas)
+		require.NotNil(t, bid.Heze)
+		require.Equal(t, []byte{0x05, 0x80}, bid.Heze.Message.InclusionListBits)
+
+		output, err := json.Marshal(&event)
+		require.NoError(t, err)
+		require.JSONEq(t, string(input), string(output))
+	})
+
+	t.Run("WrongFork", func(t *testing.T) {
+		var event api.Event
+		require.ErrorContains(t, json.Unmarshal(wrap("fulu", gloasBid), &event), "unsupported bid version fulu")
+	})
 }
 
 func TestEventUnmarshalHeadV2Typed(t *testing.T) {

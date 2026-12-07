@@ -27,11 +27,12 @@ import (
 type VersionedSignedExecutionPayloadEnvelope struct {
 	Version DataVersion
 	Gloas   *gloas.SignedExecutionPayloadEnvelope
+	Heze    *gloas.SignedExecutionPayloadEnvelope
 }
 
 // IsEmpty returns true if no fork-specific envelope is populated.
 func (v *VersionedSignedExecutionPayloadEnvelope) IsEmpty() bool {
-	return v.Gloas == nil
+	return v.Gloas == nil && v.Heze == nil
 }
 
 // String returns a string version of the structure.
@@ -47,11 +48,11 @@ func (v *VersionedSignedExecutionPayloadEnvelope) String() string {
 
 		return v.Gloas.String()
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return ""
 		}
 
-		return v.Gloas.String()
+		return v.Heze.String()
 	default:
 		return "unknown version"
 	}
@@ -81,11 +82,11 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Message() (*gloas.ExecutionPay
 
 		return v.Gloas.Message, nil
 	case DataVersionHeze:
-		if v.Gloas == nil || v.Gloas.Message == nil {
+		if v.Heze == nil || v.Heze.Message == nil {
 			return nil, errors.New("no heze signed execution payload envelope")
 		}
 
-		return v.Gloas.Message, nil
+		return v.Heze.Message, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -115,11 +116,11 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Payload() (*gloas.ExecutionPay
 
 		return v.Gloas.Message.Payload, nil
 	case DataVersionHeze:
-		if v.Gloas == nil || v.Gloas.Message == nil {
+		if v.Heze == nil || v.Heze.Message == nil {
 			return nil, errors.New("no heze signed execution payload envelope")
 		}
 
-		return v.Gloas.Message.Payload, nil
+		return v.Heze.Message.Payload, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -152,13 +153,13 @@ func (v *VersionedSignedExecutionPayloadEnvelope) ExecutionRequests() (*Versione
 			Gloas:   v.Gloas.Message.ExecutionRequests,
 		}, nil
 	case DataVersionHeze:
-		if v.Gloas == nil || v.Gloas.Message == nil {
+		if v.Heze == nil || v.Heze.Message == nil {
 			return nil, errors.New("no heze signed execution payload envelope")
 		}
 
 		return &VersionedExecutionRequests{
 			Version: DataVersionHeze,
-			Heze:    v.Gloas.Message.ExecutionRequests,
+			Heze:    v.Heze.Message.ExecutionRequests,
 		}, nil
 	default:
 		return nil, errors.New("unknown version")
@@ -189,11 +190,11 @@ func (v *VersionedSignedExecutionPayloadEnvelope) BuilderIndex() (gloas.BuilderI
 
 		return v.Gloas.Message.BuilderIndex, nil
 	case DataVersionHeze:
-		if v.Gloas == nil || v.Gloas.Message == nil {
+		if v.Heze == nil || v.Heze.Message == nil {
 			return 0, errors.New("no heze signed execution payload envelope")
 		}
 
-		return v.Gloas.Message.BuilderIndex, nil
+		return v.Heze.Message.BuilderIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -223,11 +224,11 @@ func (v *VersionedSignedExecutionPayloadEnvelope) BeaconBlockRoot() (phase0.Root
 
 		return v.Gloas.Message.BeaconBlockRoot, nil
 	case DataVersionHeze:
-		if v.Gloas == nil || v.Gloas.Message == nil {
+		if v.Heze == nil || v.Heze.Message == nil {
 			return phase0.Root{}, errors.New("no heze signed execution payload envelope")
 		}
 
-		return v.Gloas.Message.BeaconBlockRoot, nil
+		return v.Heze.Message.BeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -257,11 +258,11 @@ func (v *VersionedSignedExecutionPayloadEnvelope) ParentBeaconBlockRoot() (phase
 
 		return v.Gloas.Message.ParentBeaconBlockRoot, nil
 	case DataVersionHeze:
-		if v.Gloas == nil || v.Gloas.Message == nil {
+		if v.Heze == nil || v.Heze.Message == nil {
 			return phase0.Root{}, errors.New("no heze signed execution payload envelope")
 		}
 
-		return v.Gloas.Message.ParentBeaconBlockRoot, nil
+		return v.Heze.Message.ParentBeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -291,11 +292,11 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Signature() (phase0.BLSSignatu
 
 		return v.Gloas.Signature, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return phase0.BLSSignature{}, errors.New("no heze signed execution payload envelope")
 		}
 
-		return v.Gloas.Signature, nil
+		return v.Heze.Signature, nil
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}

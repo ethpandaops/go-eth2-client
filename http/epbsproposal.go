@@ -28,8 +28,10 @@ import (
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"go.opentelemetry.io/otel"
@@ -97,7 +99,7 @@ func (s *Service) EPBSProposal(ctx context.Context,
 	endpoint := fmt.Sprintf("/eth/v4/validator/blocks/%d", opts.Slot)
 	headers := map[string]string{
 		"Accept":                contentType.MediaType(),
-		"Eth-Consensus-Version": spec.DataVersionGloas.String(),
+		"Eth-Consensus-Version": s.epbsProposalVersion(ctx, opts.Slot).String(),
 	}
 
 	responseLimit := maxEPBSProposalResponseSize
@@ -140,6 +142,40 @@ func (s *Service) EPBSProposal(ctx context.Context,
 	}
 
 	return response, nil
+}
+
+// epbsProposalVersion returns the fork of a proposal for the given slot, which the
+// endpoint requires in the request's Eth-Consensus-Version header.
+//
+// Every way of failing to tell that the slot is in Heze falls back to Gloas, the
+// first fork with the endpoint: Spec() is cached, and a node that does not publish
+// the spec, or publishes it without these keys, has no Heze to produce a block for.
+func (s *Service) epbsProposalVersion(ctx context.Context, slot phase0.Slot) spec.DataVersion {
+	response, err := s.Spec(ctx, &api.SpecOpts{})
+	if err != nil {
+		return spec.DataVersionGloas
+	}
+
+	return epbsProposalVersionFromSpec(response.Data, slot)
+}
+
+// epbsProposalVersionFromSpec returns the fork of a proposal for the given slot
+// according to a node's spec values.
+func epbsProposalVersionFromSpec(specData map[string]any, slot phase0.Slot) spec.DataVersion {
+	hezeForkEpoch, ok := specData["HEZE_FORK_EPOCH"].(uint64)
+	if !ok {
+		return spec.DataVersionGloas
+	}
+	slotsPerEpoch, ok := specData["SLOTS_PER_EPOCH"].(uint64)
+	if !ok || slotsPerEpoch == 0 {
+		return spec.DataVersionGloas
+	}
+
+	if uint64(slot)/slotsPerEpoch >= hezeForkEpoch {
+		return spec.DataVersionHeze
+	}
+
+	return spec.DataVersionGloas
 }
 
 // assertEPBSProposalMatchesRequest checks the returned proposal matches the request.
@@ -232,17 +268,16 @@ func validateEPBSProposalExecutionValue(proposal *api.VersionedEPBSProposal,
 	builderURL string,
 	selfBuildIndex gloas.BuilderIndex,
 ) error {
-	block := proposal.Gloas
-	if proposal.ExecutionPayloadIncluded {
-		block = proposal.GloasContents.Block
+	bid, err := epbsProposalBid(proposal)
+	if err != nil {
+		return err
 	}
-	bid := block.Body.SignedExecutionPayloadBid.Message
 
 	// The bid checks below run whether or not the node sent a value header.
 	// They are statements about the block, and the header is the node's to
 	// omit, so gating them on it would let a node skip them by leaving it out.
-	if bid.BuilderIndex == selfBuildIndex {
-		if bid.Value != 0 {
+	if bid.builderIndex == selfBuildIndex {
+		if bid.value != 0 {
 			return errors.Join(errors.New("self-built execution payload bid has non-zero value"), client.ErrInconsistentResult)
 		}
 		proposal.ExecutionValue = nil
@@ -262,7 +297,7 @@ func validateEPBSProposalExecutionValue(proposal *api.VersionedEPBSProposal,
 		// A builder-API bid is judged against the entry it was solicited
 		// under, not the config-wide minimum, which gates p2p bids only.
 		policy = &gloas.BuilderConfig{MinBid: entry.MinBid, Builders: []*gloas.BuilderEntry{entry}}
-	} else if bid.ExecutionPayment != 0 {
+	} else if bid.executionPayment != 0 {
 		// No builder URL means p2p or self-build.  The cap a p2p payment
 		// counts up to is the maximum over the configured entries whose
 		// pubkeys include the bidding builder's, and the block carries no
@@ -280,9 +315,9 @@ func validateEPBSProposalExecutionValue(proposal *api.VersionedEPBSProposal,
 	if len(policy.Builders) == 1 {
 		maxPayment = policy.Builders[0].MaxExecutionPayment
 	}
-	payment := min(bid.ExecutionPayment, maxPayment)
+	payment := min(bid.executionPayment, maxPayment)
 
-	value := new(big.Int).SetUint64(uint64(bid.Value))
+	value := new(big.Int).SetUint64(uint64(bid.value))
 	total := new(big.Int).Add(value, new(big.Int).SetUint64(uint64(payment)))
 	if total.Cmp(new(big.Int).SetUint64(uint64(policy.MinBid))) < 0 {
 		return errors.Join(errors.New("execution payload bid below minimum"), client.ErrInconsistentResult)
@@ -437,7 +472,7 @@ func (s *Service) epbsProposalFromResponse(ctx context.Context,
 	*api.Response[*api.VersionedEPBSProposal],
 	error,
 ) {
-	if res.consensusVersion != spec.DataVersionGloas {
+	if res.consensusVersion != spec.DataVersionGloas && res.consensusVersion != spec.DataVersionHeze {
 		return nil, fmt.Errorf("epbs proposal not available for version %s", res.consensusVersion)
 	}
 
@@ -469,15 +504,7 @@ func (s *Service) epbsProposalFromResponse(ctx context.Context,
 
 		proposal.ExecutionPayloadIncluded = included
 
-		if included {
-			proposal.GloasContents = &apiv1gloas.BlockContents{}
-			err = ds.UnmarshalSSZ(proposal.GloasContents, res.body)
-		} else {
-			proposal.Gloas = &gloas.BeaconBlock{}
-			err = ds.UnmarshalSSZ(proposal.Gloas, res.body)
-		}
-
-		if err != nil {
+		if err = ds.UnmarshalSSZ(newEPBSProposalData(proposal), res.body); err != nil {
 			return nil, errors.Join(
 				fmt.Errorf("failed to decode %s SSZ epbs proposal", res.consensusVersion),
 				err,
@@ -504,19 +531,17 @@ func (s *Service) epbsProposalFromResponse(ctx context.Context,
 		return nil, fmt.Errorf("no %s epbs proposal in response", res.consensusVersion)
 	}
 
-	block := proposal.Gloas
-	if proposal.ExecutionPayloadIncluded && proposal.GloasContents != nil {
-		block = proposal.GloasContents.Block
-	}
-
-	if block == nil || block.Body == nil {
+	body := epbsProposalBody(proposal)
+	if body == nil {
 		return nil, fmt.Errorf("no %s beacon block body in response", res.consensusVersion)
 	}
-	if block.Body.SignedExecutionPayloadBid == nil || block.Body.SignedExecutionPayloadBid.Message == nil {
-		return nil, errors.Join(errors.New("no execution payload bid in epbs proposal response"), client.ErrInconsistentResult)
+
+	bid, err := epbsProposalBid(proposal)
+	if err != nil {
+		return nil, err
 	}
 
-	builderIndex := block.Body.SignedExecutionPayloadBid.Message.BuilderIndex
+	builderIndex := bid.builderIndex
 	proposal.BuilderIndex = &builderIndex
 
 	// This is the one place BeaconBlockBodyRoot is set: ds is the codec that
@@ -524,7 +549,7 @@ func (s *Service) epbsProposalFromResponse(ctx context.Context,
 	// Every downstream consumer -- BodyRoot(), Root() and the guard below --
 	// relies on this being correct rather than falling back to the generated,
 	// mainnet-baked Body.HashTreeRoot().
-	bodyRootRaw, err := ds.HashTreeRoot(block.Body)
+	bodyRootRaw, err := ds.HashTreeRoot(body)
 	if err != nil {
 		return nil, errors.Join(errors.New("failed to compute epbs proposal body root"), err)
 	}
@@ -639,16 +664,8 @@ func decodeEPBSProposalJSON(body []byte, proposal *api.VersionedEPBSProposal) (m
 	if !exists || string(data) == "null" {
 		return nil, fmt.Errorf("no %s epbs proposal in response", proposal.Version)
 	}
-	if proposal.ExecutionPayloadIncluded {
-		proposal.GloasContents = new(apiv1gloas.BlockContents)
-		if err := json.Unmarshal(data, proposal.GloasContents); err != nil {
-			return nil, errors.Join(errors.New("failed to unmarshal data"), err)
-		}
-	} else {
-		proposal.Gloas = new(gloas.BeaconBlock)
-		if err := json.Unmarshal(data, proposal.Gloas); err != nil {
-			return nil, errors.Join(errors.New("failed to unmarshal data"), err)
-		}
+	if err := json.Unmarshal(data, newEPBSProposalData(proposal)); err != nil {
+		return nil, errors.Join(errors.New("failed to unmarshal data"), err)
 	}
 
 	metadata := make(map[string]any, len(response))
@@ -669,45 +686,167 @@ func decodeEPBSProposalJSON(body []byte, proposal *api.VersionedEPBSProposal) (m
 // assertIncludedEPBSProposalEnvelopeMatchesBlock checks that the execution
 // payload envelope that travelled with a proposal is for the block it
 // travelled with.  It uses proposal.Root() rather than
-// proposal.GloasContents.Block.HashTreeRoot(): the latter is the generated,
+// the contents block's own HashTreeRoot(): the latter is the generated,
 // mainnet-baked hasher this package's body-root fix exists to avoid, so
 // calling it here would let the exact bug back in through the guard meant to
 // catch it.  Root() shares its computation with every other consumer of the
 // block root, so the guard and a proposer's signature cannot disagree.
 func assertIncludedEPBSProposalEnvelopeMatchesBlock(proposal *api.VersionedEPBSProposal, ds *dynssz.DynSsz) error {
-	contents := proposal.GloasContents
-	if contents == nil || contents.Block == nil || contents.ExecutionPayloadEnvelope == nil {
+	envelope, err := proposal.ExecutionPayloadEnvelope()
+	if err != nil {
 		return errors.New("no block contents in epbs proposal response")
+	}
+
+	bid, err := epbsProposalBid(proposal)
+	if err != nil {
+		return err
 	}
 
 	blockRoot, err := proposal.Root()
 	if err != nil {
 		return errors.Join(errors.New("failed to hash epbs proposal block"), err)
 	}
-	if contents.ExecutionPayloadEnvelope.BeaconBlockRoot != blockRoot {
+	if envelope.BeaconBlockRoot != blockRoot {
 		return errors.Join(errors.New("execution payload envelope is for a different block"), client.ErrInconsistentResult)
 	}
-	envelope := contents.ExecutionPayloadEnvelope
-	bid := contents.Block.Body.SignedExecutionPayloadBid.Message
-	if envelope.BuilderIndex != bid.BuilderIndex {
+	if envelope.BuilderIndex != bid.builderIndex {
 		return errors.Join(errors.New("execution payload envelope builder index does not match bid"), client.ErrInconsistentResult)
 	}
-	if envelope.Payload == nil || envelope.Payload.BlockHash != bid.BlockHash {
+	if envelope.Payload == nil || envelope.Payload.BlockHash != bid.blockHash {
 		return errors.Join(errors.New("execution payload block hash does not match bid"), client.ErrInconsistentResult)
 	}
-	if envelope.ParentBeaconBlockRoot != bid.ParentBlockRoot {
+	if envelope.ParentBeaconBlockRoot != bid.parentBlockRoot {
 		return errors.Join(errors.New("execution payload envelope parent root does not match bid"), client.ErrInconsistentResult)
 	}
-	if contents.ExecutionPayloadEnvelope.ExecutionRequests == nil {
+	if envelope.ExecutionRequests == nil {
 		return errors.Join(errors.New("execution payload envelope has no execution requests"), client.ErrInconsistentResult)
 	}
-	executionRequestsRoot, err := ds.HashTreeRoot(contents.ExecutionPayloadEnvelope.ExecutionRequests)
+	executionRequestsRoot, err := ds.HashTreeRoot(envelope.ExecutionRequests)
 	if err != nil {
 		return errors.Join(errors.New("failed to hash execution payload envelope requests"), err)
 	}
-	if phase0.Root(executionRequestsRoot) != contents.Block.Body.SignedExecutionPayloadBid.Message.ExecutionRequestsRoot {
+	if phase0.Root(executionRequestsRoot) != bid.executionRequestsRoot {
 		return errors.Join(errors.New("execution payload envelope requests do not match bid"), client.ErrInconsistentResult)
 	}
 
 	return nil
+}
+
+// newEPBSProposalData allocates the container a proposal's response body decodes
+// into, sets it on the arm of the proposal that its version and payload inclusion
+// select, and returns it.  The version must be one epbsProposalFromResponse accepts.
+func newEPBSProposalData(proposal *api.VersionedEPBSProposal) any {
+	if proposal.Version == spec.DataVersionHeze {
+		if proposal.ExecutionPayloadIncluded {
+			proposal.HezeContents = &apiv1heze.BlockContents{}
+
+			return proposal.HezeContents
+		}
+
+		proposal.Heze = &heze.BeaconBlock{}
+
+		return proposal.Heze
+	}
+
+	if proposal.ExecutionPayloadIncluded {
+		proposal.GloasContents = &apiv1gloas.BlockContents{}
+
+		return proposal.GloasContents
+	}
+
+	proposal.Gloas = &gloas.BeaconBlock{}
+
+	return proposal.Gloas
+}
+
+// epbsProposalBody returns the body of a proposal's beacon block, or nil if the
+// proposal has none.
+func epbsProposalBody(proposal *api.VersionedEPBSProposal) any {
+	switch proposal.Version {
+	case spec.DataVersionGloas:
+		block := proposal.Gloas
+		if proposal.ExecutionPayloadIncluded && proposal.GloasContents != nil {
+			block = proposal.GloasContents.Block
+		}
+
+		if block == nil || block.Body == nil {
+			return nil
+		}
+
+		return block.Body
+	case spec.DataVersionHeze:
+		block := proposal.Heze
+		if proposal.ExecutionPayloadIncluded && proposal.HezeContents != nil {
+			block = proposal.HezeContents.Block
+		}
+
+		if block == nil || block.Body == nil {
+			return nil
+		}
+
+		return block.Body
+	default:
+		return nil
+	}
+}
+
+// epbsProposalBidView is the part of a proposal's execution payload bid that is
+// checked here, lifted out of the fork-specific container that carries it.
+type epbsProposalBidView struct {
+	builderIndex     gloas.BuilderIndex
+	value            phase0.Gwei
+	executionPayment phase0.Gwei
+	blockHash        phase0.Hash32
+	parentBlockRoot  phase0.Root
+	// executionRequestsRoot is the hash tree root of the execution requests
+	// the bid commits to.
+	executionRequestsRoot phase0.Root
+}
+
+// epbsProposalBid returns the execution payload bid a proposal's beacon block
+// commits to.
+func epbsProposalBid(proposal *api.VersionedEPBSProposal) (*epbsProposalBidView, error) {
+	errNoBid := errors.Join(errors.New("no execution payload bid in epbs proposal response"), client.ErrInconsistentResult)
+
+	signedBid, err := proposal.SignedExecutionPayloadBid()
+	if err != nil {
+		return nil, errNoBid
+	}
+
+	switch signedBid.Version {
+	case spec.DataVersionGloas:
+		if signedBid.Gloas == nil || signedBid.Gloas.Message == nil {
+			return nil, errNoBid
+		}
+
+		bid := signedBid.Gloas.Message
+
+		return &epbsProposalBidView{
+			builderIndex:     bid.BuilderIndex,
+			value:            bid.Value,
+			executionPayment: bid.ExecutionPayment,
+			blockHash:        bid.BlockHash,
+			parentBlockRoot:  bid.ParentBlockRoot,
+
+			executionRequestsRoot: bid.ExecutionRequestsRoot,
+		}, nil
+	case spec.DataVersionHeze:
+		if signedBid.Heze == nil || signedBid.Heze.Message == nil {
+			return nil, errNoBid
+		}
+
+		bid := signedBid.Heze.Message
+
+		return &epbsProposalBidView{
+			builderIndex:     bid.BuilderIndex,
+			value:            bid.Value,
+			executionPayment: bid.ExecutionPayment,
+			blockHash:        bid.BlockHash,
+			parentBlockRoot:  bid.ParentBlockRoot,
+
+			executionRequestsRoot: bid.ExecutionRequestsRoot,
+		}, nil
+	default:
+		return nil, errNoBid
+	}
 }

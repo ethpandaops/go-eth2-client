@@ -19,9 +19,11 @@ import (
 	"math/big"
 
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
 
@@ -38,6 +40,10 @@ type VersionedEPBSProposal struct {
 	Gloas *gloas.BeaconBlock
 	// GloasContents is the proposal when the execution payload is included.
 	GloasContents *apiv1gloas.BlockContents
+	// Heze is the proposal when the execution payload is not included.
+	Heze *heze.BeaconBlock
+	// HezeContents is the proposal when the execution payload is included.
+	HezeContents *apiv1heze.BlockContents
 	// BeaconBlockBodyRoot is the hash tree root of the proposal's beacon block
 	// body, calculated with the codec that decoded the proposal -- the one
 	// aware of whatever preset the connected node actually runs.  The
@@ -61,7 +67,7 @@ func (v *VersionedEPBSProposal) Slot() (phase0.Slot, error) {
 		return 0, err
 	}
 
-	return block.Slot, nil
+	return block.slot, nil
 }
 
 // ProposerIndex returns the proposer index of the proposal.
@@ -71,7 +77,7 @@ func (v *VersionedEPBSProposal) ProposerIndex() (phase0.ValidatorIndex, error) {
 		return 0, err
 	}
 
-	return block.ProposerIndex, nil
+	return block.proposerIndex, nil
 }
 
 // RandaoReveal returns the RANDAO reveal of the proposal.
@@ -81,11 +87,11 @@ func (v *VersionedEPBSProposal) RandaoReveal() (phase0.BLSSignature, error) {
 		return phase0.BLSSignature{}, err
 	}
 
-	if block.Body == nil {
-		return phase0.BLSSignature{}, errors.New("no gloas beacon block body")
+	if block.randaoReveal == nil {
+		return phase0.BLSSignature{}, fmt.Errorf("no %s beacon block body", v.Version)
 	}
 
-	return block.Body.RANDAOReveal, nil
+	return *block.randaoReveal, nil
 }
 
 // ParentRoot returns the parent root of the proposal.
@@ -95,7 +101,7 @@ func (v *VersionedEPBSProposal) ParentRoot() (phase0.Root, error) {
 		return phase0.Root{}, err
 	}
 
-	return block.ParentRoot, nil
+	return block.parentRoot, nil
 }
 
 // StateRoot returns the state root of the proposal.
@@ -105,7 +111,7 @@ func (v *VersionedEPBSProposal) StateRoot() (phase0.Root, error) {
 		return phase0.Root{}, err
 	}
 
-	return block.StateRoot, nil
+	return block.stateRoot, nil
 }
 
 // BodyRoot returns the hash tree root of the proposal's beacon block body,
@@ -121,8 +127,8 @@ func (v *VersionedEPBSProposal) BodyRoot() (phase0.Root, error) {
 		return phase0.Root{}, err
 	}
 
-	if block.Body == nil {
-		return phase0.Root{}, errors.New("no gloas beacon block body")
+	if block.randaoReveal == nil {
+		return phase0.Root{}, fmt.Errorf("no %s beacon block body", v.Version)
 	}
 
 	if v.BeaconBlockBodyRoot == nil {
@@ -154,10 +160,10 @@ func (v *VersionedEPBSProposal) Root() (phase0.Root, error) {
 	}
 
 	root, err := (&phase0.BeaconBlockHeader{
-		Slot:          block.Slot,
-		ProposerIndex: block.ProposerIndex,
-		ParentRoot:    block.ParentRoot,
-		StateRoot:     block.StateRoot,
+		Slot:          block.slot,
+		ProposerIndex: block.proposerIndex,
+		ParentRoot:    block.parentRoot,
+		StateRoot:     block.stateRoot,
 		BodyRoot:      bodyRoot,
 	}).HashTreeRoot()
 	if err != nil {
@@ -176,11 +182,11 @@ func (v *VersionedEPBSProposal) ExecutionPayloadEnvelope() (*gloas.ExecutionPayl
 		return nil, err
 	}
 
-	if contents.ExecutionPayloadEnvelope == nil {
-		return nil, errors.New("no gloas execution payload envelope")
+	if contents.envelope == nil {
+		return nil, fmt.Errorf("no %s execution payload envelope", v.Version)
 	}
 
-	return contents.ExecutionPayloadEnvelope, nil
+	return contents.envelope, nil
 }
 
 // KZGProofs returns the KZG proofs that travelled with the block.
@@ -190,7 +196,7 @@ func (v *VersionedEPBSProposal) KZGProofs() ([]deneb.KZGProof, error) {
 		return nil, err
 	}
 
-	return contents.KZGProofs, nil
+	return contents.kzgProofs, nil
 }
 
 // Blobs returns the blobs that travelled with the block.
@@ -200,7 +206,7 @@ func (v *VersionedEPBSProposal) Blobs() ([]deneb.Blob, error) {
 		return nil, err
 	}
 
-	return contents.Blobs, nil
+	return contents.blobs, nil
 }
 
 // Value returns the total value of the proposal, or nil when its execution
@@ -220,7 +226,7 @@ func (v *VersionedEPBSProposal) Value() *big.Int {
 
 // IsEmpty returns true if no proposal is populated.
 func (v *VersionedEPBSProposal) IsEmpty() bool {
-	return v.Gloas == nil && v.GloasContents == nil
+	return v.Gloas == nil && v.GloasContents == nil && v.Heze == nil && v.HezeContents == nil
 }
 
 // String returns a string version of the structure.
@@ -244,39 +250,128 @@ func (v *VersionedEPBSProposal) String() string {
 		}
 
 		return v.Gloas.String()
+	case spec.DataVersionHeze:
+		if v.ExecutionPayloadIncluded {
+			if v.HezeContents == nil {
+				return ""
+			}
+
+			return v.HezeContents.String()
+		}
+
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	default:
 		return "unknown version"
 	}
 }
 
+// SignedExecutionPayloadBid returns the signed execution payload bid the
+// proposal's beacon block commits to.
+func (v *VersionedEPBSProposal) SignedExecutionPayloadBid() (*spec.VersionedSignedExecutionPayloadBid, error) {
+	block, err := v.block()
+	if err != nil {
+		return nil, err
+	}
+
+	if block.bid == nil || (block.bid.Gloas == nil && block.bid.Heze == nil) {
+		return nil, fmt.Errorf("no %s signed execution payload bid", v.Version)
+	}
+
+	return block.bid, nil
+}
+
+// epbsProposalBlock is the part of a proposal's beacon block that the accessors
+// read, lifted out of the fork-specific container that carries it.
+type epbsProposalBlock struct {
+	slot          phase0.Slot
+	proposerIndex phase0.ValidatorIndex
+	parentRoot    phase0.Root
+	stateRoot     phase0.Root
+	// randaoReveal is nil when the block has no body.
+	randaoReveal *phase0.BLSSignature
+	// bid is nil when the block has no body.
+	bid *spec.VersionedSignedExecutionPayloadBid
+}
+
+// epbsProposalContents is the part of a proposal's block contents that the
+// accessors read, lifted out of the fork-specific container that carries it.
+type epbsProposalContents struct {
+	envelope  *gloas.ExecutionPayloadEnvelope
+	kzgProofs []deneb.KZGProof
+	blobs     []deneb.Blob
+}
+
 // block returns the beacon block the proposal carries, or an error explaining
 // why there is none.  Every accessor that reads the block funnels through here,
 // so the version, arm-selection and nil checks cannot drift between them.
-func (v *VersionedEPBSProposal) block() (*gloas.BeaconBlock, error) {
+func (v *VersionedEPBSProposal) block() (*epbsProposalBlock, error) {
 	switch v.Version {
 	case spec.DataVersionPhase0, spec.DataVersionAltair, spec.DataVersionBellatrix,
 		spec.DataVersionCapella, spec.DataVersionDeneb, spec.DataVersionElectra,
 		spec.DataVersionFulu:
 		return nil, fmt.Errorf("no epbs proposal in %s", v.Version)
 	case spec.DataVersionGloas:
+		block := v.Gloas
 		if v.ExecutionPayloadIncluded {
-			contents, err := v.contents()
-			if err != nil {
-				return nil, err
+			if v.GloasContents == nil {
+				return nil, errors.New("no gloas block contents")
 			}
 
-			if contents.Block == nil {
-				return nil, errors.New("no gloas beacon block")
-			}
-
-			return contents.Block, nil
+			block = v.GloasContents.Block
 		}
 
-		if v.Gloas == nil {
+		if block == nil {
 			return nil, errors.New("no gloas beacon block")
 		}
 
-		return v.Gloas, nil
+		res := &epbsProposalBlock{
+			slot:          block.Slot,
+			proposerIndex: block.ProposerIndex,
+			parentRoot:    block.ParentRoot,
+			stateRoot:     block.StateRoot,
+		}
+		if block.Body != nil {
+			res.randaoReveal = &block.Body.RANDAOReveal
+			res.bid = &spec.VersionedSignedExecutionPayloadBid{
+				Version: spec.DataVersionGloas,
+				Gloas:   block.Body.SignedExecutionPayloadBid,
+			}
+		}
+
+		return res, nil
+	case spec.DataVersionHeze:
+		block := v.Heze
+		if v.ExecutionPayloadIncluded {
+			if v.HezeContents == nil {
+				return nil, errors.New("no heze block contents")
+			}
+
+			block = v.HezeContents.Block
+		}
+
+		if block == nil {
+			return nil, errors.New("no heze beacon block")
+		}
+
+		res := &epbsProposalBlock{
+			slot:          block.Slot,
+			proposerIndex: block.ProposerIndex,
+			parentRoot:    block.ParentRoot,
+			stateRoot:     block.StateRoot,
+		}
+		if block.Body != nil {
+			res.randaoReveal = &block.Body.RANDAOReveal
+			res.bid = &spec.VersionedSignedExecutionPayloadBid{
+				Version: spec.DataVersionHeze,
+				Heze:    block.Body.SignedExecutionPayloadBid,
+			}
+		}
+
+		return res, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -284,7 +379,7 @@ func (v *VersionedEPBSProposal) block() (*gloas.BeaconBlock, error) {
 
 // contents returns the block contents the proposal carries when the execution
 // payload is included, or an error explaining why there are none.
-func (v *VersionedEPBSProposal) contents() (*apiv1gloas.BlockContents, error) {
+func (v *VersionedEPBSProposal) contents() (*epbsProposalContents, error) {
 	switch v.Version {
 	case spec.DataVersionPhase0, spec.DataVersionAltair, spec.DataVersionBellatrix,
 		spec.DataVersionCapella, spec.DataVersionDeneb, spec.DataVersionElectra,
@@ -299,7 +394,25 @@ func (v *VersionedEPBSProposal) contents() (*apiv1gloas.BlockContents, error) {
 			return nil, errors.New("no gloas block contents")
 		}
 
-		return v.GloasContents, nil
+		return &epbsProposalContents{
+			envelope:  v.GloasContents.ExecutionPayloadEnvelope,
+			kzgProofs: v.GloasContents.KZGProofs,
+			blobs:     v.GloasContents.Blobs,
+		}, nil
+	case spec.DataVersionHeze:
+		if !v.ExecutionPayloadIncluded {
+			return nil, errors.New("no block contents; the execution payload was not included")
+		}
+
+		if v.HezeContents == nil {
+			return nil, errors.New("no heze block contents")
+		}
+
+		return &epbsProposalContents{
+			envelope:  v.HezeContents.ExecutionPayloadEnvelope,
+			kzgProofs: v.HezeContents.KZGProofs,
+			blobs:     v.HezeContents.Blobs,
+		}, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}

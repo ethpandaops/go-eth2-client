@@ -28,11 +28,12 @@ import (
 type VersionedPayloadAttestationData struct {
 	Version DataVersion
 	Gloas   *gloas.PayloadAttestationData
+	Heze    *gloas.PayloadAttestationData
 }
 
 // IsEmpty returns true if no fork-specific payload attestation data is populated.
 func (v *VersionedPayloadAttestationData) IsEmpty() bool {
-	return v.Gloas == nil
+	return v.Gloas == nil && v.Heze == nil
 }
 
 // String returns a string version of the structure.
@@ -41,12 +42,18 @@ func (v *VersionedPayloadAttestationData) String() string {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu:
 		return ""
-	case DataVersionGloas, DataVersionHeze:
+	case DataVersionGloas:
 		if v.Gloas == nil {
 			return ""
 		}
 
 		return v.Gloas.String()
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	default:
 		return "unknown version"
 	}
@@ -107,11 +114,11 @@ func (v *VersionedPayloadAttestationData) data() (*gloas.PayloadAttestationData,
 
 		return v.Gloas, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return nil, errors.New("no heze payload attestation data")
 		}
 
-		return v.Gloas, nil
+		return v.Heze, nil
 	default:
 		return nil, errors.New("unknown version")
 	}

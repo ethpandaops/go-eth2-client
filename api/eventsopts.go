@@ -144,7 +144,7 @@ type ExecutionPayloadEventHandlerFunc func(context.Context, *apiv1.ExecutionPayl
 type ExecutionPayloadAvailableEventHandlerFunc func(context.Context, *apiv1.ExecutionPayloadAvailableEvent)
 
 // ExecutionPayloadBidEventHandlerFunc is the handler for execution_payload_bid events.
-type ExecutionPayloadBidEventHandlerFunc func(context.Context, *gloas.SignedExecutionPayloadBid)
+type ExecutionPayloadBidEventHandlerFunc func(context.Context, *spec.VersionedSignedExecutionPayloadBid)
 
 // ExecutionPayloadGossipEventHandlerFunc is the handler for execution_payload_gossip events.
 type ExecutionPayloadGossipEventHandlerFunc func(context.Context, *apiv1.ExecutionPayloadGossipEvent)

@@ -35,25 +35,36 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 		return s.SignedExecutionPayloadEnvelopeFunc(ctx, opts)
 	}
 
-	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
-		Data: &spec.VersionedSignedExecutionPayloadEnvelope{
-			Version: spec.DataVersionGloas,
-			Gloas: &gloas.SignedExecutionPayloadEnvelope{
-				Message: &gloas.ExecutionPayloadEnvelope{
-					Payload: &gloas.ExecutionPayload{
-						Transactions: []bellatrix.Transaction{},
-						Withdrawals:  []*capella.Withdrawal{},
-					},
-					ExecutionRequests: &gloas.ExecutionRequests{
-						Deposits:        []*electra.DepositRequest{},
-						Withdrawals:     []*electra.WithdrawalRequest{},
-						Consolidations:  []*electra.ConsolidationRequest{},
-						BuilderDeposits: []*gloas.BuilderDepositRequest{},
-						BuilderExits:    []*gloas.BuilderExitRequest{},
-					},
-				},
+	version, err := s.epbsVersion()
+	if err != nil {
+		return nil, err
+	}
+
+	envelope := &gloas.SignedExecutionPayloadEnvelope{
+		Message: &gloas.ExecutionPayloadEnvelope{
+			Payload: &gloas.ExecutionPayload{
+				Transactions: []bellatrix.Transaction{},
+				Withdrawals:  []*capella.Withdrawal{},
+			},
+			ExecutionRequests: &gloas.ExecutionRequests{
+				Deposits:        []*electra.DepositRequest{},
+				Withdrawals:     []*electra.WithdrawalRequest{},
+				Consolidations:  []*electra.ConsolidationRequest{},
+				BuilderDeposits: []*gloas.BuilderDepositRequest{},
+				BuilderExits:    []*gloas.BuilderExitRequest{},
 			},
 		},
+	}
+
+	data := &spec.VersionedSignedExecutionPayloadEnvelope{Version: version}
+	if version == spec.DataVersionHeze {
+		data.Heze = envelope
+	} else {
+		data.Gloas = envelope
+	}
+
+	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
+		Data:     data,
 		Metadata: make(map[string]any),
 	}, nil
 }

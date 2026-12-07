@@ -26,11 +26,12 @@ import (
 type VersionedExecutionPayloadEnvelope struct {
 	Version DataVersion
 	Gloas   *gloas.ExecutionPayloadEnvelope
+	Heze    *gloas.ExecutionPayloadEnvelope
 }
 
 // IsEmpty returns true if no fork-specific envelope is populated.
 func (v *VersionedExecutionPayloadEnvelope) IsEmpty() bool {
-	return v.Gloas == nil
+	return v.Gloas == nil && v.Heze == nil
 }
 
 // String returns a string version of the structure.
@@ -46,11 +47,11 @@ func (v *VersionedExecutionPayloadEnvelope) String() string {
 
 		return v.Gloas.String()
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return ""
 		}
 
-		return v.Gloas.String()
+		return v.Heze.String()
 	default:
 		return "unknown version"
 	}
@@ -80,11 +81,11 @@ func (v *VersionedExecutionPayloadEnvelope) Payload() (*gloas.ExecutionPayload, 
 
 		return v.Gloas.Payload, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return nil, errors.New("no heze execution payload envelope")
 		}
 
-		return v.Gloas.Payload, nil
+		return v.Heze.Payload, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -117,13 +118,13 @@ func (v *VersionedExecutionPayloadEnvelope) ExecutionRequests() (*VersionedExecu
 			Gloas:   v.Gloas.ExecutionRequests,
 		}, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return nil, errors.New("no heze execution payload envelope")
 		}
 
 		return &VersionedExecutionRequests{
 			Version: DataVersionHeze,
-			Heze:    v.Gloas.ExecutionRequests,
+			Heze:    v.Heze.ExecutionRequests,
 		}, nil
 	default:
 		return nil, errors.New("unknown version")
@@ -154,11 +155,11 @@ func (v *VersionedExecutionPayloadEnvelope) BuilderIndex() (gloas.BuilderIndex, 
 
 		return v.Gloas.BuilderIndex, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return 0, errors.New("no heze execution payload envelope")
 		}
 
-		return v.Gloas.BuilderIndex, nil
+		return v.Heze.BuilderIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -188,11 +189,11 @@ func (v *VersionedExecutionPayloadEnvelope) BeaconBlockRoot() (phase0.Root, erro
 
 		return v.Gloas.BeaconBlockRoot, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return phase0.Root{}, errors.New("no heze execution payload envelope")
 		}
 
-		return v.Gloas.BeaconBlockRoot, nil
+		return v.Heze.BeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -222,11 +223,11 @@ func (v *VersionedExecutionPayloadEnvelope) ParentBeaconBlockRoot() (phase0.Root
 
 		return v.Gloas.ParentBeaconBlockRoot, nil
 	case DataVersionHeze:
-		if v.Gloas == nil {
+		if v.Heze == nil {
 			return phase0.Root{}, errors.New("no heze execution payload envelope")
 		}
 
-		return v.Gloas.ParentBeaconBlockRoot, nil
+		return v.Heze.ParentBeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}

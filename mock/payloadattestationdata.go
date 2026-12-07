@@ -32,15 +32,26 @@ func (s *Service) PayloadAttestationData(ctx context.Context,
 		return s.PayloadAttestationDataFunc(ctx, opts)
 	}
 
+	version, err := s.epbsVersion()
+	if err != nil {
+		return nil, err
+	}
+
+	attestationData := &gloas.PayloadAttestationData{
+		Slot:              opts.Slot,
+		PayloadPresent:    true,
+		BlobDataAvailable: true,
+	}
+
+	data := &spec.VersionedPayloadAttestationData{Version: version}
+	if version == spec.DataVersionHeze {
+		data.Heze = attestationData
+	} else {
+		data.Gloas = attestationData
+	}
+
 	return &api.Response[*spec.VersionedPayloadAttestationData]{
-		Data: &spec.VersionedPayloadAttestationData{
-			Version: spec.DataVersionGloas,
-			Gloas: &gloas.PayloadAttestationData{
-				Slot:              opts.Slot,
-				PayloadPresent:    true,
-				BlobDataAvailable: true,
-			},
-		},
+		Data:     data,
 		Metadata: make(map[string]any),
 	}, nil
 }

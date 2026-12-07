@@ -241,3 +241,43 @@ func TestExecutionPayloadVersionedFulu(t *testing.T) {
 // _ silences the `electra` import-warning if Go decides AttestingIndices
 // isn't enough to keep the import used.
 var _ = electra.IndexedAttestation{}
+
+// TestExecutionPayloadEnvelopeVersionedHeze verifies that the envelope types with
+// Version=Heze map to and from the Heze field of their versioned types (which is
+// the gloas container), rather than failing for want of one.
+func TestExecutionPayloadEnvelopeVersionedHeze(t *testing.T) {
+	src := &all.SignedExecutionPayloadEnvelope{
+		Version: version.DataVersionHeze,
+		Message: &all.ExecutionPayloadEnvelope{
+			Version:      version.DataVersionHeze,
+			BuilderIndex: 7,
+		},
+	}
+
+	signed, err := src.ToVersioned()
+	if err != nil {
+		t.Fatalf("ToVersioned: %v", err)
+	}
+
+	if signed.Version != spec.DataVersionHeze || signed.Gloas != nil || signed.Heze == nil {
+		t.Fatalf("signed envelope not in the Heze field: %+v", signed)
+	}
+
+	rt := &all.SignedExecutionPayloadEnvelope{}
+	if err := rt.FromVersioned(signed); err != nil {
+		t.Fatalf("FromVersioned: %v", err)
+	}
+
+	if rt.Version != version.DataVersionHeze || rt.Message == nil || rt.Message.BuilderIndex != 7 {
+		t.Fatalf("signed envelope lost in round trip: %+v", rt)
+	}
+
+	envelope, err := src.Message.ToVersioned()
+	if err != nil {
+		t.Fatalf("ToVersioned: %v", err)
+	}
+
+	if envelope.Version != spec.DataVersionHeze || envelope.Gloas != nil || envelope.Heze == nil {
+		t.Fatalf("envelope not in the Heze field: %+v", envelope)
+	}
+}

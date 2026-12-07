@@ -23,6 +23,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
 	beaconhttp "github.com/ethpandaops/go-eth2-client/http"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/stretchr/testify/require"
 )
@@ -158,7 +159,7 @@ func TestEventsGloasTopics(t *testing.T) {
 			name: "ExecutionPayloadBidSpecificHandler",
 			opts: &api.EventsOpts{
 				Topics:                     []string{"execution_payload_bid"},
-				ExecutionPayloadBidHandler: func(context.Context, *gloas.SignedExecutionPayloadBid) {},
+				ExecutionPayloadBidHandler: func(context.Context, *spec.VersionedSignedExecutionPayloadBid) {},
 			},
 		},
 		{
