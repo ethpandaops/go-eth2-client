@@ -28,6 +28,20 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func minimalSpecs() map[string]any {
+	return map[string]any{
+		"SLOTS_PER_HISTORICAL_ROOT":     uint64(64),
+		"EPOCHS_PER_HISTORICAL_VECTOR":  uint64(64),
+		"EPOCHS_PER_SLASHINGS_VECTOR":   uint64(64),
+		"EPOCHS_PER_ETH1_VOTING_PERIOD": uint64(4),
+		"SLOTS_PER_EPOCH":               uint64(8),
+		"MIN_SEED_LOOKAHEAD":            uint64(1),
+		"PTC_SIZE":                      uint64(16),
+		"MAX_COMMITTEES_PER_SLOT_PQ":    uint64(4),
+		"MAX_STARK_PROOF_SIZE":          uint64(1048576),
+	}
+}
+
 func filled(value byte, size int) []byte {
 	return bytes.Repeat([]byte{value}, size)
 }

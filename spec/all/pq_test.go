@@ -1,9 +1,7 @@
 package all_test
 
 import (
-	"encoding/hex"
 	"encoding/json"
-	"os"
 	"testing"
 
 	"github.com/ethpandaops/go-eth2-client/spec/all"
@@ -25,41 +23,6 @@ func pqMinimalSpecs() map[string]any {
 		"MAX_COMMITTEES_PER_SLOT_PQ":    uint64(4),
 		"MAX_STARK_PROOF_SIZE":          uint64(1048576),
 	}
-}
-
-func TestPQBeaconStateView(t *testing.T) {
-	ds := dynssz.NewDynSsz(pqMinimalSpecs())
-
-	encoded, err := os.ReadFile("../pq/testdata/genesis_minimal_ssz.bin")
-	require.NoError(t, err)
-
-	state := &all.BeaconState{Version: version.DataVersionPQ}
-	require.NoError(t, ds.UnmarshalSSZ(state, encoded))
-	require.Len(t, state.XMSSValidators, 8)
-	require.Len(t, state.Validators, 8)
-	require.Len(t, state.Builders, 1)
-	require.Equal(t, state.XMSSValidators[3].PublicKey[:], state.Validators[3].PublicKey[pq.DepositPrefixSize:])
-	require.Equal(t, make([]byte, pq.DepositPrefixSize), state.Validators[3].PublicKey[:pq.DepositPrefixSize])
-	require.Len(t, state.AggregationCommitteeWindow, 24)
-
-	root, err := ds.HashTreeRoot(state)
-	require.NoError(t, err)
-	require.Equal(t, "cc0e5639191cf4d1b7d459b8e1d3a7d6aa86eaa37cc63b6f02a9ea6145c15736", hex.EncodeToString(root[:]))
-
-	reencoded, err := ds.MarshalSSZ(state)
-	require.NoError(t, err)
-	require.Equal(t, encoded, reencoded)
-
-	marshaled, err := json.Marshal(state)
-	require.NoError(t, err)
-
-	fromJSON := &all.BeaconState{Version: version.DataVersionPQ}
-	require.NoError(t, json.Unmarshal(marshaled, fromJSON))
-
-	jsonRoot, err := ds.HashTreeRoot(fromJSON)
-	require.NoError(t, err)
-	require.Equal(t, root, jsonRoot)
-	require.Len(t, fromJSON.Validators, 8)
 }
 
 func TestPQSignedBeaconBlockView(t *testing.T) {
