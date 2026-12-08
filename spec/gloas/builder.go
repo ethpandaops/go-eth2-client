@@ -30,7 +30,7 @@ import (
 // Builder is the Ethereum 2 builder structure.
 type Builder struct {
 	PublicKey         phase0.BLSPubKey `ssz-size:"48"`
-	Version           uint8
+	BuilderVersion    uint8
 	ExecutionAddress  bellatrix.ExecutionAddress `ssz-size:"20"`
 	Balance           phase0.Gwei
 	DepositEpoch      phase0.Epoch
@@ -61,7 +61,7 @@ type builderYAML struct {
 func (v *Builder) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&builderJSON{
 		PublicKey:         fmt.Sprintf("%#x", v.PublicKey),
-		Version:           v.Version,
+		Version:           v.BuilderVersion,
 		ExecutionAddress:  v.ExecutionAddress.String(),
 		Balance:           fmt.Sprintf("%d", v.Balance),
 		DepositEpoch:      fmt.Sprintf("%d", v.DepositEpoch),
@@ -95,7 +95,7 @@ func (v *Builder) unpack(builderJSON *builderJSON) error {
 
 	copy(v.PublicKey[:], publicKey)
 
-	v.Version = builderJSON.Version
+	v.BuilderVersion = builderJSON.Version
 
 	if builderJSON.ExecutionAddress == "" {
 		return errors.New("execution address missing")
@@ -156,7 +156,7 @@ func (v *Builder) unpack(builderJSON *builderJSON) error {
 func (v *Builder) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&builderYAML{
 		PublicKey:         fmt.Sprintf("%#x", v.PublicKey),
-		Version:           v.Version,
+		Version:           v.BuilderVersion,
 		ExecutionAddress:  v.ExecutionAddress.String(),
 		Balance:           fmt.Sprintf("%d", v.Balance),
 		DepositEpoch:      fmt.Sprintf("%d", v.DepositEpoch),

@@ -23,6 +23,7 @@ import (
 	consensusclient "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
+	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
@@ -298,6 +299,23 @@ func (s *Sleepy) BeaconBlockHeader(ctx context.Context,
 	}
 
 	return next.BeaconBlockHeader(ctx, opts)
+}
+
+// AgnosticBeaconBlockHeader provides the block header of a given block ID, with a fork-agnostic header.
+func (s *Sleepy) AgnosticBeaconBlockHeader(ctx context.Context,
+	opts *api.BeaconBlockHeaderOpts,
+) (
+	*api.Response[*apiv1all.BeaconBlockHeader],
+	error,
+) {
+	s.sleep(ctx)
+
+	next, isNext := s.next.(consensusclient.BeaconBlockHeadersProvider)
+	if !isNext {
+		return nil, errors.New("next does not support this call")
+	}
+
+	return next.AgnosticBeaconBlockHeader(ctx, opts)
 }
 
 // Proposal fetches a proposal for signing.
@@ -983,4 +1001,21 @@ func (s *Sleepy) SubmitPayloadAttestationMessages(ctx context.Context, opts *api
 	}
 
 	return next.SubmitPayloadAttestationMessages(ctx, opts)
+}
+
+// AgnosticValidators provides the fork-agnostic validators, with their balance and status, for the given options.
+func (s *Sleepy) AgnosticValidators(ctx context.Context,
+	opts *api.ValidatorsOpts,
+) (
+	*api.Response[map[phase0.ValidatorIndex]*apiv1all.Validator],
+	error,
+) {
+	s.sleep(ctx)
+
+	next, isNext := s.next.(consensusclient.ValidatorsProvider)
+	if !isNext {
+		return nil, errors.New("next does not support this call")
+	}
+
+	return next.AgnosticValidators(ctx, opts)
 }

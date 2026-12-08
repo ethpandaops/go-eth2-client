@@ -25,9 +25,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestEPBSVersionHeze verifies that with EPBSVersion set to Heze every
-// Gloas-onwards mock serves its data in the Heze field, readable through the
-// accessors, and leaves the Gloas field empty.
 func TestEPBSVersionHeze(t *testing.T) {
 	ctx := context.Background()
 
@@ -61,7 +58,9 @@ func TestEPBSVersionHeze(t *testing.T) {
 
 		envelope, err := response.Data.ExecutionPayloadEnvelope()
 		require.NoError(t, err)
-		require.NotNil(t, envelope.Payload.BaseFeePerGas)
+		payload, err := envelope.Payload()
+		require.NoError(t, err)
+		require.NotNil(t, payload.BaseFeePerGas)
 
 		bid, err := response.Data.SignedExecutionPayloadBid()
 		require.NoError(t, err)
@@ -156,8 +155,6 @@ func TestEPBSVersionHeze(t *testing.T) {
 	})
 }
 
-// TestEPBSVersionUnsupported verifies that the mock refuses a fork that has no
-// ePBS data rather than serving Gloas data under another fork's name.
 func TestEPBSVersionUnsupported(t *testing.T) {
 	ctx := context.Background()
 

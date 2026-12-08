@@ -14,7 +14,7 @@
 package api
 
 import (
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec"
 )
 
 // SubmitProposerPreferencesOpts are the options for submitting proposer
@@ -22,8 +22,7 @@ import (
 type SubmitProposerPreferencesOpts struct {
 	Common CommonOpts
 
-	// Preferences are the signed proposer preferences to submit.  Proposer
-	// preferences exist only from Gloas onwards, so they are unversioned.  An
-	// empty list is a valid submission.
-	Preferences []*gloas.SignedProposerPreferences
+	// Preferences are the signed proposer preferences to submit, all of the
+	// same version.  An empty list is a valid submission.
+	Preferences []*spec.VersionedSignedProposerPreferences
 }

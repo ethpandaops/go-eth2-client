@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
 )
@@ -30,14 +31,14 @@ type BeaconBlockHeader struct {
 	// Canonical is true if the block is considered canonical.
 	Canonical bool
 	// Header is the beacon block header.
-	Header *phase0.SignedBeaconBlockHeader
+	Header *spec.VersionedSignedBeaconBlockHeader
 }
 
 // beaconBlockHeaderJSON is the spec representation of the struct.
 type beaconBlockHeaderJSON struct {
-	Root      string                          `json:"root"`
-	Canonical bool                            `json:"canonical"`
-	Header    *phase0.SignedBeaconBlockHeader `json:"header"`
+	Root      string                                 `json:"root"`
+	Canonical bool                                   `json:"canonical"`
+	Header    *spec.VersionedSignedBeaconBlockHeader `json:"header"`
 }
 
 // MarshalJSON implements json.Marshaler.

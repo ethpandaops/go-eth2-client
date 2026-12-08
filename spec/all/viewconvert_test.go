@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 )
 
@@ -157,7 +158,7 @@ func TestToViewFromViewNested(t *testing.T) {
 func TestToViewFromViewBeaconBlock(t *testing.T) {
 	src := &all.SignedBeaconBlock{
 		Version:   version.DataVersionPhase0,
-		Signature: phase0.BLSSignature{0xff},
+		Signature: pq.XMSSSignature{0xff},
 		Message: &all.BeaconBlock{
 			Version:       version.DataVersionPhase0,
 			Slot:          42,
@@ -165,7 +166,7 @@ func TestToViewFromViewBeaconBlock(t *testing.T) {
 			Body: &all.BeaconBlockBody{
 				Version:           version.DataVersionPhase0,
 				ETH1Data:          &phase0.ETH1Data{DepositCount: 5},
-				ProposerSlashings: []*phase0.ProposerSlashing{},
+				ProposerSlashings: []*all.ProposerSlashing{},
 				AttesterSlashings: []*all.AttesterSlashing{},
 				Attestations:      []*all.Attestation{},
 				Deposits:          []*phase0.Deposit{},

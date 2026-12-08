@@ -126,24 +126,24 @@ func equivalentAggregates() (*electra.AggregateAndProof, *gloas.AggregateAndProo
 	selectionProof := phase0.BLSSignature{0xbb}
 
 	return &electra.AggregateAndProof{
-			AggregatorIndex: 7,
-			Aggregate: &electra.Attestation{
-				AggregationBits: aggregationBits(),
-				Data:            data,
-				Signature:       signature,
-				CommitteeBits:   committeeBits(),
-			},
-			SelectionProof: selectionProof,
-		}, &gloas.AggregateAndProof{
-			AggregatorIndex: 7,
-			Aggregate: &gloas.Attestation{
-				AggregationBits: aggregationBits(),
-				Data:            data,
-				Signature:       signature,
-				CommitteeBits:   committeeBits(),
-			},
-			SelectionProof: selectionProof,
-		}
+		AggregatorIndex: 7,
+		Aggregate: &electra.Attestation{
+			AggregationBits: aggregationBits(),
+			Data:            data,
+			Signature:       signature,
+			CommitteeBits:   committeeBits(),
+		},
+		SelectionProof: selectionProof,
+	}, &gloas.AggregateAndProof{
+		AggregatorIndex: 7,
+		Aggregate: &gloas.Attestation{
+			AggregationBits: aggregationBits(),
+			Data:            data,
+			Signature:       signature,
+			CommitteeBits:   committeeBits(),
+		},
+		SelectionProof: selectionProof,
+	}
 }
 
 // aggregationBits returns a bitlist with two bits set, short enough that the progressive and

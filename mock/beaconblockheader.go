@@ -18,6 +18,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
 
@@ -34,8 +35,11 @@ func (s *Service) BeaconBlockHeader(ctx context.Context,
 
 	return &api.Response[*apiv1.BeaconBlockHeader]{
 		Data: &apiv1.BeaconBlockHeader{
-			Header: &phase0.SignedBeaconBlockHeader{
-				Message: &phase0.BeaconBlockHeader{},
+			Header: &spec.VersionedSignedBeaconBlockHeader{
+				Version: spec.DataVersionPhase0,
+				Phase0: &phase0.SignedBeaconBlockHeader{
+					Message: &phase0.BeaconBlockHeader{},
+				},
 			},
 		},
 		Metadata: make(map[string]any),

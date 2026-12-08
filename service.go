@@ -19,6 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
+	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
@@ -341,6 +342,15 @@ type BeaconBlockHeadersProvider interface {
 		*api.Response[*apiv1.BeaconBlockHeader],
 		error,
 	)
+
+	// AgnosticBeaconBlockHeader provides the block header of a given block ID
+	// with a fork-agnostic *all.SignedBeaconBlockHeader.
+	AgnosticBeaconBlockHeader(ctx context.Context,
+		opts *api.BeaconBlockHeaderOpts,
+	) (
+		*api.Response[*apiv1all.BeaconBlockHeader],
+		error,
+	)
 }
 
 // ProposalProvider is the interface for providing proposals.
@@ -408,6 +418,10 @@ type ExecutionPayloadEnvelopeProvider interface {
 // ProposalSlashingSubmitter is the interface for submitting proposal slashings.
 type ProposalSlashingSubmitter interface {
 	SubmitProposalSlashing(ctx context.Context, slashing *phase0.ProposerSlashing) error
+
+	// SubmitAgnosticProposalSlashing submits a proposal slashing supplied as a
+	// fork-agnostic *all.ProposerSlashing.
+	SubmitAgnosticProposalSlashing(ctx context.Context, opts *api.SubmitAgnosticProposalSlashingOpts) error
 }
 
 // BeaconBlockRootProvider is the interface for providing beacon block roots.
@@ -710,6 +724,14 @@ type ValidatorsProvider interface {
 		opts *api.ValidatorsOpts,
 	) (
 		*api.Response[map[phase0.ValidatorIndex]*apiv1.Validator],
+		error,
+	)
+
+	// AgnosticValidators provides the fork-agnostic validators, with their balance and status, for the given options.
+	AgnosticValidators(ctx context.Context,
+		opts *api.ValidatorsOpts,
+	) (
+		*api.Response[map[phase0.ValidatorIndex]*apiv1all.Validator],
 		error,
 	)
 }

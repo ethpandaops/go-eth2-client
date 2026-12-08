@@ -20,13 +20,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
 )
 
 // ProposerDuty represents a duty of a validator to propose a slot.
 type ProposerDuty struct {
-	PubKey         phase0.BLSPubKey
+	PubKey         spec.VersionedPubKey
 	Slot           phase0.Slot
 	ValidatorIndex phase0.ValidatorIndex
 }
@@ -41,7 +42,7 @@ type proposerDutyJSON struct {
 // MarshalJSON implements json.Marshaler.
 func (p *ProposerDuty) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&proposerDutyJSON{
-		PubKey:         fmt.Sprintf("%#x", p.PubKey),
+		PubKey:         p.PubKey.String(),
 		Slot:           fmt.Sprintf("%d", p.Slot),
 		ValidatorIndex: fmt.Sprintf("%d", p.ValidatorIndex),
 	})
@@ -65,11 +66,10 @@ func (p *ProposerDuty) UnmarshalJSON(input []byte) error {
 		return errors.Wrap(err, "invalid value for public key")
 	}
 
-	if len(pubKey) != publicKeyLength {
+	p.PubKey, err = spec.VersionedPubKeyFromBytes(pubKey)
+	if err != nil {
 		return fmt.Errorf("incorrect length %d for public key", len(pubKey))
 	}
-
-	copy(p.PubKey[:], pubKey)
 
 	if proposerDutyJSON.Slot == "" {
 		return errors.New("slot missing")

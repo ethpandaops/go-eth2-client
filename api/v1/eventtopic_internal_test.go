@@ -23,8 +23,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
-	"github.com/ethpandaops/go-eth2-client/spec/electra"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/stretchr/testify/require"
 )
@@ -39,7 +37,7 @@ func TestEventTopicDecodeTypes(t *testing.T) {
 		expected any
 	}{
 		{name: "attestation", expected: &spec.VersionedAttestation{}},
-		{name: "attester_slashing", expected: &electra.AttesterSlashing{}},
+		{name: "attester_slashing", expected: &spec.VersionedAttesterSlashing{}},
 		{name: "blob_sidecar", expected: &BlobSidecarEvent{}},
 		{name: "block", expected: &BlockEvent{}},
 		{name: "block_gossip", expected: &BlockGossipEvent{}},
@@ -58,11 +56,11 @@ func TestEventTopicDecodeTypes(t *testing.T) {
 		{name: "inclusion_list", expected: &InclusionListEvent{}},
 		{name: "light_client_finality_update", expected: &LightClientFinalityUpdateEvent{}},
 		{name: "light_client_optimistic_update", expected: &LightClientOptimisticUpdateEvent{}},
-		{name: "payload_attestation_message", expected: &gloas.PayloadAttestationMessage{}},
+		{name: "payload_attestation_message", expected: &spec.VersionedPayloadAttestationMessage{}},
 		{name: "payload_attributes", expected: &PayloadAttributesEvent{}},
-		{name: "proposer_preferences", expected: &gloas.SignedProposerPreferences{}},
-		{name: "proposer_slashing", expected: &phase0.ProposerSlashing{}},
-		{name: "single_attestation", expected: &electra.SingleAttestation{}},
+		{name: "proposer_preferences", expected: &spec.VersionedSignedProposerPreferences{}},
+		{name: "proposer_slashing", expected: &spec.VersionedProposerSlashing{}},
+		{name: "single_attestation", expected: &spec.VersionedSingleAttestation{}},
 		{name: "voluntary_exit", expected: &phase0.SignedVoluntaryExit{}},
 	}
 

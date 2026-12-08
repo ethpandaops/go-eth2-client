@@ -26,6 +26,7 @@ import (
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/http"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/rs/zerolog"
 	"golang.org/x/sync/semaphore"
@@ -189,4 +190,8 @@ func mustParsePubKey(input string) *phase0.BLSPubKey {
 	copy(res[:], pubKey)
 
 	return &res
+}
+
+func mustParseVersionedPubKey(input string) spec.VersionedPubKey {
+	return spec.VersionedPubKey{Version: spec.DataVersionPhase0, BLS: mustParsePubKey(input)}
 }

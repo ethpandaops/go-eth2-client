@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
 	eth2http "github.com/ethpandaops/go-eth2-client/http"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
@@ -104,7 +105,7 @@ func TestProposerDutiesV2Transport(t *testing.T) {
 			response, err := provider.ProposerDutiesV2(ctx, &api.ProposerDutiesOpts{Epoch: test.epoch})
 			require.NoError(t, err)
 			require.Equal(t, []*apiv1.ProposerDuty{{
-				PubKey:         pubkey,
+				PubKey:         spec.VersionedPubKey{Version: spec.DataVersionPhase0, BLS: &pubkey},
 				ValidatorIndex: 7,
 				Slot:           test.slot,
 			}}, response.Data)

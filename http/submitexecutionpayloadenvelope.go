@@ -23,10 +23,10 @@ import (
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	apiv2 "github.com/ethpandaops/go-eth2-client/api/v2"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 )
 
 // SubmitExecutionPayloadEnvelope submits a signed execution payload envelope
@@ -53,8 +53,17 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 
 	versioned := opts.SignedExecutionPayloadEnvelope
 
-	// Heze reuses the Gloas envelope container, so both forks share the contents type.
-	var envelope *gloas.SignedExecutionPayloadEnvelope
+	kzgProofs := opts.KZGProofs
+	if kzgProofs == nil {
+		kzgProofs = []deneb.KZGProof{}
+	}
+
+	blobs := opts.Blobs
+	if blobs == nil {
+		blobs = []deneb.Blob{}
+	}
+
+	var contents any
 
 	switch versioned.Version {
 	case spec.DataVersionGloas:
@@ -62,30 +71,36 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 			return errors.Join(errors.New("no gloas envelope supplied"), client.ErrInvalidOptions)
 		}
 
-		envelope = versioned.Gloas
+		contents = &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
+			SignedExecutionPayloadEnvelope: versioned.Gloas,
+			KZGProofs:                      kzgProofs,
+			Blobs:                          blobs,
+		}
 	case spec.DataVersionHeze:
 		if versioned.Heze == nil {
 			return errors.Join(errors.New("no heze envelope supplied"), client.ErrInvalidOptions)
 		}
 
-		envelope = versioned.Heze
+		contents = &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
+			SignedExecutionPayloadEnvelope: versioned.Heze,
+			KZGProofs:                      kzgProofs,
+			Blobs:                          blobs,
+		}
+	case spec.DataVersionPQ:
+		if versioned.PQ == nil {
+			return errors.Join(errors.New("no pq envelope supplied"), client.ErrInvalidOptions)
+		}
+
+		contents = &apiv1pq.SignedExecutionPayloadEnvelopeContents{
+			SignedExecutionPayloadEnvelope: versioned.PQ,
+			KZGProofs:                      kzgProofs,
+			Blobs:                          blobs,
+		}
 	default:
 		return errors.Join(
 			fmt.Errorf("unsupported envelope version %s", versioned.Version),
 			client.ErrInvalidOptions,
 		)
-	}
-
-	contents := &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
-		SignedExecutionPayloadEnvelope: envelope,
-		KZGProofs:                      opts.KZGProofs,
-		Blobs:                          opts.Blobs,
-	}
-	if contents.KZGProofs == nil {
-		contents.KZGProofs = []deneb.KZGProof{}
-	}
-	if contents.Blobs == nil {
-		contents.Blobs = []deneb.Blob{}
 	}
 
 	body, contentType, err := s.marshalRequestBody(ctx, contents)

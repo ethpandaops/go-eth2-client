@@ -42,7 +42,7 @@ func (v *VersionedPayloadAttestation) IsEmpty() bool {
 func (v *VersionedPayloadAttestation) String() string {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
-		DataVersionDeneb, DataVersionElectra, DataVersionFulu:
+		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionPQ:
 		return ""
 	case DataVersionGloas:
 		if v.Gloas == nil {
@@ -107,7 +107,7 @@ func (v *VersionedPayloadAttestation) Signature() (phase0.BLSSignature, error) {
 func (v *VersionedPayloadAttestation) attestation() (*gloas.PayloadAttestation, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
-		DataVersionDeneb, DataVersionElectra, DataVersionFulu:
+		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionPQ:
 		return nil, fmt.Errorf("no payload attestation in %s", v.Version)
 	case DataVersionGloas:
 		if v.Gloas == nil {

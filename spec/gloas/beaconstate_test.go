@@ -128,7 +128,7 @@ func populatedBeaconState() *gloas.BeaconState {
 	state.ProposerLookahead = []phase0.ValidatorIndex{38, 39}
 	state.Builders = []*gloas.Builder{{
 		PublicKey:         phase0.BLSPubKey{0x1e},
-		Version:           1,
+		BuilderVersion:    1,
 		ExecutionAddress:  bellatrix.ExecutionAddress{0x1f},
 		Balance:           40,
 		DepositEpoch:      41,

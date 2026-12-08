@@ -1,4 +1,4 @@
-// Copyright © 2025 Attestant Limited.
+// Copyright © 2025 - 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -138,7 +138,7 @@ func (e *InclusionListEvent) MarshalJSON() ([]byte, error) {
 	var err error
 
 	switch e.Version {
-	case spec.DataVersionHeze:
+	case spec.DataVersionHeze, spec.DataVersionPQ:
 		if e.Data.Message == nil {
 			return nil, errors.New("inclusion list message missing")
 		}
@@ -191,7 +191,7 @@ func (e *InclusionListEvent) UnmarshalJSON(input []byte) error {
 		return errors.New("inclusion list message missing")
 	}
 	switch event.Version {
-	case spec.DataVersionHeze:
+	case spec.DataVersionHeze, spec.DataVersionPQ:
 		var message InclusionList
 		if err := json.Unmarshal(event.Data.Message, &message); err != nil {
 			return err

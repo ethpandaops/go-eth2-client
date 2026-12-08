@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
 )
@@ -28,15 +29,15 @@ type Validator struct {
 	Index     phase0.ValidatorIndex
 	Balance   phase0.Gwei
 	Status    ValidatorState
-	Validator *phase0.Validator
+	Validator *spec.VersionedValidator
 }
 
 // validatorJSON is the spec representation of the struct.
 type validatorJSON struct {
-	Index     string            `json:"index"`
-	Balance   string            `json:"balance"`
-	Status    ValidatorState    `json:"status"`
-	Validator *phase0.Validator `json:"validator"`
+	Index     string                   `json:"index"`
+	Balance   string                   `json:"balance"`
+	Status    ValidatorState           `json:"status"`
+	Validator *spec.VersionedValidator `json:"validator"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -102,5 +103,14 @@ func (v *Validator) String() string {
 
 // PubKey implements ValidatorPubKeyProvider.
 func (v *Validator) PubKey(_ context.Context) (phase0.BLSPubKey, error) {
-	return v.Validator.PublicKey, nil
+	if v.Validator == nil {
+		return phase0.BLSPubKey{}, errors.New("validator missing")
+	}
+
+	pubKey, err := v.Validator.PublicKey()
+	if err != nil {
+		return phase0.BLSPubKey{}, err
+	}
+
+	return pubKey.BLSPubKey()
 }

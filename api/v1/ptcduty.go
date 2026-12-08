@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
 )
@@ -32,7 +33,7 @@ import (
 // validator-committee index.
 type PTCDuty struct {
 	// PubKey is the public key of the validator that should attest.
-	PubKey phase0.BLSPubKey
+	PubKey spec.VersionedPubKey
 	// Slot is the slot in which the validator should attest.
 	Slot phase0.Slot
 	// ValidatorIndex is the index of the validator that should attest.
@@ -49,7 +50,7 @@ type ptcDutyJSON struct {
 // MarshalJSON implements json.Marshaler.
 func (p *PTCDuty) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&ptcDutyJSON{
-		PubKey:         fmt.Sprintf("%#x", p.PubKey),
+		PubKey:         p.PubKey.String(),
 		ValidatorIndex: fmt.Sprintf("%d", p.ValidatorIndex),
 		Slot:           fmt.Sprintf("%d", p.Slot),
 	})
@@ -73,11 +74,10 @@ func (p *PTCDuty) UnmarshalJSON(input []byte) error {
 		return errors.Wrap(err, "invalid value for public key")
 	}
 
-	if len(pubKey) != publicKeyLength {
+	p.PubKey, err = spec.VersionedPubKeyFromBytes(pubKey)
+	if err != nil {
 		return errors.New("incorrect length for public key")
 	}
-
-	copy(p.PubKey[:], pubKey)
 
 	if ptcDutyJSON.ValidatorIndex == "" {
 		return errors.New("validator index missing")

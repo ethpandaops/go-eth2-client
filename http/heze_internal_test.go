@@ -31,9 +31,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// hezeBlockJSON returns the JSON of a Heze beacon block for the given slot,
-// derived from the mock's Gloas block: the Heze body drops eth1_data and
-// deposits, and its bid gains the inclusion list bits.
+// hezeBlockJSON returns the JSON of a Heze beacon block for the given slot.
 func hezeBlockJSON(t *testing.T, slot phase0.Slot) []byte {
 	t.Helper()
 
@@ -70,8 +68,6 @@ func hezeBlockJSON(t *testing.T, slot phase0.Slot) []byte {
 	return data
 }
 
-// TestHezeEnvelopeFromResponse confirms that the envelope endpoints accept a
-// Heze response and populate the Heze field of the versioned type.
 func TestHezeEnvelopeFromResponse(t *testing.T) {
 	ctx := context.Background()
 	s := &Service{}
@@ -112,8 +108,6 @@ func TestHezeEnvelopeFromResponse(t *testing.T) {
 	}
 }
 
-// TestHezePayloadAttestationsFromResponse confirms that the payload attestation
-// endpoints accept a Heze response and populate the Heze field.
 func TestHezePayloadAttestationsFromResponse(t *testing.T) {
 	t.Run("Pool", func(t *testing.T) {
 		response, err := payloadAttestationPoolFromResponse(&httpResponse{
@@ -160,15 +154,12 @@ func TestHezePayloadAttestationsFromResponse(t *testing.T) {
 		require.Equal(t, spec.DataVersionHeze, version)
 		require.Equal(t, []any{message}, unversioned)
 
-		// A Heze message carried in the Gloas field is not a Heze message.
 		_, _, err = createUnversionedPayloadAttestationMessages(
 			[]*spec.VersionedPayloadAttestationMessage{{Version: spec.DataVersionHeze, Gloas: message}})
 		require.ErrorContains(t, err, "no heze payload attestation message supplied")
 	})
 }
 
-// TestHezeEPBSProposalFromResponse confirms that a Heze block-production response
-// decodes into the Heze arms of the proposal, in both of its forms.
 func TestHezeEPBSProposalFromResponse(t *testing.T) {
 	ctx := context.Background()
 	s := &Service{}
@@ -191,7 +182,6 @@ func TestHezeEPBSProposalFromResponse(t *testing.T) {
 	require.NoError(t, err)
 	bid.ExecutionRequestsRoot = requestsRoot
 
-	// The bid changed, so the block root the envelope names has to follow.
 	blockRoot, err = block.HashTreeRoot()
 	require.NoError(t, err)
 	envelope.BeaconBlockRoot = blockRoot
@@ -249,6 +239,8 @@ func TestHezeEPBSProposalFromResponse(t *testing.T) {
 
 		got, err := response.Data.ExecutionPayloadEnvelope()
 		require.NoError(t, err)
-		require.Equal(t, phase0.Root(blockRoot), got.BeaconBlockRoot)
+		gotRoot, err := got.BeaconBlockRoot()
+		require.NoError(t, err)
+		require.Equal(t, phase0.Root(blockRoot), gotRoot)
 	})
 }

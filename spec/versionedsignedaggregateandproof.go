@@ -19,6 +19,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedSignedAggregateAndProof contains a versioned signed aggregate and proof.
@@ -36,6 +37,7 @@ type VersionedSignedAggregateAndProof struct {
 	// from the electra container.
 	Gloas *gloas.SignedAggregateAndProof
 	Heze  *gloas.SignedAggregateAndProof
+	PQ    *pq.SignedAggregateAndProof
 }
 
 // AggregatorIndex returns the aggregator index of the aggregate.
@@ -95,6 +97,12 @@ func (v *VersionedSignedAggregateAndProof) AggregatorIndex() (phase0.ValidatorIn
 		}
 
 		return v.Heze.Message.AggregatorIndex, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq signed aggregate and proof")
+		}
+
+		return v.PQ.Message.AggregatorIndex, nil
 	default:
 		return 0, errors.New("unknown version for signed aggregate and proof")
 	}
@@ -103,7 +111,7 @@ func (v *VersionedSignedAggregateAndProof) AggregatorIndex() (phase0.ValidatorIn
 // IsEmpty returns true if there is no aggregate and proof.
 func (v *VersionedSignedAggregateAndProof) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
-		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil
+		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
 }
 
 // SelectionProof returns the selection proof of the signed aggregate.
@@ -163,6 +171,12 @@ func (v *VersionedSignedAggregateAndProof) SelectionProof() (phase0.BLSSignature
 		}
 
 		return v.Heze.Message.SelectionProof, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return phase0.BLSSignature{}, errors.New("no pq signed aggregate and proof")
+		}
+
+		return phase0.BLSSignature{}, errors.New("PQ aggregates carry no selection proof")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -225,6 +239,12 @@ func (v *VersionedSignedAggregateAndProof) Signature() (phase0.BLSSignature, err
 		}
 
 		return v.Heze.Signature, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return phase0.BLSSignature{}, errors.New("no pq signed aggregate and proof")
+		}
+
+		return phase0.BLSSignature{}, errors.New("PQ aggregates carry no BLS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -287,6 +307,12 @@ func (v *VersionedSignedAggregateAndProof) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Heze.Message.Aggregate.Data.Slot, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq signed aggregate and proof")
+		}
+
+		return v.PQ.Message.Aggregate.Data.Slot, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -349,7 +375,47 @@ func (v *VersionedSignedAggregateAndProof) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
+	}
+}
+
+// Proof returns the proof of the signatures of the aggregate.
+func (v *VersionedSignedAggregateAndProof) Proof() ([]byte, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("attestation proof not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return nil, errors.New("no pq signed aggregate and proof")
+		}
+
+		return v.PQ.Message.Proof, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// XMSSSignature returns the XMSS signature of the aggregate and proof.
+func (v *VersionedSignedAggregateAndProof) XMSSSignature() (pq.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return pq.XMSSSignature{}, errors.New("xmss signature not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return pq.XMSSSignature{}, errors.New("no pq signed aggregate and proof")
+		}
+
+		return v.PQ.Signature, nil
+	default:
+		return pq.XMSSSignature{}, errors.New("unknown version")
 	}
 }

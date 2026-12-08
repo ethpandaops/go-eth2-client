@@ -18,8 +18,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
-	"github.com/ethpandaops/go-eth2-client/spec/electra"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
 
@@ -31,7 +29,7 @@ import (
 // blob_sidecar is accepted for compatibility but is not in that catalog.
 var eventTopics = []eventtopic.Descriptor{
 	eventtopic.New[spec.VersionedAttestation]("attestation"),
-	eventtopic.New[electra.AttesterSlashing]("attester_slashing"),
+	eventtopic.New[spec.VersionedAttesterSlashing]("attester_slashing"),
 	eventtopic.New[BlobSidecarEvent]("blob_sidecar"),
 	eventtopic.New[BlockEvent]("block"),
 	eventtopic.New[BlockGossipEvent]("block_gossip"),
@@ -41,8 +39,6 @@ var eventTopics = []eventtopic.Descriptor{
 	eventtopic.New[DataColumnSidecarEvent]("data_column_sidecar"),
 	eventtopic.New[ExecutionPayloadEvent]("execution_payload"),
 	eventtopic.New[ExecutionPayloadAvailableEvent]("execution_payload_available"),
-	// Not NewVersioned: the bid changes shape in Heze, so no single fork's container holds every
-	// event.  VersionedSignedExecutionPayloadBid unwraps itself into the field of the event's fork.
 	eventtopic.New[spec.VersionedSignedExecutionPayloadBid]("execution_payload_bid"),
 	eventtopic.New[ExecutionPayloadGossipEvent]("execution_payload_gossip"),
 	eventtopic.New[FastConfirmationEvent]("fast_confirmation"),
@@ -56,11 +52,11 @@ var eventTopics = []eventtopic.Descriptor{
 	eventtopic.New[InclusionListEvent]("inclusion_list"),
 	eventtopic.New[LightClientFinalityUpdateEvent]("light_client_finality_update"),
 	eventtopic.New[LightClientOptimisticUpdateEvent]("light_client_optimistic_update"),
-	eventtopic.NewVersioned[gloas.PayloadAttestationMessage]("payload_attestation_message", spec.DataVersionGloas),
+	eventtopic.New[spec.VersionedPayloadAttestationMessage]("payload_attestation_message"),
 	eventtopic.New[PayloadAttributesEvent]("payload_attributes"),
-	eventtopic.NewVersioned[gloas.SignedProposerPreferences]("proposer_preferences", spec.DataVersionGloas),
-	eventtopic.New[phase0.ProposerSlashing]("proposer_slashing"),
-	eventtopic.New[electra.SingleAttestation]("single_attestation"),
+	eventtopic.New[spec.VersionedSignedProposerPreferences]("proposer_preferences"),
+	eventtopic.New[spec.VersionedProposerSlashing]("proposer_slashing"),
+	eventtopic.New[spec.VersionedSingleAttestation]("single_attestation"),
 	eventtopic.New[phase0.SignedVoluntaryExit]("voluntary_exit"),
 }
 

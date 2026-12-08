@@ -25,8 +25,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
-	"github.com/ethpandaops/go-eth2-client/spec/electra"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/r3labs/sse/v2"
 	"github.com/rs/zerolog"
@@ -80,7 +78,7 @@ func TestHandleEventDispatchesEverySupportedTopic(t *testing.T) {
 		expected any
 	}{
 		{topic: "attestation", expected: &spec.VersionedAttestation{}},
-		{topic: "attester_slashing", expected: &electra.AttesterSlashing{}},
+		{topic: "attester_slashing", expected: &spec.VersionedAttesterSlashing{}},
 		{topic: "blob_sidecar", expected: &apiv1.BlobSidecarEvent{}},
 		{topic: "block", expected: &apiv1.BlockEvent{}},
 		{topic: "block_gossip", expected: &apiv1.BlockGossipEvent{}},
@@ -99,11 +97,11 @@ func TestHandleEventDispatchesEverySupportedTopic(t *testing.T) {
 		{topic: "inclusion_list", expected: &apiv1.InclusionListEvent{}},
 		{topic: "light_client_finality_update", expected: &apiv1.LightClientFinalityUpdateEvent{}},
 		{topic: "light_client_optimistic_update", expected: &apiv1.LightClientOptimisticUpdateEvent{}},
-		{topic: "payload_attestation_message", expected: &gloas.PayloadAttestationMessage{}},
+		{topic: "payload_attestation_message", expected: &spec.VersionedPayloadAttestationMessage{}},
 		{topic: "payload_attributes", expected: &apiv1.PayloadAttributesEvent{}},
-		{topic: "proposer_preferences", expected: &gloas.SignedProposerPreferences{}},
-		{topic: "proposer_slashing", expected: &phase0.ProposerSlashing{}},
-		{topic: "single_attestation", expected: &electra.SingleAttestation{}},
+		{topic: "proposer_preferences", expected: &spec.VersionedSignedProposerPreferences{}},
+		{topic: "proposer_slashing", expected: &spec.VersionedProposerSlashing{}},
+		{topic: "single_attestation", expected: &spec.VersionedSingleAttestation{}},
 		{topic: "voluntary_exit", expected: &phase0.SignedVoluntaryExit{}},
 	}
 
@@ -183,13 +181,13 @@ func gloasHandlerTests() []gloasHandlerTest {
 		{
 			topic: "payload_attestation_message",
 			setHandler: func(opts *api.EventsOpts, handled func()) {
-				opts.PayloadAttestationMessageHandler = func(context.Context, *gloas.PayloadAttestationMessage) { handled() }
+				opts.PayloadAttestationMessageHandler = func(context.Context, *spec.VersionedPayloadAttestationMessage) { handled() }
 			},
 		},
 		{
 			topic: "proposer_preferences",
 			setHandler: func(opts *api.EventsOpts, handled func()) {
-				opts.ProposerPreferencesHandler = func(context.Context, *gloas.SignedProposerPreferences) { handled() }
+				opts.ProposerPreferencesHandler = func(context.Context, *spec.VersionedSignedProposerPreferences) { handled() }
 			},
 		},
 	}

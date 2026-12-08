@@ -187,7 +187,7 @@ linters:
       # them changes the generated SSZ). gofmt aligns these tags past the
       # 132-char limit and struct tags cannot be wrapped, so exempt only the
       # line-length checks for the gloas type packages.
-      - path: (spec|api/v1)/(gloas|heze)/
+      - path: (spec|api/v1)/(gloas|heze|pq)/
         text: "line is [0-9]+ characters"
         linters:
           - revive

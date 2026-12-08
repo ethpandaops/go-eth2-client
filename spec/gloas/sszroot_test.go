@@ -227,8 +227,8 @@ func testBeaconState() *gloas.BeaconState {
 	return &gloas.BeaconState{
 		GenesisTime: 1,
 		Builders: []*gloas.Builder{{
-			PublicKey: publicKey(3),
-			Version:   1,
+			PublicKey:      publicKey(3),
+			BuilderVersion: 1,
 		}},
 		NextWithdrawalBuilderIndex: 2,
 	}

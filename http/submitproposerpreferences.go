@@ -25,9 +25,10 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
-type proposerPreferencesList []*gloas.SignedProposerPreferences
+type proposerPreferencesList[T interface{ MarshalSSZ() ([]byte, error) }] []T
 
 // staticProposerPreferencesLimit is the mainnet-preset proposer lookahead length,
 // used whenever the chain's own values are not available.
@@ -65,13 +66,19 @@ func (s *Service) proposerPreferencesLimit(ctx context.Context) uint64 {
 
 // MarshalSSZ encodes the list as an SSZ list of fixed-size elements, which is the
 // concatenation of the elements' own encodings.
-func (p proposerPreferencesList) MarshalSSZ() ([]byte, error) {
-	body := make([]byte, 0, len(p)*(&gloas.SignedProposerPreferences{}).SizeSSZ())
+func (p proposerPreferencesList[T]) MarshalSSZ() ([]byte, error) {
+	var body []byte
+
 	for _, preference := range p {
 		encoded, err := preference.MarshalSSZ()
 		if err != nil {
 			return nil, err
 		}
+
+		if body == nil {
+			body = make([]byte, 0, len(p)*len(encoded))
+		}
+
 		body = append(body, encoded...)
 	}
 
@@ -91,22 +98,11 @@ func (s *Service) SubmitProposerPreferences(ctx context.Context, opts *api.Submi
 	if uint64(len(opts.Preferences)) > s.proposerPreferencesLimit(ctx) {
 		return errors.Join(errors.New("too many proposer preferences"), client.ErrInvalidOptions)
 	}
-	for _, preference := range opts.Preferences {
-		if preference == nil {
-			return errors.Join(errors.New("nil proposer preference supplied"), client.ErrInvalidOptions)
-		}
-		// SSZ marshaling substitutes a zero value for a nil message, so without this
-		// check the same input would silently submit zeroed preferences over SSZ and
-		// be rejected by the node as a null message over JSON.
-		if preference.Message == nil {
-			return errors.Join(errors.New("nil proposer preference message supplied"), client.ErrInvalidOptions)
-		}
+	requestPreferences, version, err := createUnversionedProposerPreferences(opts.Preferences)
+	if err != nil {
+		return err
 	}
 
-	requestPreferences := proposerPreferencesList(opts.Preferences)
-	if requestPreferences == nil {
-		requestPreferences = proposerPreferencesList{}
-	}
 	body, contentType, err := s.marshalRequestBody(ctx, requestPreferences)
 	if err != nil {
 		return err
@@ -118,7 +114,7 @@ func (s *Service) SubmitProposerPreferences(ctx context.Context, opts *api.Submi
 		&opts.Common,
 		bytes.NewReader(body),
 		contentType,
-		map[string]string{"Eth-Consensus-Version": strings.ToLower(spec.DataVersionGloas.String())},
+		map[string]string{"Eth-Consensus-Version": strings.ToLower(version.String())},
 	)
 	if err != nil {
 		return errors.Join(errors.New("failed to submit proposer preferences"), err)
@@ -131,4 +127,61 @@ func (s *Service) SubmitProposerPreferences(ctx context.Context, opts *api.Submi
 	}
 
 	return nil
+}
+
+func createUnversionedProposerPreferences(preferences []*spec.VersionedSignedProposerPreferences) (
+	any,
+	spec.DataVersion,
+	error,
+) {
+	version := spec.DataVersionGloas
+	if len(preferences) > 0 && preferences[0] != nil {
+		version = preferences[0].Version
+	}
+
+	blsPreferences := make(proposerPreferencesList[*gloas.SignedProposerPreferences], 0, len(preferences))
+	pqPreferences := make(proposerPreferencesList[*pq.SignedProposerPreferences], 0, len(preferences))
+
+	for _, preference := range preferences {
+		if preference == nil {
+			return nil, spec.DataVersionUnknown,
+				errors.Join(errors.New("nil proposer preference supplied"), client.ErrInvalidOptions)
+		}
+
+		if preference.Version != version {
+			return nil, spec.DataVersionUnknown,
+				errors.Join(errors.New("proposer preferences must all be of the same version"), client.ErrInvalidOptions)
+		}
+
+		message, err := preference.Message()
+		if err != nil {
+			return nil, spec.DataVersionUnknown, errors.Join(err, client.ErrInvalidOptions)
+		}
+
+		// SSZ marshaling substitutes a zero value for a nil message.
+		if message == nil {
+			return nil, spec.DataVersionUnknown,
+				errors.Join(errors.New("nil proposer preference message supplied"), client.ErrInvalidOptions)
+		}
+
+		switch preference.Version {
+		case spec.DataVersionGloas:
+			blsPreferences = append(blsPreferences, preference.Gloas)
+		case spec.DataVersionHeze:
+			blsPreferences = append(blsPreferences, preference.Heze)
+		case spec.DataVersionPQ:
+			pqPreferences = append(pqPreferences, preference.PQ)
+		default:
+			return nil, spec.DataVersionUnknown, errors.Join(
+				fmt.Errorf("unsupported proposer preferences version %s", preference.Version),
+				client.ErrInvalidOptions,
+			)
+		}
+	}
+
+	if version == spec.DataVersionPQ {
+		return pqPreferences, version, nil
+	}
+
+	return blsPreferences, version, nil
 }

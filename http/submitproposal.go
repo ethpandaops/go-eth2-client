@@ -101,6 +101,8 @@ func (s *Service) submitProposalData(ctx context.Context,
 		container = proposal.Gloas
 	case spec.DataVersionHeze:
 		container = proposal.Heze
+	case spec.DataVersionPQ:
+		container = proposal.PQ
 	default:
 		// Unreachable: AssertPresent above rejects every version this switch
 		// does not name.  Kept so the two cannot drift apart silently.

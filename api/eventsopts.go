@@ -20,8 +20,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
-	"github.com/ethpandaops/go-eth2-client/spec/electra"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
 
@@ -93,7 +91,7 @@ type EventHandlerFunc func(*apiv1.Event)
 type AttestationEventHandlerFunc func(context.Context, *spec.VersionedAttestation)
 
 // AttesterSlashingEventHandlerFunc is the handler for attestation_slashing events.
-type AttesterSlashingEventHandlerFunc func(context.Context, *electra.AttesterSlashing)
+type AttesterSlashingEventHandlerFunc func(context.Context, *spec.VersionedAttesterSlashing)
 
 // BlobSidecarEventHandlerFunc is the handler for blob_sidecar events.
 type BlobSidecarEventHandlerFunc func(context.Context, *apiv1.BlobSidecarEvent)
@@ -126,10 +124,10 @@ type HeadV2EventHandlerFunc func(context.Context, *apiv1.HeadEventV2)
 type PayloadAttributesEventHandlerFunc func(context.Context, *apiv1.PayloadAttributesEvent)
 
 // ProposerSlashingEventHandlerFunc is the handler for proposer_slashing events.
-type ProposerSlashingEventHandlerFunc func(context.Context, *phase0.ProposerSlashing)
+type ProposerSlashingEventHandlerFunc func(context.Context, *spec.VersionedProposerSlashing)
 
 // SingleAttestationEventHandlerFunc is the handler for single_attestation events.
-type SingleAttestationEventHandlerFunc func(context.Context, *electra.SingleAttestation)
+type SingleAttestationEventHandlerFunc func(context.Context, *spec.VersionedSingleAttestation)
 
 // VoluntaryExitEventHandlerFunc is the handler for voluntary_exit events.
 type VoluntaryExitEventHandlerFunc func(context.Context, *phase0.SignedVoluntaryExit)
@@ -153,7 +151,7 @@ type ExecutionPayloadGossipEventHandlerFunc func(context.Context, *apiv1.Executi
 type FastConfirmationEventHandlerFunc func(context.Context, *apiv1.FastConfirmationEvent)
 
 // PayloadAttestationMessageEventHandlerFunc is the handler for payload_attestation_message events.
-type PayloadAttestationMessageEventHandlerFunc func(context.Context, *gloas.PayloadAttestationMessage)
+type PayloadAttestationMessageEventHandlerFunc func(context.Context, *spec.VersionedPayloadAttestationMessage)
 
 // ProposerPreferencesEventHandlerFunc is the handler for proposer_preferences events.
-type ProposerPreferencesEventHandlerFunc func(context.Context, *gloas.SignedProposerPreferences)
+type ProposerPreferencesEventHandlerFunc func(context.Context, *spec.VersionedSignedProposerPreferences)

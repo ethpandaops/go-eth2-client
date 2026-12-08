@@ -85,7 +85,7 @@ func TestValidatorJSON(t *testing.T) {
 		{
 			name:  "ValidatorWrongType",
 			input: []byte(`{"index":"1","balance":"32000000000","status":"active_ongoing","validator":true}`),
-			err:   "invalid JSON: invalid JSON: json: cannot unmarshal bool into Go value of type phase0.validatorJSON",
+			err:   "invalid JSON: invalid JSON\njson: cannot unmarshal bool into Go value of type spec.validatorIdentificationJSON",
 		},
 		{
 			name:  "ValidatorInvalid",

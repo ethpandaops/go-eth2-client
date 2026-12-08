@@ -1,0 +1,62 @@
+// Copyright © 2026 Attestant Limited.
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package http
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+
+	client "github.com/ethpandaops/go-eth2-client"
+	"github.com/ethpandaops/go-eth2-client/api"
+	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
+)
+
+// AgnosticBeaconBlockHeader provides the block header given the opts, with a fork-agnostic header.
+func (s *Service) AgnosticBeaconBlockHeader(ctx context.Context,
+	opts *api.BeaconBlockHeaderOpts,
+) (
+	*api.Response[*apiv1all.BeaconBlockHeader],
+	error,
+) {
+	if err := s.assertIsActive(ctx); err != nil {
+		return nil, err
+	}
+
+	if opts == nil {
+		return nil, client.ErrNoOptions
+	}
+
+	endpoint := fmt.Sprintf("/eth/v1/beacon/headers/%s", opts.Block)
+
+	httpResponse, err := s.get(ctx, endpoint, "", &opts.Common, false)
+	if err != nil {
+		return nil, err
+	}
+
+	data, metadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), apiv1all.BeaconBlockHeader{})
+	if err != nil {
+		return nil, err
+	}
+
+	if data.Header == nil || data.Header.Message == nil {
+		return nil, errors.New("invalid beacon block header")
+	}
+
+	return &api.Response[*apiv1all.BeaconBlockHeader]{
+		Metadata: metadata,
+		Data:     &data,
+	}, nil
+}

@@ -28,6 +28,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -48,7 +49,7 @@ type BeaconState struct {
 	ETH1Data                      *phase0.ETH1Data
 	ETH1DataVotes                 []*phase0.ETH1Data
 	ETH1DepositIndex              uint64
-	Validators                    []*phase0.Validator
+	Validators                    []*Validator
 	Balances                      []phase0.Gwei
 	RANDAOMixes                   []phase0.Root
 	Slashings                     []phase0.Gwei
@@ -78,7 +79,7 @@ type BeaconState struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal
 	PendingConsolidations         []*electra.PendingConsolidation
 	ProposerLookahead             []phase0.ValidatorIndex
-	Builders                      []*gloas.Builder
+	Builders                      []*Builder
 	NextWithdrawalBuilderIndex    gloas.BuilderIndex
 	ExecutionPayloadAvailability  []uint8
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment
@@ -86,6 +87,9 @@ type BeaconState struct {
 	LatestExecutionPayloadBid     *ExecutionPayloadBid
 	PayloadExpectedWithdrawals    []*capella.Withdrawal
 	PTCWindow                     [][]phase0.ValidatorIndex
+	ValidatorPreregistrations     []*pq.ValidatorPreregistration
+	BuilderPreregistrations       []*pq.BuilderPreregistration
+	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -110,6 +114,8 @@ func (b *BeaconState) viewType() (any, error) {
 		return (*gloas.BeaconState)(nil), nil
 	case version.DataVersionHeze:
 		return (*heze.BeaconState)(nil), nil
+	case version.DataVersionPQ:
+		return (*pq.BeaconState)(nil), nil
 	default:
 		return nil, fmt.Errorf("BeaconState: unsupported version %d", b.Version)
 	}
@@ -180,6 +186,18 @@ func (b *BeaconState) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) erro
 func (b *BeaconState) populateVersion(v version.DataVersion) {
 	b.Version = v
 
+	for _, validator := range b.Validators {
+		if validator != nil {
+			validator.Version = v
+		}
+	}
+
+	for _, builder := range b.Builders {
+		if builder != nil {
+			builder.Version = v
+		}
+	}
+
 	if b.LatestExecutionPayloadHeader != nil {
 		b.LatestExecutionPayloadHeader.populateVersion(v)
 	}
@@ -241,6 +259,8 @@ func beaconStateVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.BeaconState:
 		return version.DataVersionHeze, nil
+	case *pq.BeaconState:
+		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("BeaconState: unsupported view type %T", view)
 	}

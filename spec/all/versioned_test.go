@@ -21,6 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 )
 
@@ -105,7 +106,7 @@ func TestToVersionedFromVersionedAttestation(t *testing.T) {
 func TestToVersionedFromVersionedSignedBeaconBlock(t *testing.T) {
 	src := &all.SignedBeaconBlock{
 		Version:   version.DataVersionFulu,
-		Signature: phase0.BLSSignature{0xff},
+		Signature: pq.XMSSSignature{0xff},
 		Message: &all.BeaconBlock{
 			Version:       version.DataVersionFulu,
 			Slot:          42,
@@ -113,7 +114,7 @@ func TestToVersionedFromVersionedSignedBeaconBlock(t *testing.T) {
 			Body: &all.BeaconBlockBody{
 				Version:           version.DataVersionFulu,
 				ETH1Data:          &phase0.ETH1Data{DepositCount: 5},
-				ProposerSlashings: []*phase0.ProposerSlashing{},
+				ProposerSlashings: []*all.ProposerSlashing{},
 				AttesterSlashings: []*all.AttesterSlashing{},
 				Attestations:      []*all.Attestation{},
 				Deposits:          []*phase0.Deposit{},
@@ -242,9 +243,6 @@ func TestExecutionPayloadVersionedFulu(t *testing.T) {
 // isn't enough to keep the import used.
 var _ = electra.IndexedAttestation{}
 
-// TestExecutionPayloadEnvelopeVersionedHeze verifies that the envelope types with
-// Version=Heze map to and from the Heze field of their versioned types (which is
-// the gloas container), rather than failing for want of one.
 func TestExecutionPayloadEnvelopeVersionedHeze(t *testing.T) {
 	src := &all.SignedExecutionPayloadEnvelope{
 		Version: version.DataVersionHeze,

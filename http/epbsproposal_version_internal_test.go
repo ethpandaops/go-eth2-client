@@ -21,8 +21,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestEPBSProposalVersion covers the fork named in a block-production request:
-// Heze from its fork epoch onwards, and Gloas whenever that cannot be told.
 func TestEPBSProposalVersion(t *testing.T) {
 	farFuture := ^uint64(0)
 

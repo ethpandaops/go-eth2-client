@@ -22,9 +22,7 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// BlockContents is the block-production response body for a self-built Heze
-// block: the beacon block together with the execution payload envelope, blobs
-// and KZG proofs that the caller needs to publish it.
+// BlockContents is the block-production response for a self-built Heze block.
 type BlockContents struct {
 	Block                    *heze.BeaconBlock
 	ExecutionPayloadEnvelope *gloas.ExecutionPayloadEnvelope

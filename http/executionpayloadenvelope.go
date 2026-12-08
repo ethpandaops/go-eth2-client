@@ -26,6 +26,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"go.opentelemetry.io/otel"
 )
 
@@ -114,82 +115,87 @@ func notFoundToSentinel(err error) error {
 	return err
 }
 
-// executionPayloadEnvelopeFromResponse decodes a fetched envelope response.  It
-// is separate from the fetch so that both encodings stay testable without a
-// node holding a cached envelope, which it will only do for one slot at a time.
+// executionPayloadEnvelopeFromResponse decodes a fetched envelope response.
 func (s *Service) executionPayloadEnvelopeFromResponse(ctx context.Context,
 	res *httpResponse,
 ) (
 	*api.Response[*spec.VersionedExecutionPayloadEnvelope],
 	error,
 ) {
-	// Heze reuses the Gloas envelope container.
-	if res.consensusVersion != spec.DataVersionGloas && res.consensusVersion != spec.DataVersionHeze {
-		return nil, fmt.Errorf("execution payload envelope not available for version %s", res.consensusVersion)
-	}
-
-	// The envelope is a gloas-onwards container, so the wire bytes always parse
-	// into *gloas.ExecutionPayloadEnvelope.
-	envelope := &gloas.ExecutionPayloadEnvelope{}
-	metadata := metadataFromHeaders(res.headers)
-
-	switch res.contentType {
-	case ContentTypeSSZ:
-		// Decoded through the request-scoped codec, as the sibling beacon-side
-		// envelope endpoint does.  Measured against a minimal-preset node this
-		// container encodes byte-identically to mainnet, since nothing in its
-		// fixed part is preset-derived, so the generated codec would read it too.
-		// The dynamic one is kept because it cannot be wrong for a preset this
-		// code has not been run against, and the endpoint is called at most once
-		// per proposal, so the codec build does not sit in a hot path.
-		ds, err := s.dynSSZForRequest(ctx)
-		if err != nil {
-			return nil, err
-		}
-
-		if err := ds.UnmarshalSSZ(envelope, res.body); err != nil {
-			return nil, errors.Join(
-				fmt.Errorf("failed to decode %s SSZ execution payload envelope", res.consensusVersion),
-				err,
-			)
-		}
-	case ContentTypeJSON:
-		// Seeded with a typed nil pointer so that a body with no data key in it
-		// is distinguishable from one carrying a zero-valued envelope.
-		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(res.body), (*gloas.ExecutionPayloadEnvelope)(nil))
-		if err != nil {
-			return nil, errors.Join(
-				fmt.Errorf("failed to decode %s JSON execution payload envelope", res.consensusVersion),
-				err,
-			)
-		}
-
-		if decoded == nil {
-			return nil, fmt.Errorf("no %s execution payload envelope in response", res.consensusVersion)
-		}
-
-		envelope = decoded
-
-		maps.Copy(metadata, jsonMetadata)
-	default:
-		return nil, fmt.Errorf("unhandled content type %v", res.contentType)
-	}
-
 	data := &spec.VersionedExecutionPayloadEnvelope{
 		Version: res.consensusVersion,
 	}
 
+	var (
+		metadata map[string]any
+		err      error
+	)
+
 	switch res.consensusVersion {
 	case spec.DataVersionGloas:
-		data.Gloas = envelope
+		data.Gloas, metadata, err = decodeExecutionPayloadEnvelope[gloas.ExecutionPayloadEnvelope](ctx, s, res)
 	case spec.DataVersionHeze:
-		data.Heze = envelope
+		data.Heze, metadata, err = decodeExecutionPayloadEnvelope[gloas.ExecutionPayloadEnvelope](ctx, s, res)
+	case spec.DataVersionPQ:
+		data.PQ, metadata, err = decodeExecutionPayloadEnvelope[pq.ExecutionPayloadEnvelope](ctx, s, res)
 	default:
 		return nil, fmt.Errorf("execution payload envelope not available for version %s", res.consensusVersion)
+	}
+
+	if err != nil {
+		return nil, err
 	}
 
 	return &api.Response[*spec.VersionedExecutionPayloadEnvelope]{
 		Data:     data,
 		Metadata: metadata,
 	}, nil
+}
+
+// decodeExecutionPayloadEnvelope decodes an envelope response into T.
+func decodeExecutionPayloadEnvelope[T any](ctx context.Context,
+	s *Service,
+	res *httpResponse,
+) (
+	*T,
+	map[string]any,
+	error,
+) {
+	envelope := new(T)
+	metadata := metadataFromHeaders(res.headers)
+
+	switch res.contentType {
+	case ContentTypeSSZ:
+		ds, err := s.dynSSZForRequest(ctx)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		if err := ds.UnmarshalSSZ(envelope, res.body); err != nil {
+			return nil, nil, errors.Join(
+				fmt.Errorf("failed to decode %s SSZ execution payload envelope", res.consensusVersion),
+				err,
+			)
+		}
+	case ContentTypeJSON:
+		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(res.body), (*T)(nil))
+		if err != nil {
+			return nil, nil, errors.Join(
+				fmt.Errorf("failed to decode %s JSON execution payload envelope", res.consensusVersion),
+				err,
+			)
+		}
+
+		if decoded == nil {
+			return nil, nil, fmt.Errorf("no %s execution payload envelope in response", res.consensusVersion)
+		}
+
+		envelope = decoded
+
+		maps.Copy(metadata, jsonMetadata)
+	default:
+		return nil, nil, fmt.Errorf("unhandled content type %v", res.contentType)
+	}
+
+	return envelope, metadata, nil
 }

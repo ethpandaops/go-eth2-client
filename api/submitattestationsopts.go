@@ -21,4 +21,7 @@ type SubmitAttestationsOpts struct {
 
 	// Attestations are the attestations to submit.
 	Attestations []*spec.VersionedAttestation
+
+	// SingleAttestations are the single attestations to submit, as an alternative to Attestations.
+	SingleAttestations []*spec.VersionedSingleAttestation
 }

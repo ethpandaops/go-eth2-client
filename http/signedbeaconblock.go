@@ -30,6 +30,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	dynssz "github.com/pk910/dynamic-ssz"
 )
 
@@ -77,6 +78,8 @@ func (s *Service) SignedBeaconBlock(ctx context.Context,
 	return response, nil
 }
 
+//
+//nolint:gocyclo
 func (s *Service) signedBeaconBlockFromSSZ(ctx context.Context,
 	res *httpResponse,
 ) (
@@ -203,6 +206,17 @@ func (s *Service) signedBeaconBlockFromSSZ(ctx context.Context,
 		if err != nil {
 			return nil, errors.Join(errors.New("failed to decode heze signed beacon block"), err)
 		}
+	case spec.DataVersionPQ:
+		response.Data.PQ = &pq.SignedBeaconBlock{}
+		if s.customSpecSupport {
+			err = dynSSZ.UnmarshalSSZ(response.Data.PQ, res.body)
+		} else {
+			err = response.Data.PQ.UnmarshalSSZ(res.body)
+		}
+
+		if err != nil {
+			return nil, errors.Join(errors.New("failed to decode pq signed beacon block"), err)
+		}
 	default:
 		return nil, fmt.Errorf("unhandled block version %s", res.consensusVersion)
 	}
@@ -255,6 +269,10 @@ func (*Service) signedBeaconBlockFromJSON(res *httpResponse) (*api.Response[*spe
 	case spec.DataVersionHeze:
 		response.Data.Heze, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body),
 			&heze.SignedBeaconBlock{},
+		)
+	case spec.DataVersionPQ:
+		response.Data.PQ, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body),
+			&pq.SignedBeaconBlock{},
 		)
 	default:
 		return nil, fmt.Errorf("unhandled version %s", res.consensusVersion)

@@ -24,6 +24,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	dynssz "github.com/pk910/dynamic-ssz"
 )
 
@@ -53,20 +54,63 @@ func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context
 	*api.Response[*spec.VersionedSignedExecutionPayloadEnvelope],
 	error,
 ) {
-	// The envelope is a gloas-onwards container, so the wire bytes always
-	// parse into *gloas.SignedExecutionPayloadEnvelope.
-	envelope := &gloas.SignedExecutionPayloadEnvelope{}
+	versioned := &spec.VersionedSignedExecutionPayloadEnvelope{Version: httpResponse.consensusVersion}
+
+	var (
+		metadata map[string]any
+		err      error
+	)
+
+	// PQ has an envelope of its own; Gloas and Heze share the gloas container.
+	switch httpResponse.consensusVersion {
+	case spec.DataVersionGloas:
+		versioned.Gloas, metadata, err = decodeSignedExecutionPayloadEnvelope[gloas.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
+	case spec.DataVersionHeze:
+		versioned.Heze, metadata, err = decodeSignedExecutionPayloadEnvelope[gloas.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
+	case spec.DataVersionPQ:
+		versioned.PQ, metadata, err = decodeSignedExecutionPayloadEnvelope[pq.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
+	default:
+		return nil, fmt.Errorf("execution payload envelope not available for block version %s",
+			httpResponse.consensusVersion)
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
+		Data:     versioned,
+		Metadata: metadata,
+	}, nil
+}
+
+// decodeSignedExecutionPayloadEnvelope decodes a signed envelope response into T.
+func decodeSignedExecutionPayloadEnvelope[T any](ctx context.Context,
+	s *Service,
+	httpResponse *httpResponse,
+) (
+	*T,
+	map[string]any,
+	error,
+) {
+	envelope := new(T)
 	metadata := metadataFromHeaders(httpResponse.headers)
 
 	switch httpResponse.contentType {
 	case ContentTypeSSZ:
 		ds, err := s.dynSSZForRequest(ctx)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 
 		if err := ds.UnmarshalSSZ(envelope, httpResponse.body); err != nil {
-			return nil, errors.Join(
+			return nil, nil, errors.Join(
 				fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion),
 				err,
 			)
@@ -78,44 +122,26 @@ func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context
 		// unmarshals when a data key is present and does not error when it is
 		// absent, so a non-nil seed would return a zero-valued envelope as
 		// success and every downstream accessor would read garbage.
-		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body),
-			(*gloas.SignedExecutionPayloadEnvelope)(nil))
+		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), (*T)(nil))
 		if err != nil {
-			return nil, errors.Join(
+			return nil, nil, errors.Join(
 				fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion),
 				err,
 			)
 		}
 
 		if decoded == nil {
-			return nil, fmt.Errorf("no %s signed execution payload envelope in response", httpResponse.consensusVersion)
+			return nil, nil, fmt.Errorf("no %s signed execution payload envelope in response", httpResponse.consensusVersion)
 		}
 
 		envelope = decoded
 
 		maps.Copy(metadata, jsonMetadata)
 	default:
-		return nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
+		return nil, nil, fmt.Errorf("unhandled content type %v", httpResponse.contentType)
 	}
 
-	data := &spec.VersionedSignedExecutionPayloadEnvelope{
-		Version: httpResponse.consensusVersion,
-	}
-
-	switch httpResponse.consensusVersion {
-	case spec.DataVersionGloas:
-		data.Gloas = envelope
-	case spec.DataVersionHeze:
-		data.Heze = envelope
-	default:
-		return nil, fmt.Errorf("execution payload envelope not available for block version %s",
-			httpResponse.consensusVersion)
-	}
-
-	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{
-		Data:     data,
-		Metadata: metadata,
-	}, nil
+	return envelope, metadata, nil
 }
 
 // fetchSignedExecutionPayloadEnvelope performs the GET request for
@@ -143,8 +169,9 @@ func (s *Service) fetchSignedExecutionPayloadEnvelope(ctx context.Context,
 		return nil, err
 	}
 
-	// Heze reuses the Gloas envelope container.
-	if httpResponse.consensusVersion != spec.DataVersionGloas && httpResponse.consensusVersion != spec.DataVersionHeze {
+	// Heze reuses the Gloas envelope; PQ has its own.
+	if httpResponse.consensusVersion != spec.DataVersionGloas && httpResponse.consensusVersion != spec.DataVersionHeze &&
+		httpResponse.consensusVersion != spec.DataVersionPQ {
 		return nil, fmt.Errorf("execution payload envelope not available for block version %s", httpResponse.consensusVersion)
 	}
 

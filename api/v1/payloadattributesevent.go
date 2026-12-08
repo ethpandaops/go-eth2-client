@@ -1,4 +1,4 @@
-// Copyright © 2023 Attestant Limited.
+// Copyright © 2023 - 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -584,7 +584,7 @@ func (e *PayloadAttributesEvent) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to marshal payload attributes v4")
 		}
-	case spec.DataVersionHeze:
+	case spec.DataVersionHeze, spec.DataVersionPQ:
 		if e.Data.V5 == nil {
 			return nil, errors.New("no payload attributes v5 data")
 		}
@@ -805,7 +805,7 @@ func (e *PayloadAttributesEvent) unpack(data *payloadAttributesEventJSON) error 
 		}
 
 		e.Data.V4 = &payloadAttributes
-	case spec.DataVersionHeze:
+	case spec.DataVersionHeze, spec.DataVersionPQ:
 		var payloadAttributes PayloadAttributesV5
 
 		err = json.Unmarshal(data.Data.PayloadAttributes, &payloadAttributes)

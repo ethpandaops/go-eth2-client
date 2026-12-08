@@ -23,9 +23,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestVersionedHezeContainers confirms that the versioned types whose container
-// Heze takes over from Gloas unchanged read their Heze field at Heze, as every
-// other versioned type does, rather than the Gloas one.
 func TestVersionedHezeContainers(t *testing.T) {
 	root := phase0.Root{0x01}
 	signature := phase0.BLSSignature{0x02}
@@ -38,8 +35,7 @@ func TestVersionedHezeContainers(t *testing.T) {
 	}
 
 	tests := []struct {
-		name string
-		// populated has its Heze field set, misplaced only its Gloas one.
+		name      string
 		populated interface{ IsEmpty() bool }
 		misplaced interface{ IsEmpty() bool }
 		accessor  func(any) (any, error)
@@ -145,4 +141,20 @@ func TestVersionedHezeContainers(t *testing.T) {
 			require.Empty(t, test.misplaced.(interface{ String() string }).String())
 		})
 	}
+}
+
+func TestVersionedPayloadAttestationDataPQ(t *testing.T) {
+	data := &gloas.PayloadAttestationData{Slot: 7}
+
+	populated := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionPQ, PQ: data}
+	require.False(t, populated.IsEmpty())
+	require.Equal(t, data.String(), populated.String())
+
+	slot, err := populated.Slot()
+	require.NoError(t, err)
+	require.Equal(t, phase0.Slot(7), slot)
+
+	misplaced := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionPQ, Gloas: data}
+	_, err = misplaced.Slot()
+	require.ErrorContains(t, err, "no pq payload attestation data")
 }

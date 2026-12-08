@@ -22,6 +22,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/mock"
 	"github.com/ethpandaops/go-eth2-client/multi"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
@@ -63,7 +64,10 @@ func TestSubmitProposerPreferences(t *testing.T) {
 
 	err = multiClient.(consensusclient.ProposerPreferencesSubmitter).
 		SubmitProposerPreferences(ctx, &api.SubmitProposerPreferencesOpts{
-			Preferences: []*gloas.SignedProposerPreferences{{Message: &gloas.ProposerPreferences{}}},
+			Preferences: []*spec.VersionedSignedProposerPreferences{{
+				Version: spec.DataVersionGloas,
+				Gloas:   &gloas.SignedProposerPreferences{Message: &gloas.ProposerPreferences{}},
+			}},
 		})
 	require.NoError(t, err)
 }
@@ -85,7 +89,10 @@ func TestSubmitProposerPreferencesDoesNotFailOverOnInvalidOptions(t *testing.T) 
 
 	err = multiClient.(consensusclient.ProposerPreferencesSubmitter).
 		SubmitProposerPreferences(ctx, &api.SubmitProposerPreferencesOpts{
-			Preferences: []*gloas.SignedProposerPreferences{{Message: &gloas.ProposerPreferences{}}},
+			Preferences: []*spec.VersionedSignedProposerPreferences{{
+				Version: spec.DataVersionGloas,
+				Gloas:   &gloas.SignedProposerPreferences{Message: &gloas.ProposerPreferences{}},
+			}},
 		})
 	require.ErrorIs(t, err, consensusclient.ErrInvalidOptions)
 	require.Equal(t, 1, client1.calls)
