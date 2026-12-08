@@ -43,19 +43,7 @@ func (s *Service) SubmitAttestations(ctx context.Context, opts *api.SubmitAttest
 		return errors.Join(errors.New("attestations and single attestations supplied"), client.ErrInvalidOptions)
 	}
 
-	var (
-		unversionedAttestations []any
-		version                 spec.DataVersion
-		err                     error
-	)
-
-	if len(opts.SingleAttestations) > 0 {
-		unversionedAttestations, version, err = createUnversionedSingleAttestations(opts.SingleAttestations)
-	} else {
-		unversionedAttestations, err = s.createUnversionedAttestations(opts.Attestations)
-		version = opts.Attestations[0].Version
-	}
-
+	unversionedAttestations, version, err := s.unversionedAttestationsFromOpts(opts)
 	if err != nil {
 		return err
 	}
@@ -83,6 +71,19 @@ func (s *Service) SubmitAttestations(ctx context.Context, opts *api.SubmitAttest
 	}
 
 	return nil
+}
+
+func (s *Service) unversionedAttestationsFromOpts(opts *api.SubmitAttestationsOpts) ([]any, spec.DataVersion, error) {
+	if len(opts.SingleAttestations) > 0 {
+		return createUnversionedSingleAttestations(opts.SingleAttestations)
+	}
+
+	unversionedAttestations, err := s.createUnversionedAttestations(opts.Attestations)
+	if err != nil {
+		return nil, spec.DataVersionUnknown, err
+	}
+
+	return unversionedAttestations, opts.Attestations[0].Version, nil
 }
 
 func (s *Service) createUnversionedAttestations(attestations []*spec.VersionedAttestation) ([]any, error) {

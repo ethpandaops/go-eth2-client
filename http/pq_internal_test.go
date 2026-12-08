@@ -1,4 +1,4 @@
-// Copyright © 2020 - 2024 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -56,6 +56,15 @@ func TestCreateUnversionedSingleAttestations(t *testing.T) {
 	require.ErrorIs(t, err, client.ErrInvalidOptions)
 
 	_, _, err = createUnversionedSingleAttestations([]*spec.VersionedSingleAttestation{nil})
+	require.ErrorIs(t, err, client.ErrInvalidOptions)
+}
+
+func TestUnversionedAttestationsFromOptsNilAttestation(t *testing.T) {
+	s := &Service{}
+
+	_, _, err := s.unversionedAttestationsFromOpts(&api.SubmitAttestationsOpts{
+		Attestations: []*spec.VersionedAttestation{nil},
+	})
 	require.ErrorIs(t, err, client.ErrInvalidOptions)
 }
 
