@@ -40,7 +40,7 @@ type BeaconBlockBody struct {
 	RANDAOReveal              phase0.BLSSignature
 	ETH1Data                  *phase0.ETH1Data
 	Graffiti                  [32]byte
-	ProposerSlashings         []*phase0.ProposerSlashing
+	ProposerSlashings         []*ProposerSlashing
 	AttesterSlashings         []*AttesterSlashing
 	Attestations              []*Attestation
 	Deposits                  []*phase0.Deposit
@@ -54,7 +54,6 @@ type BeaconBlockBody struct {
 	PayloadAttestations       []*gloas.PayloadAttestation
 	ParentExecutionRequests   *ExecutionRequests
 	VRFReveal                 pq.VRFProof
-	XMSSProposerSlashings     []*pq.ProposerSlashing
 	AttestationProof          []byte
 }
 
@@ -158,8 +157,10 @@ func (b *BeaconBlockBody) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) 
 func (b *BeaconBlockBody) populateVersion(v version.DataVersion) {
 	b.Version = v
 
-	if v == version.DataVersionPQ && len(b.ProposerSlashings) != len(b.XMSSProposerSlashings) {
-		b.ProposerSlashings = pq.LegacyProposerSlashings(b.XMSSProposerSlashings)
+	for _, ps := range b.ProposerSlashings {
+		if ps != nil {
+			ps.populateVersion(v)
+		}
 	}
 
 	for _, as := range b.AttesterSlashings {

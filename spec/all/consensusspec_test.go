@@ -50,6 +50,7 @@ func TestConsensusSpec(t *testing.T) {
 		{"fulu", version.DataVersionFulu},
 		{"gloas", version.DataVersionGloas},
 		{"heze", version.DataVersionHeze},
+		{"pq", version.DataVersionPQ},
 	}
 
 	// Each entry is a single agnostic type tested against every fork that ships
@@ -115,6 +116,26 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name:    "SignedAggregateAndProof",
 			factory: func(v version.DataVersion) any { return &all.SignedAggregateAndProof{Version: v} },
+		},
+		{
+			name:    "SignedBeaconBlockHeader",
+			factory: func(v version.DataVersion) any { return &all.SignedBeaconBlockHeader{Version: v} },
+		},
+		{
+			name:    "ProposerSlashing",
+			factory: func(v version.DataVersion) any { return &all.ProposerSlashing{Version: v} },
+		},
+		{
+			name:    "SingleAttestation",
+			factory: func(v version.DataVersion) any { return &all.SingleAttestation{Version: v} },
+		},
+		{
+			name:    "PayloadAttestationMessage",
+			factory: func(v version.DataVersion) any { return &all.PayloadAttestationMessage{Version: v} },
+		},
+		{
+			name:    "SignedProposerPreferences",
+			factory: func(v version.DataVersion) any { return &all.SignedProposerPreferences{Version: v} },
 		},
 	}
 

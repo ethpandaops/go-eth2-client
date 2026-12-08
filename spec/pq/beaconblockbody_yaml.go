@@ -28,7 +28,7 @@ type beaconBlockBodyYAML struct {
 	VRFReveal                 []string                   `yaml:"randao_reveal"`
 	ETH1Data                  *phase0.ETH1Data           `yaml:"eth1_data"`
 	Graffiti                  string                     `yaml:"graffiti"`
-	XMSSProposerSlashings     []*ProposerSlashing        `yaml:"proposer_slashings"`
+	ProposerSlashings         []*ProposerSlashing        `yaml:"proposer_slashings"`
 	AttesterSlashings         []*AttesterSlashing        `yaml:"attester_slashings"`
 	Attestations              []*Attestation             `yaml:"attestations"`
 	Deposits                  []*phase0.Deposit          `yaml:"deposits"`
@@ -44,9 +44,9 @@ func (b *BeaconBlockBody) MarshalYAML() ([]byte, error) {
 		vRFReveal[i] = fmt.Sprintf("%#x", b.VRFReveal[i])
 	}
 
-	xMSSProposerSlashings := b.XMSSProposerSlashings
-	if xMSSProposerSlashings == nil {
-		xMSSProposerSlashings = []*ProposerSlashing{}
+	proposerSlashings := b.ProposerSlashings
+	if proposerSlashings == nil {
+		proposerSlashings = []*ProposerSlashing{}
 	}
 
 	attesterSlashings := b.AttesterSlashings
@@ -68,7 +68,7 @@ func (b *BeaconBlockBody) MarshalYAML() ([]byte, error) {
 		VRFReveal:                 vRFReveal,
 		ETH1Data:                  b.ETH1Data,
 		Graffiti:                  fmt.Sprintf("%#x", b.Graffiti),
-		XMSSProposerSlashings:     xMSSProposerSlashings,
+		ProposerSlashings:         proposerSlashings,
 		AttesterSlashings:         attesterSlashings,
 		Attestations:              attestations,
 		Deposits:                  deposits,

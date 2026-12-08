@@ -19,6 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
+	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
@@ -339,6 +340,15 @@ type BeaconBlockHeadersProvider interface {
 		opts *api.BeaconBlockHeaderOpts,
 	) (
 		*api.Response[*apiv1.BeaconBlockHeader],
+		error,
+	)
+
+	// AgnosticBeaconBlockHeader provides the block header of a given block ID
+	// with a fork-agnostic *all.SignedBeaconBlockHeader.
+	AgnosticBeaconBlockHeader(ctx context.Context,
+		opts *api.BeaconBlockHeaderOpts,
+	) (
+		*api.Response[*apiv1all.BeaconBlockHeader],
 		error,
 	)
 }

@@ -1012,68 +1012,148 @@ func (v *VersionedBeaconBlock) AttesterSlashings() ([]VersionedAttesterSlashing,
 // ProposerSlashings returns the proposer slashings of the beacon block.
 //
 //nolint:gocyclo
-func (v *VersionedBeaconBlock) ProposerSlashings() ([]*phase0.ProposerSlashing, error) {
+func (v *VersionedBeaconBlock) ProposerSlashings() ([]VersionedProposerSlashing, error) {
 	switch v.Version {
 	case DataVersionPhase0:
 		if v.Phase0 == nil || v.Phase0.Body == nil {
 			return nil, errors.New("no phase0 block")
 		}
 
-		return v.Phase0.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Phase0.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Phase0.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionPhase0,
+				Phase0:  proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionAltair:
 		if v.Altair == nil || v.Altair.Body == nil {
 			return nil, errors.New("no altair block")
 		}
 
-		return v.Altair.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Altair.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Altair.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionAltair,
+				Altair:  proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionBellatrix:
 		if v.Bellatrix == nil || v.Bellatrix.Body == nil {
 			return nil, errors.New("no bellatrix block")
 		}
 
-		return v.Bellatrix.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Bellatrix.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Bellatrix.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version:   DataVersionBellatrix,
+				Bellatrix: proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionCapella:
 		if v.Capella == nil || v.Capella.Body == nil {
 			return nil, errors.New("no capella block")
 		}
 
-		return v.Capella.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Capella.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Capella.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionCapella,
+				Capella: proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionDeneb:
 		if v.Deneb == nil || v.Deneb.Body == nil {
 			return nil, errors.New("no deneb block")
 		}
 
-		return v.Deneb.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Deneb.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Deneb.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionDeneb,
+				Deneb:   proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionElectra:
 		if v.Electra == nil || v.Electra.Body == nil {
 			return nil, errors.New("no electra block")
 		}
 
-		return v.Electra.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Electra.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Electra.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionElectra,
+				Electra: proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionFulu:
 		if v.Fulu == nil || v.Fulu.Body == nil {
 			return nil, errors.New("no fulu block")
 		}
 
-		return v.Fulu.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Fulu.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Fulu.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionFulu,
+				Fulu:    proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionGloas:
 		if v.Gloas == nil || v.Gloas.Body == nil {
 			return nil, errors.New("no gloas block")
 		}
 
-		return v.Gloas.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Gloas.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Gloas.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionGloas,
+				Gloas:   proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionHeze:
 		if v.Heze == nil || v.Heze.Body == nil {
 			return nil, errors.New("no heze block")
 		}
 
-		return v.Heze.Body.ProposerSlashings, nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Heze.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Heze.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionHeze,
+				Heze:    proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Body == nil {
 			return nil, errors.New("no pq block")
 		}
 
-		return pq.LegacyProposerSlashings(v.PQ.Body.XMSSProposerSlashings), nil
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.PQ.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.PQ.Body.ProposerSlashings {
+			versionedProposerSlashings[i] = VersionedProposerSlashing{
+				Version: DataVersionPQ,
+				PQ:      proposerSlashing,
+			}
+		}
+
+		return versionedProposerSlashings, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1280,23 +1360,6 @@ func (v *VersionedBeaconBlock) AttestationProof() ([]byte, error) {
 		}
 
 		return v.PQ.Body.AttestationProof, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
-// XMSSProposerSlashings returns the XMSS-signed proposer slashings of the beacon block.
-func (v *VersionedBeaconBlock) XMSSProposerSlashings() ([]*pq.ProposerSlashing, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("xmss proposer slashings not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
-		}
-
-		return v.PQ.Body.XMSSProposerSlashings, nil
 	default:
 		return nil, errors.New("unknown version")
 	}

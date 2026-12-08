@@ -266,6 +266,14 @@ func TestVersionedPQAccessors(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, pq.XMSSSignature{0x02}, signature)
 
+	block.PQ.Message.Body.ProposerSlashings = []*pq.ProposerSlashing{{}}
+
+	slashings, err := block.ProposerSlashings()
+	require.NoError(t, err)
+	require.Len(t, slashings, 1)
+	require.Equal(t, spec.DataVersionPQ, slashings[0].Version)
+	require.NotNil(t, slashings[0].PQ)
+
 	_, err = (&spec.VersionedSignedBeaconBlock{Version: spec.DataVersionHeze}).XMSSSignature()
 	require.Error(t, err)
 

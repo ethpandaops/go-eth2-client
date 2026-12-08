@@ -156,3 +156,38 @@ types:
       - ../electra.ExecutionRequests
       - ../gloas.ExecutionRequests
       - ../pq.ExecutionRequests
+
+  - name: SignedBeaconBlockHeader
+    output: signedbeaconblockheader_ssz.go
+    view-only: true
+    views:
+      - ../phase0.SignedBeaconBlockHeader
+      - ../pq.SignedBeaconBlockHeader
+
+  - name: ProposerSlashing
+    output: proposerslashing_ssz.go
+    view-only: true
+    views:
+      - ../phase0.ProposerSlashing
+      - ../pq.ProposerSlashing
+
+  - name: SingleAttestation
+    output: singleattestation_ssz.go
+    view-only: true
+    views:
+      - ../electra.SingleAttestation
+      - ../pq.SingleAttestation
+
+  - name: PayloadAttestationMessage
+    output: payloadattestationmessage_ssz.go
+    view-only: true
+    views:
+      - ../gloas.PayloadAttestationMessage
+      - ../pq.PayloadAttestationMessage
+
+  - name: SignedProposerPreferences
+    output: signedproposerpreferences_ssz.go
+    view-only: true
+    views:
+      - ../gloas.SignedProposerPreferences
+      - ../pq.SignedProposerPreferences

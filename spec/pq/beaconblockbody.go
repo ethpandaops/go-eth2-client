@@ -25,7 +25,7 @@ type BeaconBlockBody struct {
 	VRFReveal                 VRFProof                   `ssz-index:"0"                     ssz-size:"32,32"`
 	ETH1Data                  *phase0.ETH1Data           `ssz-index:"1"`
 	Graffiti                  [32]byte                   `ssz-index:"2"`
-	XMSSProposerSlashings     []*ProposerSlashing        `ssz-index:"3"                     ssz-type:"progressive-list"`
+	ProposerSlashings         []*ProposerSlashing        `ssz-index:"3"                     ssz-type:"progressive-list"`
 	AttesterSlashings         []*AttesterSlashing        `ssz-index:"4"                     ssz-type:"progressive-list"`
 	Attestations              []*Attestation             `ssz-index:"5"                     ssz-type:"progressive-list"`
 	Deposits                  []*phase0.Deposit          `ssz-index:"6"                     ssz-type:"progressive-list"`

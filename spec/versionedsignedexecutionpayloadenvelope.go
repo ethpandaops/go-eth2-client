@@ -67,7 +67,7 @@ func (v *VersionedSignedExecutionPayloadEnvelope) String() string {
 }
 
 // Message returns the inner ExecutionPayloadEnvelope.
-func (v *VersionedSignedExecutionPayloadEnvelope) Message() (*gloas.ExecutionPayloadEnvelope, error) {
+func (v *VersionedSignedExecutionPayloadEnvelope) Message() (*VersionedExecutionPayloadEnvelope, error) {
 	switch v.Version {
 	case DataVersionPhase0:
 		return nil, errors.New("no execution payload envelope in phase0")
@@ -88,15 +88,28 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Message() (*gloas.ExecutionPay
 			return nil, errors.New("no gloas signed execution payload envelope")
 		}
 
-		return v.Gloas.Message, nil
+		return &VersionedExecutionPayloadEnvelope{
+			Version: DataVersionGloas,
+			Gloas:   v.Gloas.Message,
+		}, nil
 	case DataVersionHeze:
 		if v.Heze == nil || v.Heze.Message == nil {
 			return nil, errors.New("no heze signed execution payload envelope")
 		}
 
-		return v.Heze.Message, nil
+		return &VersionedExecutionPayloadEnvelope{
+			Version: DataVersionHeze,
+			Heze:    v.Heze.Message,
+		}, nil
 	case DataVersionPQ:
-		return nil, errors.New("pq execution payload envelopes have their own message type")
+		if v.PQ == nil || v.PQ.Message == nil {
+			return nil, errors.New("no pq signed execution payload envelope")
+		}
+
+		return &VersionedExecutionPayloadEnvelope{
+			Version: DataVersionPQ,
+			PQ:      v.PQ.Message,
+		}, nil
 	default:
 		return nil, errors.New("unknown version")
 	}

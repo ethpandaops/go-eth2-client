@@ -20,6 +20,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
+	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
@@ -96,6 +97,7 @@ type Service struct {
 	// Hooks for the endpoints this fork adds.  They are a block of their own so
 	// that the upstream fields above keep their alignment.
 	AgnosticBeaconStateFunc                    func(context.Context, *api.BeaconStateOpts) (*api.Response[*all.BeaconState], error)
+	AgnosticBeaconBlockHeaderFunc              func(context.Context, *api.BeaconBlockHeaderOpts) (*api.Response[*apiv1all.BeaconBlockHeader], error)
 	AgnosticSignedBeaconBlockFunc              func(context.Context, *api.SignedBeaconBlockOpts) (*api.Response[*all.SignedBeaconBlock], error)
 	AgnosticSignedExecutionPayloadEnvelopeFunc func(context.Context, *api.SignedExecutionPayloadEnvelopeOpts) (*api.Response[*all.SignedExecutionPayloadEnvelope], error)
 	ForkChoiceV2Func                           func(context.Context, *api.ForkChoiceOpts) (*api.Response[*apiv1.ForkChoiceV2], error)

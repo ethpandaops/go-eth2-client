@@ -113,7 +113,7 @@ func TestToVersionedFromVersionedSignedBeaconBlock(t *testing.T) {
 			Body: &all.BeaconBlockBody{
 				Version:           version.DataVersionFulu,
 				ETH1Data:          &phase0.ETH1Data{DepositCount: 5},
-				ProposerSlashings: []*phase0.ProposerSlashing{},
+				ProposerSlashings: []*all.ProposerSlashing{},
 				AttesterSlashings: []*all.AttesterSlashing{},
 				Attestations:      []*all.Attestation{},
 				Deposits:          []*phase0.Deposit{},

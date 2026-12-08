@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/ethpandaops/go-eth2-client/spec/all"
+	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -32,9 +33,18 @@ func TestPQSignedBeaconBlockView(t *testing.T) {
 		Message: &pq.BeaconBlock{
 			Slot: 5,
 			Body: &pq.BeaconBlockBody{
-				Attestations:          []*pq.Attestation{},
-				XMSSProposerSlashings: []*pq.ProposerSlashing{},
-				AttestationProof:      make([]byte, pq.XMSSSignatureSize*2),
+				Attestations: []*pq.Attestation{},
+				ProposerSlashings: []*pq.ProposerSlashing{{
+					SignedHeader1: &pq.SignedBeaconBlockHeader{
+						Message:       &phase0.BeaconBlockHeader{Slot: 3},
+						XMSSSignature: pq.XMSSSignature{0x07},
+					},
+					SignedHeader2: &pq.SignedBeaconBlockHeader{
+						Message:       &phase0.BeaconBlockHeader{Slot: 3},
+						XMSSSignature: pq.XMSSSignature{0x08},
+					},
+				}},
+				AttestationProof: make([]byte, pq.XMSSSignatureSize*2),
 			},
 		},
 	}
@@ -51,6 +61,9 @@ func TestPQSignedBeaconBlockView(t *testing.T) {
 	require.NoError(t, ds.UnmarshalSSZ(union, encoded))
 	require.Equal(t, uint32(0x2a), union.XMSSSignature.LeafIndex())
 	require.Len(t, union.Message.Body.AttestationProof, 2*pq.XMSSSignatureSize)
+	require.Len(t, union.Message.Body.ProposerSlashings, 1)
+	require.Equal(t, version.DataVersionPQ, union.Message.Body.ProposerSlashings[0].SignedHeader1.Version)
+	require.Equal(t, pq.XMSSSignature{0x08}, union.Message.Body.ProposerSlashings[0].SignedHeader2.XMSSSignature)
 
 	t.Logf("block root %x", root)
 

@@ -65,7 +65,7 @@ func TestPhase0BeaconBlockJSONRoundtrip(t *testing.T) {
 			RANDAOReveal:      phase0Block.Body.RANDAOReveal,
 			ETH1Data:          phase0Block.Body.ETH1Data,
 			Graffiti:          phase0Block.Body.Graffiti,
-			ProposerSlashings: phase0Block.Body.ProposerSlashings,
+			ProposerSlashings: []*all.ProposerSlashing{},
 			AttesterSlashings: []*all.AttesterSlashing{},
 			Attestations:      []*all.Attestation{},
 			Deposits:          phase0Block.Body.Deposits,

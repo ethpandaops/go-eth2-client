@@ -28,7 +28,7 @@ type beaconBlockBodyJSON struct {
 	VRFReveal                 []string                   `json:"randao_reveal"`
 	ETH1Data                  *phase0.ETH1Data           `json:"eth1_data"`
 	Graffiti                  string                     `json:"graffiti"`
-	XMSSProposerSlashings     []*ProposerSlashing        `json:"proposer_slashings"`
+	ProposerSlashings         []*ProposerSlashing        `json:"proposer_slashings"`
 	AttesterSlashings         []*AttesterSlashing        `json:"attester_slashings"`
 	Attestations              []*Attestation             `json:"attestations"`
 	Deposits                  []*phase0.Deposit          `json:"deposits"`
@@ -44,9 +44,9 @@ func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
 		vRFReveal[i] = fmt.Sprintf("%#x", b.VRFReveal[i])
 	}
 
-	xMSSProposerSlashings := b.XMSSProposerSlashings
-	if xMSSProposerSlashings == nil {
-		xMSSProposerSlashings = []*ProposerSlashing{}
+	proposerSlashings := b.ProposerSlashings
+	if proposerSlashings == nil {
+		proposerSlashings = []*ProposerSlashing{}
 	}
 
 	attesterSlashings := b.AttesterSlashings
@@ -68,7 +68,7 @@ func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
 		VRFReveal:                 vRFReveal,
 		ETH1Data:                  b.ETH1Data,
 		Graffiti:                  fmt.Sprintf("%#x", b.Graffiti),
-		XMSSProposerSlashings:     xMSSProposerSlashings,
+		ProposerSlashings:         proposerSlashings,
 		AttesterSlashings:         attesterSlashings,
 		Attestations:              attestations,
 		Deposits:                  deposits,
@@ -119,10 +119,10 @@ func (b *BeaconBlockBody) UnmarshalJSON(input []byte) error {
 	}
 	copy(b.Graffiti[:], graffiti)
 
-	if data.XMSSProposerSlashings == nil {
+	if data.ProposerSlashings == nil {
 		return errors.New("proposer slashings missing")
 	}
-	b.XMSSProposerSlashings = data.XMSSProposerSlashings
+	b.ProposerSlashings = data.ProposerSlashings
 
 	if data.AttesterSlashings == nil {
 		return errors.New("attester slashings missing")

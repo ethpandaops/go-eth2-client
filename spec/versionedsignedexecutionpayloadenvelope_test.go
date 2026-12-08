@@ -111,7 +111,7 @@ func TestVersionedSignedExecutionPayloadEnvelopeAccessors(t *testing.T) {
 			accessor: func(v *spec.VersionedSignedExecutionPayloadEnvelope) (any, error) {
 				return v.Message()
 			},
-			want:    message,
+			want:    &spec.VersionedExecutionPayloadEnvelope{Version: spec.DataVersionGloas, Gloas: message},
 			missing: gloasNoMessage,
 		},
 		{

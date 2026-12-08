@@ -23,6 +23,7 @@ import (
 	consensusclient "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
+	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
@@ -373,6 +374,25 @@ func (s *Erroring) BeaconBlockHeader(ctx context.Context,
 	}
 
 	return next.BeaconBlockHeader(ctx, opts)
+}
+
+// AgnosticBeaconBlockHeader provides the block header of a given block ID, with a fork-agnostic header.
+func (s *Erroring) AgnosticBeaconBlockHeader(ctx context.Context,
+	opts *api.BeaconBlockHeaderOpts,
+) (
+	*api.Response[*apiv1all.BeaconBlockHeader],
+	error,
+) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+
+	next, isNext := s.next.(consensusclient.BeaconBlockHeadersProvider)
+	if !isNext {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.AgnosticBeaconBlockHeader(ctx, opts)
 }
 
 // BeaconBlockRoot fetches a block's root given a block ID.
