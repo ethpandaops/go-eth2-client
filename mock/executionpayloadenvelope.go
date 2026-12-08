@@ -43,13 +43,14 @@ func (s *Service) ExecutionPayloadEnvelope(ctx context.Context,
 		return nil, err
 	}
 
-	envelope := mockGloasExecutionPayloadEnvelope()
-	envelope.BeaconBlockRoot = opts.BeaconBlockRoot
-
 	data := &spec.VersionedExecutionPayloadEnvelope{Version: version}
 	if version == spec.DataVersionHeze {
+		envelope := mockHezeExecutionPayloadEnvelope()
+		envelope.BeaconBlockRoot = opts.BeaconBlockRoot
 		data.Heze = envelope
 	} else {
+		envelope := mockGloasExecutionPayloadEnvelope()
+		envelope.BeaconBlockRoot = opts.BeaconBlockRoot
 		data.Gloas = envelope
 	}
 

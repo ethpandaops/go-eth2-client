@@ -20,7 +20,6 @@ import (
 	"strings"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
@@ -32,9 +31,6 @@ type versionedSignedExecutionPayloadBidJSON struct {
 
 // bidIdentificationJSON contains fields that identify the fork of an unversioned bid.
 type bidIdentificationJSON struct {
-	Message *struct {
-		InclusionListBits *string `json:"inclusion_list_bits"`
-	} `json:"message"`
 	Signature string `json:"signature"`
 }
 
@@ -99,12 +95,9 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 			return errors.Join(errors.New("invalid JSON"), err)
 		}
 
-		switch {
-		case id.Message != nil && id.Message.InclusionListBits != nil:
-			version = DataVersionHeze
-		case isXMSSSignatureJSON(id.Signature):
+		if isXMSSSignatureJSON(id.Signature) {
 			version = DataVersionPQ
-		default:
+		} else {
 			version = DataVersionGloas
 		}
 
@@ -126,7 +119,7 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 
 		return json.Unmarshal(data, v.Gloas)
 	case DataVersionHeze:
-		v.Heze = &heze.SignedExecutionPayloadBid{}
+		v.Heze = &gloas.SignedExecutionPayloadBid{}
 
 		return json.Unmarshal(data, v.Heze)
 	case DataVersionPQ:

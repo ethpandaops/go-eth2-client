@@ -19,15 +19,18 @@ import (
 
 	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/holiman/uint256"
+	"github.com/pk910/dynamic-ssz/sszutils"
 	"github.com/stretchr/testify/require"
 )
 
@@ -74,18 +77,59 @@ func testGloasSignedExecutionPayloadEnvelope() *gloas.SignedExecutionPayloadEnve
 	}
 }
 
+// testHezeSignedExecutionPayloadEnvelope builds a heze signed execution
+// payload envelope with realistic-ish data, including EIP-8483 PQ registration requests.
+func testHezeSignedExecutionPayloadEnvelope() *heze.SignedExecutionPayloadEnvelope {
+	base := testGloasSignedExecutionPayloadEnvelope()
+
+	return &heze.SignedExecutionPayloadEnvelope{
+		Message: &heze.ExecutionPayloadEnvelope{
+			Payload: base.Message.Payload,
+			ExecutionRequests: &heze.ExecutionRequests{
+				Deposits:        []*electra.DepositRequest{},
+				Withdrawals:     []*electra.WithdrawalRequest{},
+				Consolidations:  []*electra.ConsolidationRequest{},
+				BuilderDeposits: []*gloas.BuilderDepositRequest{},
+				BuilderExits:    []*gloas.BuilderExitRequest{},
+				ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{
+					{
+						SourceAddress:   bellatrix.ExecutionAddress{0x21},
+						ValidatorPubkey: phase0.BLSPubKey{0x22},
+						PQData:          [64]byte{0x23},
+					},
+				},
+				BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{
+					{
+						SourceAddress: bellatrix.ExecutionAddress{0x31},
+						BuilderPubkey: phase0.BLSPubKey{0x32},
+						PQData:        [32]byte{0x33},
+					},
+				},
+			},
+			BuilderIndex:          base.Message.BuilderIndex,
+			BeaconBlockRoot:       base.Message.BeaconBlockRoot,
+			ParentBeaconBlockRoot: base.Message.ParentBeaconBlockRoot,
+		},
+		Signature: base.Signature,
+	}
+}
+
+type envelopeContentsView interface {
+	sszutils.FastsszMarshaler
+	sszutils.FastsszHashRoot
+}
+
 // signedExecutionPayloadEnvelopeContentsTests enumerates the versions the
-// agnostic SignedExecutionPayloadEnvelopeContents must be wire-compatible
-// with. Gloas and Heze share the gloas view.
+// agnostic SignedExecutionPayloadEnvelopeContents must be wire-compatible with.
 func signedExecutionPayloadEnvelopeContentsTests() []struct {
 	name    string
 	version version.DataVersion
-	view    *apiv1gloas.SignedExecutionPayloadEnvelopeContents
+	view    envelopeContentsView
 } {
 	return []struct {
 		name    string
 		version version.DataVersion
-		view    *apiv1gloas.SignedExecutionPayloadEnvelopeContents
+		view    envelopeContentsView
 	}{
 		{
 			name:    "Gloas",
@@ -99,8 +143,8 @@ func signedExecutionPayloadEnvelopeContentsTests() []struct {
 		{
 			name:    "Heze",
 			version: version.DataVersionHeze,
-			view: &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
-				SignedExecutionPayloadEnvelope: testGloasSignedExecutionPayloadEnvelope(),
+			view: &apiv1heze.SignedExecutionPayloadEnvelopeContents{
+				SignedExecutionPayloadEnvelope: testHezeSignedExecutionPayloadEnvelope(),
 				KZGProofs:                      testKZGProofs(),
 				Blobs:                          testBlobs(),
 			},

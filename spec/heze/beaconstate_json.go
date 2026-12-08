@@ -71,9 +71,11 @@ type beaconStateJSON struct {
 	ExecutionPayloadAvailability  string                              `json:"execution_payload_availability"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `json:"builder_pending_payments"`
 	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal   `json:"builder_pending_withdrawals"`
-	LatestExecutionPayloadBid     *ExecutionPayloadBid                `json:"latest_execution_payload_bid"`
+	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `json:"latest_execution_payload_bid"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `json:"payload_expected_withdrawals"`
 	PTCWindow                     [][]string                          `json:"ptc_window"`
+	ValidatorPQRegistrations      []*ValidatorPQRegistration          `json:"validator_pq_registrations"`
+	BuilderPQRegistrations        []*BuilderPQRegistration            `json:"builder_pq_registrations"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -157,6 +159,8 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		LatestExecutionPayloadBid:     b.LatestExecutionPayloadBid,
 		PayloadExpectedWithdrawals:    b.PayloadExpectedWithdrawals,
 		PTCWindow:                     ptcWindow,
+		ValidatorPQRegistrations:      b.ValidatorPQRegistrations,
+		BuilderPQRegistrations:        b.BuilderPQRegistrations,
 	})
 }
 
@@ -392,7 +396,7 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 		}
 	}
 
-	b.LatestExecutionPayloadBid = &ExecutionPayloadBid{}
+	b.LatestExecutionPayloadBid = &gloas.ExecutionPayloadBid{}
 	if err := b.LatestExecutionPayloadBid.UnmarshalJSON(raw["latest_execution_payload_bid"]); err != nil {
 		return errors.Wrap(err, "latest_execution_payload_bid")
 	}
@@ -419,6 +423,24 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 				return errors.Wrap(parseErr, fmt.Sprintf("ptc_window[%d][%d]", i, j))
 			}
 			b.PTCWindow[i][j] = phase0.ValidatorIndex(idx)
+		}
+	}
+
+	if err := json.Unmarshal(raw["validator_pq_registrations"], &b.ValidatorPQRegistrations); err != nil {
+		return errors.Wrap(err, "validator_pq_registrations")
+	}
+	for i := range b.ValidatorPQRegistrations {
+		if b.ValidatorPQRegistrations[i] == nil {
+			return fmt.Errorf("validator pq registrations entry %d missing", i)
+		}
+	}
+
+	if err := json.Unmarshal(raw["builder_pq_registrations"], &b.BuilderPQRegistrations); err != nil {
+		return errors.Wrap(err, "builder_pq_registrations")
+	}
+	for i := range b.BuilderPQRegistrations {
+		if b.BuilderPQRegistrations[i] == nil {
+			return fmt.Errorf("builder pq registrations entry %d missing", i)
 		}
 	}
 

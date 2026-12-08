@@ -19,6 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -38,8 +39,10 @@ type SignedExecutionPayloadEnvelope struct {
 // descriptor for the active Version.
 func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
 	switch s.Version {
-	case version.DataVersionGloas, version.DataVersionHeze:
+	case version.DataVersionGloas:
 		return (*gloas.SignedExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionHeze:
+		return (*heze.SignedExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.SignedExecutionPayloadEnvelope)(nil), nil
 	default:
@@ -154,6 +157,8 @@ func signedExecutionPayloadEnvelopeVersion(view any) (version.DataVersion, error
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadEnvelope:
 		return version.DataVersionGloas, nil
+	case *heze.SignedExecutionPayloadEnvelope:
+		return version.DataVersionHeze, nil
 	case *pq.SignedExecutionPayloadEnvelope:
 		return version.DataVersionPQ, nil
 	default:

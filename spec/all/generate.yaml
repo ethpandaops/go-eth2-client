@@ -125,14 +125,12 @@ types:
     view-only: true
     views:
       - ../gloas.ExecutionPayloadBid
-      - ../heze.ExecutionPayloadBid
 
   - name: SignedExecutionPayloadBid
     output: signedexecutionpayloadbid_ssz.go
     view-only: true
     views:
       - ../gloas.SignedExecutionPayloadBid
-      - ../heze.SignedExecutionPayloadBid
       - ../pq.SignedExecutionPayloadBid
 
   - name: ExecutionPayloadEnvelope
@@ -140,6 +138,7 @@ types:
     view-only: true
     views:
       - ../gloas.ExecutionPayloadEnvelope
+      - ../heze.ExecutionPayloadEnvelope
       - ../pq.ExecutionPayloadEnvelope
 
   - name: SignedExecutionPayloadEnvelope
@@ -147,6 +146,7 @@ types:
     view-only: true
     views:
       - ../gloas.SignedExecutionPayloadEnvelope
+      - ../heze.SignedExecutionPayloadEnvelope
       - ../pq.SignedExecutionPayloadEnvelope
 
   - name: ExecutionRequests
@@ -155,6 +155,7 @@ types:
     views:
       - ../electra.ExecutionRequests
       - ../gloas.ExecutionRequests
+      - ../heze.ExecutionRequests
       - ../pq.ExecutionRequests
 
   - name: SignedBeaconBlockHeader

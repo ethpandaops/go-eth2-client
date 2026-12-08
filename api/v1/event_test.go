@@ -20,7 +20,6 @@ import (
 	api "github.com/ethpandaops/go-eth2-client/api/v1"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
@@ -180,12 +179,9 @@ func TestEventVersionedGloasRoundTrip(t *testing.T) {
 }
 
 func TestEventVersionedBidRoundTrip(t *testing.T) {
-	gloasBid, err := json.Marshal(&gloas.SignedExecutionPayloadBid{Message: &gloas.ExecutionPayloadBid{}})
+	gloasBid, err := json.Marshal(&gloas.SignedExecutionPayloadBid{Message: &gloas.ExecutionPayloadBid{Slot: 7}})
 	require.NoError(t, err)
-	hezeBid, err := json.Marshal(&heze.SignedExecutionPayloadBid{
-		Message: &heze.ExecutionPayloadBid{InclusionListBits: []byte{0x05, 0x80}},
-	})
-	require.NoError(t, err)
+	hezeBid := gloasBid
 
 	wrap := func(version string, bid []byte) []byte {
 		input, err := json.Marshal(map[string]any{
@@ -223,7 +219,7 @@ func TestEventVersionedBidRoundTrip(t *testing.T) {
 		require.Equal(t, spec.DataVersionHeze, bid.Version)
 		require.Nil(t, bid.Gloas)
 		require.NotNil(t, bid.Heze)
-		require.Equal(t, []byte{0x05, 0x80}, bid.Heze.Message.InclusionListBits)
+		require.EqualValues(t, 7, bid.Heze.Message.Slot)
 
 		output, err := json.Marshal(&event)
 		require.NoError(t, err)

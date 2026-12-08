@@ -23,6 +23,7 @@ import (
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	apiv2 "github.com/ethpandaops/go-eth2-client/api/v2"
 	"github.com/ethpandaops/go-eth2-client/spec"
@@ -81,7 +82,7 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 			return errors.Join(errors.New("no heze envelope supplied"), client.ErrInvalidOptions)
 		}
 
-		contents = &apiv1gloas.SignedExecutionPayloadEnvelopeContents{
+		contents = &apiv1heze.SignedExecutionPayloadEnvelopeContents{
 			SignedExecutionPayloadEnvelope: versioned.Heze,
 			KZGProofs:                      kzgProofs,
 			Blobs:                          blobs,

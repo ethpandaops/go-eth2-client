@@ -100,6 +100,14 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &gloas.BuilderPendingWithdrawal{},
 		},
 		{
+			name: "BuilderPQRegistration",
+			s:    &heze.BuilderPQRegistration{},
+		},
+		{
+			name: "BuilderPQRegistrationRequest",
+			s:    &heze.BuilderPQRegistrationRequest{},
+		},
+		{
 			name: "Checkpoint",
 			s:    &phase0.Checkpoint{},
 		},
@@ -137,15 +145,15 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "ExecutionPayloadBid",
-			s:    &heze.ExecutionPayloadBid{},
+			s:    &gloas.ExecutionPayloadBid{},
 		},
 		{
 			name: "ExecutionPayloadEnvelope",
-			s:    &gloas.ExecutionPayloadEnvelope{},
+			s:    &heze.ExecutionPayloadEnvelope{},
 		},
 		{
 			name: "ExecutionRequests",
-			s:    &gloas.ExecutionRequests{},
+			s:    &heze.ExecutionRequests{},
 		},
 		{
 			name: "Fork",
@@ -158,10 +166,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "HistoricalSummary",
 			s:    &capella.HistoricalSummary{},
-		},
-		{
-			name: "InclusionList",
-			s:    &heze.InclusionList{},
 		},
 		{
 			name: "IndexedAttestation",
@@ -225,15 +229,11 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "SignedExecutionPayloadBid",
-			s:    &heze.SignedExecutionPayloadBid{},
+			s:    &gloas.SignedExecutionPayloadBid{},
 		},
 		{
 			name: "SignedExecutionPayloadEnvelope",
-			s:    &gloas.SignedExecutionPayloadEnvelope{},
-		},
-		{
-			name: "SignedInclusionList",
-			s:    &heze.SignedInclusionList{},
+			s:    &heze.SignedExecutionPayloadEnvelope{},
 		},
 		{
 			name: "SignedProposerPreferences",
@@ -270,6 +270,14 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "Validator",
 			s:    &phase0.Validator{},
+		},
+		{
+			name: "ValidatorPQRegistration",
+			s:    &heze.ValidatorPQRegistration{},
+		},
+		{
+			name: "ValidatorPQRegistrationRequest",
+			s:    &heze.ValidatorPQRegistrationRequest{},
 		},
 		{
 			name: "VoluntaryExit",

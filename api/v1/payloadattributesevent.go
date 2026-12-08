@@ -63,9 +63,9 @@ type PayloadAttributesData struct {
 	V2 *PayloadAttributesV2
 	// V3 is the v3 payload attributes (Deneb, Electra, Fulu).
 	V3 *PayloadAttributesV3
-	// V4 is the v4 payload attributes (Gloas).
+	// V4 is the v4 payload attributes (Gloas, Heze).
 	V4 *PayloadAttributesV4
-	// V5 is the v5 payload attributes (Heze).
+	// V5 is the v5 payload attributes (PQ).
 	V5 *PayloadAttributesV5
 }
 
@@ -567,7 +567,7 @@ func (e *PayloadAttributesEvent) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to marshal payload attributes v3")
 		}
-	case spec.DataVersionGloas:
+	case spec.DataVersionGloas, spec.DataVersionHeze:
 		if e.Data.V4 == nil {
 			return nil, errors.New("no payload attributes v4 data")
 		}
@@ -584,7 +584,7 @@ func (e *PayloadAttributesEvent) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to marshal payload attributes v4")
 		}
-	case spec.DataVersionHeze, spec.DataVersionPQ:
+	case spec.DataVersionPQ:
 		if e.Data.V5 == nil {
 			return nil, errors.New("no payload attributes v5 data")
 		}
@@ -796,7 +796,7 @@ func (e *PayloadAttributesEvent) unpack(data *payloadAttributesEventJSON) error 
 		}
 
 		e.Data.V3 = &payloadAttributes
-	case spec.DataVersionGloas:
+	case spec.DataVersionGloas, spec.DataVersionHeze:
 		var payloadAttributes PayloadAttributesV4
 
 		err = json.Unmarshal(data.Data.PayloadAttributes, &payloadAttributes)
@@ -805,7 +805,7 @@ func (e *PayloadAttributesEvent) unpack(data *payloadAttributesEventJSON) error 
 		}
 
 		e.Data.V4 = &payloadAttributes
-	case spec.DataVersionHeze, spec.DataVersionPQ:
+	case spec.DataVersionPQ:
 		var payloadAttributes PayloadAttributesV5
 
 		err = json.Unmarshal(data.Data.PayloadAttributes, &payloadAttributes)

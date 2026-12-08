@@ -36,9 +36,9 @@ type beaconBlockBodyJSON struct {
 	VoluntaryExits            []*phase0.SignedVoluntaryExit         `json:"voluntary_exits"`
 	SyncAggregate             *altair.SyncAggregate                 `json:"sync_aggregate"`
 	BLSToExecutionChanges     []*capella.SignedBLSToExecutionChange `json:"bls_to_execution_changes"`
-	SignedExecutionPayloadBid *SignedExecutionPayloadBid            `json:"signed_execution_payload_bid"`
+	SignedExecutionPayloadBid *gloas.SignedExecutionPayloadBid      `json:"signed_execution_payload_bid"`
 	PayloadAttestations       []*gloas.PayloadAttestation           `json:"payload_attestations"`
-	ParentExecutionRequests   *gloas.ExecutionRequests              `json:"parent_execution_requests"`
+	ParentExecutionRequests   *ExecutionRequests                    `json:"parent_execution_requests"`
 }
 
 // MarshalJSON implements json.Marshaler.

@@ -19,7 +19,6 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/require"
 )
@@ -29,10 +28,7 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 		Message: &gloas.ExecutionPayloadBid{Slot: 7},
 	})
 	require.NoError(t, err)
-	hezeBid, err := json.Marshal(&heze.SignedExecutionPayloadBid{
-		Message: &heze.ExecutionPayloadBid{Slot: 7, InclusionListBits: []byte{0x05, 0x80}},
-	})
-	require.NoError(t, err)
+	hezeBid := gloasBid
 
 	wrap := func(version string, data []byte) []byte {
 		return []byte(`{"version":"` + version + `","data":` + string(data) + `}`)
@@ -55,7 +51,8 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 		require.NoError(t, json.Unmarshal(wrap("heze", hezeBid), &bid))
 		require.Equal(t, spec.DataVersionHeze, bid.Version)
 		require.Nil(t, bid.Gloas)
-		require.Equal(t, []byte{0x05, 0x80}, bid.Heze.Message.InclusionListBits)
+		require.NotNil(t, bid.Heze)
+		require.EqualValues(t, 7, bid.Heze.Message.Slot)
 
 		output, err := json.Marshal(&bid)
 		require.NoError(t, err)
@@ -67,13 +64,6 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 		require.NoError(t, json.Unmarshal(gloasBid, &bid))
 		require.Equal(t, spec.DataVersionGloas, bid.Version)
 		require.NotNil(t, bid.Gloas)
-	})
-
-	t.Run("BareHeze", func(t *testing.T) {
-		var bid spec.VersionedSignedExecutionPayloadBid
-		require.NoError(t, json.Unmarshal(hezeBid, &bid))
-		require.Equal(t, spec.DataVersionHeze, bid.Version)
-		require.Equal(t, []byte{0x05, 0x80}, bid.Heze.Message.InclusionListBits)
 	})
 
 	t.Run("PQ", func(t *testing.T) {

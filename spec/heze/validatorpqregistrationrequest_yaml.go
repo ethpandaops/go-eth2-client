@@ -15,35 +15,28 @@ package heze
 
 import (
 	"bytes"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
+	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
 
-// inclusionListYAML is the spec representation of the struct.
-type inclusionListYAML struct {
-	Slot           uint64   `yaml:"slot"`
-	ValidatorIndex uint64   `yaml:"validator_index"`
-	DependentRoot  string   `yaml:"dependent_root"`
-	Transactions   []string `yaml:"transactions"`
+// validatorPQRegistrationRequestYAML is the spec representation of the struct.
+type validatorPQRegistrationRequestYAML struct {
+	SourceAddress   bellatrix.ExecutionAddress `yaml:"source_address"`
+	ValidatorPubkey phase0.BLSPubKey           `yaml:"validator_pubkey"`
+	PQData          string                     `yaml:"pq_data"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
-func (i *InclusionList) MarshalYAML() ([]byte, error) {
-	transactions := make([]string, len(i.Transactions))
-	for idx := range i.Transactions {
-		// %#x renders an empty slice as "", while the spec writes "0x".
-		transactions[idx] = "0x" + hex.EncodeToString(i.Transactions[idx])
-	}
-
-	yamlBytes, err := yaml.MarshalWithOptions(&inclusionListYAML{
-		Slot:           uint64(i.Slot),
-		ValidatorIndex: uint64(i.ValidatorIndex),
-		DependentRoot:  fmt.Sprintf("%#x", i.DependentRoot),
-		Transactions:   transactions,
+func (v *ValidatorPQRegistrationRequest) MarshalYAML() ([]byte, error) {
+	yamlBytes, err := yaml.MarshalWithOptions(&validatorPQRegistrationRequestYAML{
+		SourceAddress:   v.SourceAddress,
+		ValidatorPubkey: v.ValidatorPubkey,
+		PQData:          fmt.Sprintf("%#x", v.PQData),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err
@@ -53,15 +46,16 @@ func (i *InclusionList) MarshalYAML() ([]byte, error) {
 }
 
 // UnmarshalYAML implements yaml.Unmarshaler.
-func (i *InclusionList) UnmarshalYAML(input []byte) error {
-	var data inclusionListJSON
-	if err := yaml.Unmarshal(input, &data); err != nil {
+func (v *ValidatorPQRegistrationRequest) UnmarshalYAML(input []byte) error {
+	var unmarshaled validatorPQRegistrationRequestJSON
+	if err := yaml.Unmarshal(input, &unmarshaled); err != nil {
 		return errors.Wrap(err, "failed to unmarshal YAML")
 	}
-	marshaled, err := json.Marshal(&data)
+
+	marshaled, err := json.Marshal(&unmarshaled)
 	if err != nil {
 		return errors.Wrap(err, "failed to marshal JSON")
 	}
 
-	return i.UnmarshalJSON(marshaled)
+	return v.UnmarshalJSON(marshaled)
 }

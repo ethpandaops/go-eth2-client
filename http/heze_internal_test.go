@@ -56,11 +56,10 @@ func hezeBlockJSON(t *testing.T, slot phase0.Slot) []byte {
 	delete(body, "eth1_data")
 	delete(body, "deposits")
 
-	signedBid, ok := body["signed_execution_payload_bid"].(map[string]any)
+	parentReqs, ok := body["parent_execution_requests"].(map[string]any)
 	require.True(t, ok)
-	bid, ok := signedBid["message"].(map[string]any)
-	require.True(t, ok)
-	bid["inclusion_list_bits"] = "0x0100"
+	parentReqs["validator_pq_registrations"] = []any{}
+	parentReqs["builder_pq_registrations"] = []any{}
 
 	data, err = json.Marshal(block)
 	require.NoError(t, err)
@@ -68,11 +67,31 @@ func hezeBlockJSON(t *testing.T, slot phase0.Slot) []byte {
 	return data
 }
 
+func validHezeExecutionPayloadEnvelope() *heze.ExecutionPayloadEnvelope {
+	base := validExecutionPayloadEnvelope()
+
+	return &heze.ExecutionPayloadEnvelope{
+		Payload: base.Payload,
+		ExecutionRequests: &heze.ExecutionRequests{
+			Deposits:                 base.ExecutionRequests.Deposits,
+			Withdrawals:              base.ExecutionRequests.Withdrawals,
+			Consolidations:           base.ExecutionRequests.Consolidations,
+			BuilderDeposits:          base.ExecutionRequests.BuilderDeposits,
+			BuilderExits:             base.ExecutionRequests.BuilderExits,
+			ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
+			BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
+		},
+		BuilderIndex:          base.BuilderIndex,
+		BeaconBlockRoot:       base.BeaconBlockRoot,
+		ParentBeaconBlockRoot: base.ParentBeaconBlockRoot,
+	}
+}
+
 func TestHezeEnvelopeFromResponse(t *testing.T) {
 	ctx := context.Background()
 	s := &Service{}
 
-	envelope := validExecutionPayloadEnvelope()
+	envelope := validHezeExecutionPayloadEnvelope()
 	envelopeJSON, err := json.Marshal(envelope)
 	require.NoError(t, err)
 	envelopeSSZ, err := envelope.MarshalSSZ()
@@ -172,7 +191,7 @@ func TestHezeEPBSProposalFromResponse(t *testing.T) {
 	require.NoError(t, err)
 
 	bid := block.Body.SignedExecutionPayloadBid.Message
-	envelope := validExecutionPayloadEnvelope()
+	envelope := validHezeExecutionPayloadEnvelope()
 	envelope.BeaconBlockRoot = blockRoot
 	envelope.BuilderIndex = bid.BuilderIndex
 	envelope.Payload.BlockHash = bid.BlockHash
@@ -213,7 +232,8 @@ func TestHezeEPBSProposalFromResponse(t *testing.T) {
 		signedBid, err := response.Data.SignedExecutionPayloadBid()
 		require.NoError(t, err)
 		require.Equal(t, spec.DataVersionHeze, signedBid.Version)
-		require.Equal(t, []byte{0x01, 0x00}, signedBid.Heze.Message.InclusionListBits)
+		require.NotNil(t, signedBid.Heze)
+		require.Equal(t, phase0.Slot(123), signedBid.Heze.Message.Slot)
 	})
 
 	t.Run("Contents", func(t *testing.T) {

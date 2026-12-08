@@ -18,6 +18,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
@@ -29,7 +30,7 @@ type VersionedExecutionRequests struct {
 	Electra *electra.ExecutionRequests
 	Fulu    *electra.ExecutionRequests
 	Gloas   *gloas.ExecutionRequests
-	Heze    *gloas.ExecutionRequests
+	Heze    *heze.ExecutionRequests
 	PQ      *pq.ExecutionRequests
 }
 
@@ -302,6 +303,44 @@ func (v *VersionedExecutionRequests) VoluntaryExits() ([]*pq.VoluntaryExitReques
 		}
 
 		return v.PQ.VoluntaryExits, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// ValidatorPQRegistrations returns the validator PQ registration requests (EIP-8483, heze).
+func (v *VersionedExecutionRequests) ValidatorPQRegistrations() ([]*heze.ValidatorPQRegistrationRequest, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas:
+		return nil, errors.New("validator pq registration requests are not present before heze")
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no heze execution requests")
+		}
+
+		return v.Heze.ValidatorPQRegistrations, nil
+	case DataVersionPQ:
+		return nil, errors.New("validator pq registration requests are not present in pq")
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// BuilderPQRegistrations returns the builder PQ registration requests (EIP-8483, heze).
+func (v *VersionedExecutionRequests) BuilderPQRegistrations() ([]*heze.BuilderPQRegistrationRequest, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas:
+		return nil, errors.New("builder pq registration requests are not present before heze")
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no heze execution requests")
+		}
+
+		return v.Heze.BuilderPQRegistrations, nil
+	case DataVersionPQ:
+		return nil, errors.New("builder pq registration requests are not present in pq")
 	default:
 		return nil, errors.New("unknown version")
 	}

@@ -1470,3 +1470,41 @@ func (v *VersionedBeaconState) AggregationCommitteeWindow() ([][][]phase0.Valida
 		return nil, errors.New("unknown version")
 	}
 }
+
+// ValidatorPQRegistrations returns the validator PQ registrations of the state (EIP-8483, heze).
+func (v *VersionedBeaconState) ValidatorPQRegistrations() ([]*heze.ValidatorPQRegistration, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas:
+		return nil, errors.New("validator pq registrations not present before heze")
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no heze state")
+		}
+
+		return v.Heze.ValidatorPQRegistrations, nil
+	case DataVersionPQ:
+		return nil, errors.New("validator pq registrations not present in pq")
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// BuilderPQRegistrations returns the builder PQ registrations of the state (EIP-8483, heze).
+func (v *VersionedBeaconState) BuilderPQRegistrations() ([]*heze.BuilderPQRegistration, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas:
+		return nil, errors.New("builder pq registrations not present before heze")
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no heze state")
+		}
+
+		return v.Heze.BuilderPQRegistrations, nil
+	case DataVersionPQ:
+		return nil, errors.New("builder pq registrations not present in pq")
+	default:
+		return nil, errors.New("unknown version")
+	}
+}

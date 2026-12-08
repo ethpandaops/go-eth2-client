@@ -87,6 +87,8 @@ type BeaconState struct {
 	LatestExecutionPayloadBid     *ExecutionPayloadBid
 	PayloadExpectedWithdrawals    []*capella.Withdrawal
 	PTCWindow                     [][]phase0.ValidatorIndex
+	ValidatorPQRegistrations      []*heze.ValidatorPQRegistration
+	BuilderPQRegistrations        []*heze.BuilderPQRegistration
 	ValidatorPreregistrations     []*pq.ValidatorPreregistration
 	BuilderPreregistrations       []*pq.BuilderPreregistration
 	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex

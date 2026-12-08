@@ -18,7 +18,6 @@ import (
 	"encoding/json"
 
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
@@ -26,10 +25,10 @@ import (
 
 // blockContentsYAML is the spec representation of the struct.
 type blockContentsYAML struct {
-	Block                    *heze.BeaconBlock               `yaml:"block"`
-	ExecutionPayloadEnvelope *gloas.ExecutionPayloadEnvelope `yaml:"execution_payload_envelope"`
-	KZGProofs                []deneb.KZGProof                `yaml:"kzg_proofs"`
-	Blobs                    []deneb.Blob                    `yaml:"blobs"`
+	Block                    *heze.BeaconBlock              `yaml:"block"`
+	ExecutionPayloadEnvelope *heze.ExecutionPayloadEnvelope `yaml:"execution_payload_envelope"`
+	KZGProofs                []deneb.KZGProof               `yaml:"kzg_proofs"`
+	Blobs                    []deneb.Blob                   `yaml:"blobs"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
