@@ -22,8 +22,8 @@ import (
 
 // SignedProposerPreferences is the PQ signed proposer preferences, signed with XMSS.
 type SignedProposerPreferences struct {
-	Message       *gloas.ProposerPreferences
-	XMSSSignature XMSSSignature `ssz-size:"2404"`
+	Message   *gloas.ProposerPreferences
+	Signature XMSSSignature `ssz-size:"2404"`
 }
 
 // String returns a string version of the structure.

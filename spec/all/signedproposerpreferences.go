@@ -1,4 +1,4 @@
-// Copyright © 2023 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -19,7 +19,6 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -35,10 +34,9 @@ var (
 
 // SignedProposerPreferences is a fork-agnostic signed proposer preferences.
 type SignedProposerPreferences struct {
-	Version       version.DataVersion
-	Message       *gloas.ProposerPreferences
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version   version.DataVersion
+	Message   *gloas.ProposerPreferences
+	Signature pq.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

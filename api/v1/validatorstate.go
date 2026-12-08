@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
 
@@ -203,4 +204,44 @@ func ValidatorToState(validator *phase0.Validator,
 	default:
 		return ValidatorStateWithdrawalPossible
 	}
+}
+
+// VersionedValidatorToState is a helper that calculates the validator status given a versioned validator.
+func VersionedValidatorToState(validator *spec.VersionedValidator,
+	balance *phase0.Gwei,
+	currentEpoch phase0.Epoch,
+	farFutureEpoch phase0.Epoch,
+) ValidatorState {
+	if validator == nil || validator.IsEmpty() {
+		return ValidatorStateUnknown
+	}
+
+	lifecycle := &phase0.Validator{}
+
+	var err error
+	if lifecycle.EffectiveBalance, err = validator.EffectiveBalance(); err != nil {
+		return ValidatorStateUnknown
+	}
+
+	if lifecycle.Slashed, err = validator.Slashed(); err != nil {
+		return ValidatorStateUnknown
+	}
+
+	if lifecycle.ActivationEligibilityEpoch, err = validator.ActivationEligibilityEpoch(); err != nil {
+		return ValidatorStateUnknown
+	}
+
+	if lifecycle.ActivationEpoch, err = validator.ActivationEpoch(); err != nil {
+		return ValidatorStateUnknown
+	}
+
+	if lifecycle.ExitEpoch, err = validator.ExitEpoch(); err != nil {
+		return ValidatorStateUnknown
+	}
+
+	if lifecycle.WithdrawableEpoch, err = validator.WithdrawableEpoch(); err != nil {
+		return ValidatorStateUnknown
+	}
+
+	return ValidatorToState(lifecycle, balance, currentEpoch, farFutureEpoch)
 }

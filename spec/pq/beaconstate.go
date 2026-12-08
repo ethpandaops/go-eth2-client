@@ -38,7 +38,7 @@ type BeaconState struct {
 	ETH1Data                      *phase0.ETH1Data                    `ssz-index:"8"`
 	ETH1DataVotes                 []*phase0.ETH1Data                  `dynssz-max:"EPOCHS_PER_ETH1_VOTING_PERIOD*SLOTS_PER_EPOCH"    ssz-index:"9"               ssz-max:"2048"`
 	ETH1DepositIndex              uint64                              `ssz-index:"10"`
-	XMSSValidators                []*Validator                        `ssz-index:"11"                                                ssz-type:"progressive-list"`
+	Validators                    []*Validator                        `ssz-index:"11"                                                ssz-type:"progressive-list"`
 	Balances                      []phase0.Gwei                       `ssz-index:"12"                                                ssz-type:"progressive-list"`
 	RANDAOMixes                   []phase0.Root                       `dynssz-size:"EPOCHS_PER_HISTORICAL_VECTOR,32"                 ssz-index:"13"              ssz-size:"65536,32"`
 	Slashings                     []phase0.Gwei                       `dynssz-size:"EPOCHS_PER_SLASHINGS_VECTOR"                     ssz-index:"14"              ssz-size:"8192"`
@@ -63,7 +63,7 @@ type BeaconState struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `ssz-index:"35"                                                ssz-type:"progressive-list"`
 	PendingConsolidations         []*electra.PendingConsolidation     `ssz-index:"36"                                                ssz-type:"progressive-list"`
 	ProposerLookahead             []phase0.ValidatorIndex             `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH"          ssz-index:"37"              ssz-size:"64"`
-	XMSSBuilders                  []*Builder                          `ssz-index:"38"                                                ssz-type:"progressive-list"`
+	Builders                      []*Builder                          `ssz-index:"38"                                                ssz-type:"progressive-list"`
 	NextWithdrawalBuilderIndex    gloas.BuilderIndex                  `ssz-index:"39"`
 	ExecutionPayloadAvailability  []uint8                             `dynssz-size:"SLOTS_PER_HISTORICAL_ROOT/8"                     ssz-index:"40"              ssz-size:"1024"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `dynssz-size:"SLOTS_PER_EPOCH*2"                               ssz-index:"41"              ssz-size:"64"`

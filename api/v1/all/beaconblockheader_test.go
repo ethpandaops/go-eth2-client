@@ -1,4 +1,4 @@
-// Copyright © 2020 - 2024 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -39,7 +39,7 @@ func TestBeaconBlockHeaderJSON(t *testing.T) {
 		},
 		{
 			name:    "PQ",
-			header:  &pq.SignedBeaconBlockHeader{Message: message, XMSSSignature: pq.XMSSSignature{0x01}},
+			header:  &pq.SignedBeaconBlockHeader{Message: message, Signature: pq.XMSSSignature{0x01}},
 			version: version.DataVersionPQ,
 		},
 	}
@@ -63,6 +63,14 @@ func TestBeaconBlockHeaderJSON(t *testing.T) {
 			output, err := json.Marshal(header)
 			require.NoError(t, err)
 			require.JSONEq(t, string(input), string(output))
+
+			versioned, err := header.ToVersioned()
+			require.NoError(t, err)
+			require.Equal(t, test.version, versioned.Header.Version)
+
+			roundTripped := &apiv1all.BeaconBlockHeader{}
+			require.NoError(t, roundTripped.FromVersioned(versioned))
+			require.Equal(t, header, roundTripped)
 		})
 	}
 }

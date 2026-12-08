@@ -58,7 +58,9 @@ func TestEPBSVersionHeze(t *testing.T) {
 
 		envelope, err := response.Data.ExecutionPayloadEnvelope()
 		require.NoError(t, err)
-		require.NotNil(t, envelope.Payload.BaseFeePerGas)
+		payload, err := envelope.Payload()
+		require.NoError(t, err)
+		require.NotNil(t, payload.BaseFeePerGas)
 
 		bid, err := response.Data.SignedExecutionPayloadBid()
 		require.NoError(t, err)

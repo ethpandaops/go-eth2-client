@@ -1359,7 +1359,7 @@ func (v *VersionedBeaconBlock) AttestationProof() ([]byte, error) {
 			return nil, errors.New("no pq block")
 		}
 
-		return v.PQ.Body.AttestationProof, nil
+		return v.PQ.Body.Proof, nil
 	default:
 		return nil, errors.New("unknown version")
 	}

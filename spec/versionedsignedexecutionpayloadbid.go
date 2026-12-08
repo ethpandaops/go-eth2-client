@@ -517,7 +517,7 @@ func (v *VersionedSignedExecutionPayloadBid) XMSSSignature() (pq.XMSSSignature, 
 			return pq.XMSSSignature{}, errors.New("no pq execution payload bid")
 		}
 
-		return v.PQ.XMSSSignature, nil
+		return v.PQ.Signature, nil
 	default:
 		return pq.XMSSSignature{}, errors.New("unknown version")
 	}

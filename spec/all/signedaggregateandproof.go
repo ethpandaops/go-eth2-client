@@ -29,10 +29,9 @@ import (
 
 // SignedAggregateAndProof is a fork-agnostic signed aggregate and proof.
 type SignedAggregateAndProof struct {
-	Version       version.DataVersion
-	Message       *AggregateAndProof
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version   version.DataVersion
+	Message   *AggregateAndProof
+	Signature pq.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

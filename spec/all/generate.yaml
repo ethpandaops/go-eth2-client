@@ -191,3 +191,17 @@ types:
     views:
       - ../gloas.SignedProposerPreferences
       - ../pq.SignedProposerPreferences
+
+  - name: Validator
+    output: validator_ssz.go
+    view-only: true
+    views:
+      - ../phase0.Validator
+      - ../pq.Validator
+
+  - name: Builder
+    output: builder_ssz.go
+    view-only: true
+    views:
+      - ../gloas.Builder
+      - ../pq.Builder

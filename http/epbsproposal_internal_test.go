@@ -164,7 +164,9 @@ func TestEPBSProposalFromResponse(t *testing.T) {
 
 		envelope, err := response.Data.ExecutionPayloadEnvelope()
 		require.NoError(t, err)
-		require.Equal(t, gloas.BuilderIndex(12), envelope.BuilderIndex)
+		builderIndex, err := envelope.BuilderIndex()
+		require.NoError(t, err)
+		require.Equal(t, gloas.BuilderIndex(12), builderIndex)
 
 		proofs, err := response.Data.KZGProofs()
 		require.NoError(t, err)

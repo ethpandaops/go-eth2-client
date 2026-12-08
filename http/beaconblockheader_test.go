@@ -21,6 +21,7 @@ import (
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/testclients"
 	"github.com/stretchr/testify/require"
@@ -48,15 +49,18 @@ func TestBeaconBlockHeader(t *testing.T) {
 			expected: &apiv1.BeaconBlockHeader{
 				Root:      *mustParseRoot("0x4d611d5b93fdab69013a7f0a2f961caca0c853f87cfe9595fe50038163079360"),
 				Canonical: true,
-				Header: &phase0.SignedBeaconBlockHeader{
-					Message: &phase0.BeaconBlockHeader{
-						Slot:          0,
-						ProposerIndex: 0,
-						ParentRoot:    *mustParseRoot("0x0000000000000000000000000000000000000000000000000000000000000000"),
-						StateRoot:     *mustParseRoot("0x7e76880eb67bbdc86250aa578958e9d0675e64e714337855204fb5abaaf82c2b"),
-						BodyRoot:      *mustParseRoot("0xccb62460692be0ec813b56be97f68a82cf57abc102e27bf49ebf4190ff22eedd"),
+				Header: &spec.VersionedSignedBeaconBlockHeader{
+					Version: spec.DataVersionPhase0,
+					Phase0: &phase0.SignedBeaconBlockHeader{
+						Message: &phase0.BeaconBlockHeader{
+							Slot:          0,
+							ProposerIndex: 0,
+							ParentRoot:    *mustParseRoot("0x0000000000000000000000000000000000000000000000000000000000000000"),
+							StateRoot:     *mustParseRoot("0x7e76880eb67bbdc86250aa578958e9d0675e64e714337855204fb5abaaf82c2b"),
+							BodyRoot:      *mustParseRoot("0xccb62460692be0ec813b56be97f68a82cf57abc102e27bf49ebf4190ff22eedd"),
+						},
+						Signature: *mustParseSignature("0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"),
 					},
-					Signature: *mustParseSignature("0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"),
 				},
 			},
 			network: "mainnet",
@@ -67,15 +71,18 @@ func TestBeaconBlockHeader(t *testing.T) {
 			expected: &apiv1.BeaconBlockHeader{
 				Root:      *mustParseRoot("0x376450cd7fb9f05ade82a7f88565ac57af449ac696b1a6ac5cc7dac7d467b7d6"),
 				Canonical: true,
-				Header: &phase0.SignedBeaconBlockHeader{
-					Message: &phase0.BeaconBlockHeader{
-						Slot:          0,
-						ProposerIndex: 0,
-						ParentRoot:    *mustParseRoot("0x0000000000000000000000000000000000000000000000000000000000000000"),
-						StateRoot:     *mustParseRoot("0x2683ebc120f91f740c7bed4c866672d01e1ba51b4cc360297138465ee5df40f0"),
-						BodyRoot:      *mustParseRoot("0xbce73ee2c617851846af2b3ea2287e3b686098e18ae508c7271aaa06ab1d06cd"),
+				Header: &spec.VersionedSignedBeaconBlockHeader{
+					Version: spec.DataVersionPhase0,
+					Phase0: &phase0.SignedBeaconBlockHeader{
+						Message: &phase0.BeaconBlockHeader{
+							Slot:          0,
+							ProposerIndex: 0,
+							ParentRoot:    *mustParseRoot("0x0000000000000000000000000000000000000000000000000000000000000000"),
+							StateRoot:     *mustParseRoot("0x2683ebc120f91f740c7bed4c866672d01e1ba51b4cc360297138465ee5df40f0"),
+							BodyRoot:      *mustParseRoot("0xbce73ee2c617851846af2b3ea2287e3b686098e18ae508c7271aaa06ab1d06cd"),
+						},
+						Signature: *mustParseSignature("0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"),
 					},
-					Signature: *mustParseSignature("0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"),
 				},
 			},
 			network: "hoodi",

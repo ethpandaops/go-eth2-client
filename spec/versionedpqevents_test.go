@@ -50,8 +50,8 @@ func TestVersionedProposerSlashingJSON(t *testing.T) {
 		{
 			name: "PQ",
 			input: &pq.ProposerSlashing{
-				SignedHeader1: &pq.SignedBeaconBlockHeader{Message: testHeader(), XMSSSignature: pq.XMSSSignature{0x01}},
-				SignedHeader2: &pq.SignedBeaconBlockHeader{Message: testHeader(), XMSSSignature: pq.XMSSSignature{0x02}},
+				SignedHeader1: &pq.SignedBeaconBlockHeader{Message: testHeader(), Signature: pq.XMSSSignature{0x01}},
+				SignedHeader2: &pq.SignedBeaconBlockHeader{Message: testHeader(), Signature: pq.XMSSSignature{0x02}},
 			},
 			version: spec.DataVersionPQ,
 		},
@@ -157,7 +157,7 @@ func TestVersionedSingleAttestationJSON(t *testing.T) {
 		{
 			name: "PQ",
 			input: &pq.SingleAttestation{
-				CommitteeIndex: 3, AttesterIndex: 4, Data: testAttestationData(), XMSSSignature: pq.XMSSSignature{0x01},
+				CommitteeIndex: 3, AttesterIndex: 4, Data: testAttestationData(), Signature: pq.XMSSSignature{0x01},
 			},
 			version: spec.DataVersionPQ,
 		},
@@ -192,8 +192,8 @@ func TestVersionedSingleAttestationJSON(t *testing.T) {
 func TestVersionedSignedProposerPreferencesJSON(t *testing.T) {
 	gloasPreferences := &gloas.SignedProposerPreferences{Message: &gloas.ProposerPreferences{}}
 	pqPreferences := &pq.SignedProposerPreferences{
-		Message:       &gloas.ProposerPreferences{},
-		XMSSSignature: pq.XMSSSignature{0x01},
+		Message:   &gloas.ProposerPreferences{},
+		Signature: pq.XMSSSignature{0x01},
 	}
 
 	tests := []struct {
@@ -241,12 +241,12 @@ func TestVersionedPQAccessors(t *testing.T) {
 		PQ: &pq.SignedBeaconBlock{
 			Message: &pq.BeaconBlock{
 				Body: &pq.BeaconBlockBody{
-					ETH1Data:         &phase0.ETH1Data{DepositCount: 3},
-					Deposits:         []*phase0.Deposit{{}},
-					AttestationProof: []byte{0x01},
+					ETH1Data: &phase0.ETH1Data{DepositCount: 3},
+					Deposits: []*phase0.Deposit{{}},
+					Proof:    []byte{0x01},
 				},
 			},
-			XMSSSignature: pq.XMSSSignature{0x02},
+			Signature: pq.XMSSSignature{0x02},
 		},
 	}
 
@@ -281,7 +281,7 @@ func TestVersionedPQAccessors(t *testing.T) {
 		Version: spec.DataVersionPQ,
 		PQ: &pq.BeaconState{
 			DepositRequestsStartIndex: 11,
-			XMSSValidators:            []*pq.Validator{{}},
+			Validators:                []*pq.Validator{{}},
 		},
 	}
 
@@ -289,9 +289,11 @@ func TestVersionedPQAccessors(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, uint64(11), startIndex)
 
-	validators, err := state.XMSSValidators()
+	validators, err := state.Validators()
 	require.NoError(t, err)
 	require.Len(t, validators, 1)
+	require.Equal(t, spec.DataVersionPQ, validators[0].Version)
+	require.NotNil(t, validators[0].PQ)
 
 	requests := &spec.VersionedExecutionRequests{
 		Version: spec.DataVersionPQ,

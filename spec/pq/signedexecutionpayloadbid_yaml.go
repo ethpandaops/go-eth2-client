@@ -25,15 +25,15 @@ import (
 
 // signedExecutionPayloadBidYAML is the spec representation of the struct.
 type signedExecutionPayloadBidYAML struct {
-	Message       *gloas.ExecutionPayloadBid `yaml:"message"`
-	XMSSSignature string                     `yaml:"signature"`
+	Message   *gloas.ExecutionPayloadBid `yaml:"message"`
+	Signature string                     `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
 func (s *SignedExecutionPayloadBid) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&signedExecutionPayloadBidYAML{
-		Message:       s.Message,
-		XMSSSignature: fmt.Sprintf("%#x", s.XMSSSignature),
+		Message:   s.Message,
+		Signature: fmt.Sprintf("%#x", s.Signature),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

@@ -1002,3 +1002,20 @@ func (s *Sleepy) SubmitPayloadAttestationMessages(ctx context.Context, opts *api
 
 	return next.SubmitPayloadAttestationMessages(ctx, opts)
 }
+
+// AgnosticValidators provides the fork-agnostic validators, with their balance and status, for the given options.
+func (s *Sleepy) AgnosticValidators(ctx context.Context,
+	opts *api.ValidatorsOpts,
+) (
+	*api.Response[map[phase0.ValidatorIndex]*apiv1all.Validator],
+	error,
+) {
+	s.sleep(ctx)
+
+	next, isNext := s.next.(consensusclient.ValidatorsProvider)
+	if !isNext {
+		return nil, errors.New("next does not support this call")
+	}
+
+	return next.AgnosticValidators(ctx, opts)
+}

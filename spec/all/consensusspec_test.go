@@ -118,6 +118,14 @@ func TestConsensusSpec(t *testing.T) {
 			factory: func(v version.DataVersion) any { return &all.SignedAggregateAndProof{Version: v} },
 		},
 		{
+			name:    "Validator",
+			factory: func(v version.DataVersion) any { return &all.Validator{Version: v} },
+		},
+		{
+			name:    "Builder",
+			factory: func(v version.DataVersion) any { return &all.Builder{Version: v} },
+		},
+		{
 			name:    "SignedBeaconBlockHeader",
 			factory: func(v version.DataVersion) any { return &all.SignedBeaconBlockHeader{Version: v} },
 		},

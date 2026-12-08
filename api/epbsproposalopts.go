@@ -16,6 +16,7 @@ package api
 import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // EPBSProposalOpts are the options for obtaining ePBS block proposals.
@@ -31,6 +32,8 @@ type EPBSProposalOpts struct {
 	Slot phase0.Slot
 	// RandaoReveal is the RANDAO reveal for the proposal.
 	RandaoReveal phase0.BLSSignature
+	// VRFReveal is the VRF proof that takes the place of the RANDAO reveal from PQ onwards.
+	VRFReveal *pq.VRFProof
 	// Graffiti is the graffiti to be included in the beacon block body.
 	Graffiti [32]byte
 	// SkipRandaoVerification is true if we do not want the server to verify our RANDAO reveal.

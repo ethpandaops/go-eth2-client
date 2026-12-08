@@ -245,7 +245,7 @@ func TestEventVersionedPayloadAttestationMessageRoundTrip(t *testing.T) {
 	pqMessage, err := json.Marshal(&pq.PayloadAttestationMessage{
 		ValidatorIndex: 5,
 		Data:           &gloas.PayloadAttestationData{Slot: 7},
-		XMSSSignature:  pq.XMSSSignature{0x01},
+		Signature:      pq.XMSSSignature{0x01},
 	})
 	require.NoError(t, err)
 
@@ -287,7 +287,7 @@ func TestEventVersionedPayloadAttestationMessageRoundTrip(t *testing.T) {
 		var message spec.VersionedPayloadAttestationMessage
 		require.NoError(t, json.Unmarshal(pqMessage, &message))
 		require.Equal(t, spec.DataVersionPQ, message.Version)
-		require.Equal(t, pq.XMSSSignature{0x01}, message.PQ.XMSSSignature)
+		require.Equal(t, pq.XMSSSignature{0x01}, message.PQ.Signature)
 	})
 
 	t.Run("BareGloas", func(t *testing.T) {

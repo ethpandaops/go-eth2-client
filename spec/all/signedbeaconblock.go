@@ -34,10 +34,9 @@ import (
 
 // SignedBeaconBlock is a fork-agnostic signed beacon block.
 type SignedBeaconBlock struct {
-	Version       version.DataVersion
-	Message       *BeaconBlock
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version   version.DataVersion
+	Message   *BeaconBlock
+	Signature pq.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

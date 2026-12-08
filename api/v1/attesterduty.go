@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
 )
@@ -27,7 +28,7 @@ import (
 // AttesterDuty is the data regarding which validators have the duty to attest in a slot.
 type AttesterDuty struct {
 	// PubKey is the public key of the validator that should attest.
-	PubKey phase0.BLSPubKey
+	PubKey spec.VersionedPubKey
 	// Slot is the slot in which the validator should attest.
 	Slot phase0.Slot
 	// ValidatorIndex is the index of the validator that should attest.
@@ -56,7 +57,7 @@ type attesterDutyJSON struct {
 // MarshalJSON implements json.Marshaler.
 func (a *AttesterDuty) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&attesterDutyJSON{
-		PubKey:                  fmt.Sprintf("%#x", a.PubKey),
+		PubKey:                  a.PubKey.String(),
 		Slot:                    fmt.Sprintf("%d", a.Slot),
 		ValidatorIndex:          fmt.Sprintf("%d", a.ValidatorIndex),
 		CommitteeIndex:          fmt.Sprintf("%d", a.CommitteeIndex),
@@ -84,11 +85,10 @@ func (a *AttesterDuty) UnmarshalJSON(input []byte) error {
 		return errors.Wrap(err, "invalid value for public key")
 	}
 
-	if len(pubKey) != publicKeyLength {
+	a.PubKey, err = spec.VersionedPubKeyFromBytes(pubKey)
+	if err != nil {
 		return errors.New("incorrect length for public key")
 	}
-
-	copy(a.PubKey[:], pubKey)
 
 	if attesterDutyJSON.Slot == "" {
 		return errors.New("slot missing")

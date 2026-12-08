@@ -25,7 +25,7 @@ type SingleAttestation struct {
 	CommitteeIndex phase0.CommitteeIndex
 	AttesterIndex  phase0.ValidatorIndex
 	Data           *phase0.AttestationData
-	XMSSSignature  XMSSSignature `ssz-size:"2404"`
+	Signature      XMSSSignature `ssz-size:"2404"`
 }
 
 // String returns a string version of the structure.

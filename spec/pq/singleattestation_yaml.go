@@ -28,7 +28,7 @@ type singleAttestationYAML struct {
 	CommitteeIndex uint64                  `yaml:"committee_index"`
 	AttesterIndex  uint64                  `yaml:"attester_index"`
 	Data           *phase0.AttestationData `yaml:"data"`
-	XMSSSignature  string                  `yaml:"signature"`
+	Signature      string                  `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -37,7 +37,7 @@ func (s *SingleAttestation) MarshalYAML() ([]byte, error) {
 		CommitteeIndex: uint64(s.CommitteeIndex),
 		AttesterIndex:  uint64(s.AttesterIndex),
 		Data:           s.Data,
-		XMSSSignature:  fmt.Sprintf("%#x", s.XMSSSignature),
+		Signature:      fmt.Sprintf("%#x", s.Signature),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

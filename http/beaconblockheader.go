@@ -62,5 +62,11 @@ func (s *Service) BeaconBlockHeader(ctx context.Context,
 }
 
 func isBlockHeaderResponseValid(blockHeader *apiv1.BeaconBlockHeader) bool {
-	return blockHeader.Header != nil && blockHeader.Header.Message != nil
+	if blockHeader.Header == nil {
+		return false
+	}
+
+	message, err := blockHeader.Header.Message()
+
+	return err == nil && message != nil
 }

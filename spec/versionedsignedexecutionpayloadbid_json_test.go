@@ -78,8 +78,8 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 
 	t.Run("PQ", func(t *testing.T) {
 		pqBid, err := json.Marshal(&pq.SignedExecutionPayloadBid{
-			Message:       &gloas.ExecutionPayloadBid{Slot: 7},
-			XMSSSignature: pq.XMSSSignature{0x01},
+			Message:   &gloas.ExecutionPayloadBid{Slot: 7},
+			Signature: pq.XMSSSignature{0x01},
 		})
 		require.NoError(t, err)
 
@@ -87,7 +87,7 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 		require.NoError(t, json.Unmarshal(wrap("pq", pqBid), &wrapped))
 		require.Equal(t, spec.DataVersionPQ, wrapped.Version)
 		require.Nil(t, wrapped.Gloas)
-		require.Equal(t, pq.XMSSSignature{0x01}, wrapped.PQ.XMSSSignature)
+		require.Equal(t, pq.XMSSSignature{0x01}, wrapped.PQ.Signature)
 
 		output, err := json.Marshal(&wrapped)
 		require.NoError(t, err)

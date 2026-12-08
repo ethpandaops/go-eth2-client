@@ -49,7 +49,7 @@ type BeaconState struct {
 	ETH1Data                      *phase0.ETH1Data
 	ETH1DataVotes                 []*phase0.ETH1Data
 	ETH1DepositIndex              uint64
-	Validators                    []*phase0.Validator
+	Validators                    []*Validator
 	Balances                      []phase0.Gwei
 	RANDAOMixes                   []phase0.Root
 	Slashings                     []phase0.Gwei
@@ -79,7 +79,7 @@ type BeaconState struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal
 	PendingConsolidations         []*electra.PendingConsolidation
 	ProposerLookahead             []phase0.ValidatorIndex
-	Builders                      []*gloas.Builder
+	Builders                      []*Builder
 	NextWithdrawalBuilderIndex    gloas.BuilderIndex
 	ExecutionPayloadAvailability  []uint8
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment
@@ -87,8 +87,6 @@ type BeaconState struct {
 	LatestExecutionPayloadBid     *ExecutionPayloadBid
 	PayloadExpectedWithdrawals    []*capella.Withdrawal
 	PTCWindow                     [][]phase0.ValidatorIndex
-	XMSSValidators                []*pq.Validator
-	XMSSBuilders                  []*pq.Builder
 	ValidatorPreregistrations     []*pq.ValidatorPreregistration
 	BuilderPreregistrations       []*pq.BuilderPreregistration
 	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex
@@ -188,13 +186,15 @@ func (b *BeaconState) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) erro
 func (b *BeaconState) populateVersion(v version.DataVersion) {
 	b.Version = v
 
-	if v == version.DataVersionPQ {
-		if len(b.Validators) != len(b.XMSSValidators) {
-			b.Validators = pq.LegacyValidators(b.XMSSValidators)
+	for _, validator := range b.Validators {
+		if validator != nil {
+			validator.Version = v
 		}
+	}
 
-		if len(b.Builders) != len(b.XMSSBuilders) {
-			b.Builders = pq.LegacyBuilders(b.XMSSBuilders)
+	for _, builder := range b.Builders {
+		if builder != nil {
+			builder.Version = v
 		}
 	}
 

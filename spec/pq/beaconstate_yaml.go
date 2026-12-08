@@ -39,7 +39,7 @@ type beaconStateYAML struct {
 	ETH1Data                      *phase0.ETH1Data                    `yaml:"eth1_data"`
 	ETH1DataVotes                 []*phase0.ETH1Data                  `yaml:"eth1_data_votes"`
 	ETH1DepositIndex              uint64                              `yaml:"eth1_deposit_index"`
-	XMSSValidators                []*Validator                        `yaml:"validators"`
+	Validators                    []*Validator                        `yaml:"validators"`
 	Balances                      []uint64                            `yaml:"balances"`
 	RANDAOMixes                   []string                            `yaml:"randao_mixes"`
 	Slashings                     []uint64                            `yaml:"slashings"`
@@ -64,7 +64,7 @@ type beaconStateYAML struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `yaml:"pending_partial_withdrawals"`
 	PendingConsolidations         []*electra.PendingConsolidation     `yaml:"pending_consolidations"`
 	ProposerLookahead             []uint64                            `yaml:"proposer_lookahead"`
-	XMSSBuilders                  []*Builder                          `yaml:"builders"`
+	Builders                      []*Builder                          `yaml:"builders"`
 	NextWithdrawalBuilderIndex    uint64                              `yaml:"next_withdrawal_builder_index"`
 	ExecutionPayloadAvailability  string                              `yaml:"execution_payload_availability"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `yaml:"builder_pending_payments"`
@@ -99,9 +99,9 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		eTH1DataVotes = []*phase0.ETH1Data{}
 	}
 
-	xMSSValidators := b.XMSSValidators
-	if xMSSValidators == nil {
-		xMSSValidators = []*Validator{}
+	validators := b.Validators
+	if validators == nil {
+		validators = []*Validator{}
 	}
 
 	balances := make([]uint64, len(b.Balances))
@@ -154,9 +154,9 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		proposerLookahead[i] = uint64(b.ProposerLookahead[i])
 	}
 
-	xMSSBuilders := b.XMSSBuilders
-	if xMSSBuilders == nil {
-		xMSSBuilders = []*Builder{}
+	builders := b.Builders
+	if builders == nil {
+		builders = []*Builder{}
 	}
 
 	builderPendingPayments := b.BuilderPendingPayments
@@ -215,7 +215,7 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		ETH1Data:                      b.ETH1Data,
 		ETH1DataVotes:                 eTH1DataVotes,
 		ETH1DepositIndex:              b.ETH1DepositIndex,
-		XMSSValidators:                xMSSValidators,
+		Validators:                    validators,
 		Balances:                      balances,
 		RANDAOMixes:                   rANDAOMixes,
 		Slashings:                     slashings,
@@ -240,7 +240,7 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		PendingPartialWithdrawals:     pendingPartialWithdrawals,
 		PendingConsolidations:         pendingConsolidations,
 		ProposerLookahead:             proposerLookahead,
-		XMSSBuilders:                  xMSSBuilders,
+		Builders:                      builders,
 		NextWithdrawalBuilderIndex:    uint64(b.NextWithdrawalBuilderIndex),
 		ExecutionPayloadAvailability:  fmt.Sprintf("%#x", b.ExecutionPayloadAvailability),
 		BuilderPendingPayments:        builderPendingPayments,

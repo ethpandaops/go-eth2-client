@@ -1290,3 +1290,22 @@ func (s *Erroring) SubmitPayloadAttestationMessages(ctx context.Context, opts *a
 
 	return next.SubmitPayloadAttestationMessages(ctx, opts)
 }
+
+// AgnosticValidators provides the fork-agnostic validators, with their balance and status, for the given options.
+func (s *Erroring) AgnosticValidators(ctx context.Context,
+	opts *api.ValidatorsOpts,
+) (
+	*api.Response[map[phase0.ValidatorIndex]*apiv1all.Validator],
+	error,
+) {
+	if err := s.maybeError(ctx); err != nil {
+		return nil, err
+	}
+
+	next, isNext := s.next.(consensusclient.ValidatorsProvider)
+	if !isNext {
+		return nil, fmt.Errorf("%s@%s does not support this call", s.next.Name(), s.next.Address())
+	}
+
+	return next.AgnosticValidators(ctx, opts)
+}

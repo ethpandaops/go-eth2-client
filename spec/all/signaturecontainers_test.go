@@ -1,4 +1,4 @@
-// Copyright © 2020 - 2024 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -17,6 +17,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
@@ -58,7 +59,7 @@ func TestSignatureContainerViews(t *testing.T) {
 		{
 			name:     "SignedBeaconBlockHeader/PQ",
 			agnostic: &all.SignedBeaconBlockHeader{},
-			view:     &pq.SignedBeaconBlockHeader{Message: header, XMSSSignature: pq.XMSSSignature{0x01}},
+			view:     &pq.SignedBeaconBlockHeader{Message: header, Signature: pq.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.SignedBeaconBlockHeader).Version },
 			expected: version.DataVersionPQ,
 		},
@@ -76,8 +77,8 @@ func TestSignatureContainerViews(t *testing.T) {
 			name:     "ProposerSlashing/PQ",
 			agnostic: &all.ProposerSlashing{},
 			view: &pq.ProposerSlashing{
-				SignedHeader1: &pq.SignedBeaconBlockHeader{Message: header, XMSSSignature: pq.XMSSSignature{0x01}},
-				SignedHeader2: &pq.SignedBeaconBlockHeader{Message: header, XMSSSignature: pq.XMSSSignature{0x02}},
+				SignedHeader1: &pq.SignedBeaconBlockHeader{Message: header, Signature: pq.XMSSSignature{0x01}},
+				SignedHeader2: &pq.SignedBeaconBlockHeader{Message: header, Signature: pq.XMSSSignature{0x02}},
 			},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.ProposerSlashing).SignedHeader2.Version },
 			expected: version.DataVersionPQ,
@@ -92,7 +93,7 @@ func TestSignatureContainerViews(t *testing.T) {
 		{
 			name:     "SingleAttestation/PQ",
 			agnostic: &all.SingleAttestation{},
-			view:     &pq.SingleAttestation{CommitteeIndex: 3, AttesterIndex: 4, Data: data, XMSSSignature: pq.XMSSSignature{0x01}},
+			view:     &pq.SingleAttestation{CommitteeIndex: 3, AttesterIndex: 4, Data: data, Signature: pq.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.SingleAttestation).Version },
 			expected: version.DataVersionPQ,
 		},
@@ -106,7 +107,7 @@ func TestSignatureContainerViews(t *testing.T) {
 		{
 			name:     "PayloadAttestationMessage/PQ",
 			agnostic: &all.PayloadAttestationMessage{},
-			view:     &pq.PayloadAttestationMessage{ValidatorIndex: 4, Data: payloadData, XMSSSignature: pq.XMSSSignature{0x01}},
+			view:     &pq.PayloadAttestationMessage{ValidatorIndex: 4, Data: payloadData, Signature: pq.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.PayloadAttestationMessage).Version },
 			expected: version.DataVersionPQ,
 		},
@@ -120,7 +121,7 @@ func TestSignatureContainerViews(t *testing.T) {
 		{
 			name:     "SignedProposerPreferences/PQ",
 			agnostic: &all.SignedProposerPreferences{},
-			view:     &pq.SignedProposerPreferences{Message: preferences, XMSSSignature: pq.XMSSSignature{0x01}},
+			view:     &pq.SignedProposerPreferences{Message: preferences, Signature: pq.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.SignedProposerPreferences).Version },
 			expected: version.DataVersionPQ,
 		},
@@ -161,17 +162,44 @@ func TestSignatureContainerViews(t *testing.T) {
 
 func TestSignedBeaconBlockHeaderVersioned(t *testing.T) {
 	agnostic := &all.SignedBeaconBlockHeader{
-		Version:       version.DataVersionPQ,
-		Message:       &phase0.BeaconBlockHeader{Slot: 5},
-		XMSSSignature: pq.XMSSSignature{0x01},
+		Version:   version.DataVersionPQ,
+		Message:   &phase0.BeaconBlockHeader{Slot: 5},
+		Signature: pq.XMSSSignature{0x01},
 	}
 
 	versioned, err := agnostic.ToVersioned()
 	require.NoError(t, err)
 	require.Equal(t, version.DataVersionPQ, versioned.Version)
-	require.Equal(t, pq.XMSSSignature{0x01}, versioned.PQ.XMSSSignature)
+	require.Equal(t, pq.XMSSSignature{0x01}, versioned.PQ.Signature)
 
 	roundTripped := &all.SignedBeaconBlockHeader{}
 	require.NoError(t, roundTripped.FromVersioned(versioned))
 	require.Equal(t, agnostic, roundTripped)
+}
+
+func TestPubKeyVersioned(t *testing.T) {
+	blsKey := phase0.BLSPubKey{0x01, 47: 0x02}
+	xmssKey := pq.XMSSPubKey{0x03, 31: 0x04}
+
+	tests := []struct {
+		name      string
+		versioned *spec.VersionedPubKey
+		version   version.DataVersion
+	}{
+		{name: "BLS", versioned: &spec.VersionedPubKey{Version: spec.DataVersionGloas, BLS: &blsKey}, version: version.DataVersionGloas},
+		{name: "XMSS", versioned: &spec.VersionedPubKey{Version: spec.DataVersionPQ, XMSS: &xmssKey}, version: version.DataVersionPQ},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			key := &all.PubKey{}
+			require.NoError(t, key.FromVersioned(test.versioned))
+
+			versioned, err := key.ToVersioned(test.version)
+			require.NoError(t, err)
+			require.Equal(t, test.versioned, versioned)
+		})
+	}
+
+	require.Error(t, (&all.PubKey{}).FromVersioned(&spec.VersionedPubKey{}))
 }

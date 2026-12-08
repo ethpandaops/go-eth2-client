@@ -68,8 +68,9 @@ func TestEPBSProposal(t *testing.T) {
 		// Everything needed to publish from any node must be reachable.
 		envelope, err := response.Data.ExecutionPayloadEnvelope()
 		require.NoError(t, err)
-		require.NotNil(t, envelope.Payload)
-		require.NotNil(t, envelope.Payload.BaseFeePerGas)
+		payload, err := envelope.Payload()
+		require.NoError(t, err)
+		require.NotNil(t, payload.BaseFeePerGas)
 
 		// The mock serves mainnet-preset data, so the generated
 		// Body.HashTreeRoot() is the correct root here; BodyRoot() must

@@ -24,15 +24,15 @@ import (
 
 // signedExecutionPayloadEnvelopeYAML is the spec representation of the struct.
 type signedExecutionPayloadEnvelopeYAML struct {
-	Message       *ExecutionPayloadEnvelope `yaml:"message"`
-	XMSSSignature string                    `yaml:"signature"`
+	Message   *ExecutionPayloadEnvelope `yaml:"message"`
+	Signature string                    `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
 func (s *SignedExecutionPayloadEnvelope) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&signedExecutionPayloadEnvelopeYAML{
-		Message:       s.Message,
-		XMSSSignature: fmt.Sprintf("%#x", s.XMSSSignature),
+		Message:   s.Message,
+		Signature: fmt.Sprintf("%#x", s.Signature),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

@@ -19,7 +19,6 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -30,10 +29,9 @@ import (
 // envelope. Currently only gloas defines this container; later forks that
 // share the schema will reuse the gloas view.
 type SignedExecutionPayloadEnvelope struct {
-	Version       version.DataVersion
-	Message       *ExecutionPayloadEnvelope
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version   version.DataVersion
+	Message   *ExecutionPayloadEnvelope
+	Signature pq.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

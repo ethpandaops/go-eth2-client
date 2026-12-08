@@ -21,8 +21,8 @@ import (
 
 // SignedAggregateAndProof is the PQ signed aggregate and proof, signed with XMSS.
 type SignedAggregateAndProof struct {
-	Message       *AggregateAndProof
-	XMSSSignature XMSSSignature `ssz-size:"2404"`
+	Message   *AggregateAndProof
+	Signature XMSSSignature `ssz-size:"2404"`
 }
 
 // String returns a string version of the structure.

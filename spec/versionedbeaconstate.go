@@ -173,68 +173,150 @@ func (v *VersionedBeaconState) NextWithdrawalValidatorIndex() (phase0.ValidatorI
 }
 
 // Validators returns the validators of the state.
-func (v *VersionedBeaconState) Validators() ([]*phase0.Validator, error) {
+//
+//nolint:gocyclo
+func (v *VersionedBeaconState) Validators() ([]VersionedValidator, error) {
 	switch v.Version {
 	case DataVersionPhase0:
 		if v.Phase0 == nil {
-			return nil, errors.New("no Phase0 state")
+			return nil, errors.New("no phase0 state")
 		}
 
-		return v.Phase0.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Phase0.Validators))
+		for i, item := range v.Phase0.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionPhase0,
+				Phase0:  item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionAltair:
 		if v.Altair == nil {
-			return nil, errors.New("no Altair state")
+			return nil, errors.New("no altair state")
 		}
 
-		return v.Altair.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Altair.Validators))
+		for i, item := range v.Altair.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionAltair,
+				Altair:  item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionBellatrix:
 		if v.Bellatrix == nil {
-			return nil, errors.New("no Bellatrix state")
+			return nil, errors.New("no bellatrix state")
 		}
 
-		return v.Bellatrix.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Bellatrix.Validators))
+		for i, item := range v.Bellatrix.Validators {
+			versioned[i] = VersionedValidator{
+				Version:   DataVersionBellatrix,
+				Bellatrix: item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionCapella:
 		if v.Capella == nil {
-			return nil, errors.New("no Capella state")
+			return nil, errors.New("no capella state")
 		}
 
-		return v.Capella.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Capella.Validators))
+		for i, item := range v.Capella.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionCapella,
+				Capella: item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionDeneb:
 		if v.Deneb == nil {
-			return nil, errors.New("no Deneb state")
+			return nil, errors.New("no deneb state")
 		}
 
-		return v.Deneb.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Deneb.Validators))
+		for i, item := range v.Deneb.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionDeneb,
+				Deneb:   item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionElectra:
 		if v.Electra == nil {
-			return nil, errors.New("no Electra state")
+			return nil, errors.New("no electra state")
 		}
 
-		return v.Electra.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Electra.Validators))
+		for i, item := range v.Electra.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionElectra,
+				Electra: item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionFulu:
 		if v.Fulu == nil {
-			return nil, errors.New("no Fulu state")
+			return nil, errors.New("no fulu state")
 		}
 
-		return v.Fulu.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Fulu.Validators))
+		for i, item := range v.Fulu.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionFulu,
+				Fulu:    item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionGloas:
 		if v.Gloas == nil {
-			return nil, errors.New("no Gloas state")
+			return nil, errors.New("no gloas state")
 		}
 
-		return v.Gloas.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Gloas.Validators))
+		for i, item := range v.Gloas.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionGloas,
+				Gloas:   item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionHeze:
 		if v.Heze == nil {
-			return nil, errors.New("no Heze state")
+			return nil, errors.New("no heze state")
 		}
 
-		return v.Heze.Validators, nil
+		versioned := make([]VersionedValidator, len(v.Heze.Validators))
+		for i, item := range v.Heze.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionHeze,
+				Heze:    item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
 		}
 
-		return pq.LegacyValidators(v.PQ.XMSSValidators), nil
+		versioned := make([]VersionedValidator, len(v.PQ.Validators))
+		for i, item := range v.PQ.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionPQ,
+				PQ:      item,
+			}
+		}
+
+		return versioned, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -665,29 +747,53 @@ func (v *VersionedBeaconState) PendingConsolidations() ([]*electra.PendingConsol
 }
 
 // Builders returns the builders of the state.
-func (v *VersionedBeaconState) Builders() ([]*gloas.Builder, error) {
+func (v *VersionedBeaconState) Builders() ([]VersionedBuilder, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu:
 		return nil, errors.New("state does not provide builders")
 	case DataVersionGloas:
 		if v.Gloas == nil {
-			return nil, errors.New("no Gloas state")
+			return nil, errors.New("no gloas state")
 		}
 
-		return v.Gloas.Builders, nil
+		versioned := make([]VersionedBuilder, len(v.Gloas.Builders))
+		for i, item := range v.Gloas.Builders {
+			versioned[i] = VersionedBuilder{
+				Version: DataVersionGloas,
+				Gloas:   item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionHeze:
 		if v.Heze == nil {
-			return nil, errors.New("no Heze state")
+			return nil, errors.New("no heze state")
 		}
 
-		return v.Heze.Builders, nil
+		versioned := make([]VersionedBuilder, len(v.Heze.Builders))
+		for i, item := range v.Heze.Builders {
+			versioned[i] = VersionedBuilder{
+				Version: DataVersionHeze,
+				Heze:    item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
 		}
 
-		return pq.LegacyBuilders(v.PQ.XMSSBuilders), nil
+		versioned := make([]VersionedBuilder, len(v.PQ.Builders))
+		for i, item := range v.PQ.Builders {
+			versioned[i] = VersionedBuilder{
+				Version: DataVersionPQ,
+				PQ:      item,
+			}
+		}
+
+		return versioned, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -728,19 +834,115 @@ func (v *VersionedBeaconState) ExecutionPayloadAvailability() ([]uint8, error) {
 //   - index: The index of the validator to retrieve
 //
 // Returns:
-//   - *phase0.Validator: The validator at the given index
+//   - *VersionedValidator: The validator at the given index
 //   - error: If the index is invalid or there's an error accessing the validators
-func (v *VersionedBeaconState) ValidatorAtIndex(index phase0.ValidatorIndex) (*phase0.Validator, error) {
-	validators, err := v.Validators()
-	if err != nil {
-		return nil, err
-	}
+//
+//nolint:gocyclo
+func (v *VersionedBeaconState) ValidatorAtIndex(index phase0.ValidatorIndex) (*VersionedValidator, error) {
+	switch v.Version {
+	case DataVersionPhase0:
+		if v.Phase0 == nil {
+			return nil, errors.New("no phase0 state")
+		}
 
-	if index >= phase0.ValidatorIndex(len(validators)) {
-		return nil, errors.New("validator index out of bounds")
-	}
+		if index >= phase0.ValidatorIndex(len(v.Phase0.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
 
-	return validators[index], nil
+		return &VersionedValidator{Version: DataVersionPhase0, Phase0: v.Phase0.Validators[index]}, nil
+	case DataVersionAltair:
+		if v.Altair == nil {
+			return nil, errors.New("no altair state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Altair.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionAltair, Altair: v.Altair.Validators[index]}, nil
+	case DataVersionBellatrix:
+		if v.Bellatrix == nil {
+			return nil, errors.New("no bellatrix state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Bellatrix.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionBellatrix, Bellatrix: v.Bellatrix.Validators[index]}, nil
+	case DataVersionCapella:
+		if v.Capella == nil {
+			return nil, errors.New("no capella state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Capella.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionCapella, Capella: v.Capella.Validators[index]}, nil
+	case DataVersionDeneb:
+		if v.Deneb == nil {
+			return nil, errors.New("no deneb state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Deneb.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionDeneb, Deneb: v.Deneb.Validators[index]}, nil
+	case DataVersionElectra:
+		if v.Electra == nil {
+			return nil, errors.New("no electra state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Electra.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionElectra, Electra: v.Electra.Validators[index]}, nil
+	case DataVersionFulu:
+		if v.Fulu == nil {
+			return nil, errors.New("no fulu state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Fulu.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionFulu, Fulu: v.Fulu.Validators[index]}, nil
+	case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no gloas state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Gloas.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionGloas, Gloas: v.Gloas.Validators[index]}, nil
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no heze state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Heze.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionHeze, Heze: v.Heze.Validators[index]}, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.PQ.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionPQ, PQ: v.PQ.Validators[index]}, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
 }
 
 // ValidatorBalance returns the balance of the validator at the given index.
@@ -1215,40 +1417,6 @@ func (v *VersionedBeaconState) String() string {
 		return v.PQ.String()
 	default:
 		return "unknown version"
-	}
-}
-
-// XMSSValidators returns the XMSS-keyed validators of the state.
-func (v *VersionedBeaconState) XMSSValidators() ([]*pq.Validator, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("xmss validators not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq state")
-		}
-
-		return v.PQ.XMSSValidators, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
-// XMSSBuilders returns the XMSS-keyed builders of the state.
-func (v *VersionedBeaconState) XMSSBuilders() ([]*pq.Builder, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("xmss builders not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq state")
-		}
-
-		return v.PQ.XMSSBuilders, nil
-	default:
-		return nil, errors.New("unknown version")
 	}
 }
 

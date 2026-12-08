@@ -29,10 +29,12 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
+	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"go.opentelemetry.io/otel"
 )
@@ -157,16 +159,18 @@ func (s *Service) epbsProposalVersion(ctx context.Context, slot phase0.Slot) spe
 
 // epbsProposalVersionFromSpec returns the fork of a proposal for the given slot.
 func epbsProposalVersionFromSpec(specData map[string]any, slot phase0.Slot) spec.DataVersion {
-	hezeForkEpoch, ok := specData["HEZE_FORK_EPOCH"].(uint64)
-	if !ok {
-		return spec.DataVersionGloas
-	}
 	slotsPerEpoch, ok := specData["SLOTS_PER_EPOCH"].(uint64)
 	if !ok || slotsPerEpoch == 0 {
 		return spec.DataVersionGloas
 	}
 
-	if uint64(slot)/slotsPerEpoch >= hezeForkEpoch {
+	epoch := uint64(slot) / slotsPerEpoch
+
+	if pqForkEpoch, ok := specData["PQ_FORK_EPOCH"].(uint64); ok && epoch >= pqForkEpoch {
+		return spec.DataVersionPQ
+	}
+
+	if hezeForkEpoch, ok := specData["HEZE_FORK_EPOCH"].(uint64); ok && epoch >= hezeForkEpoch {
 		return spec.DataVersionHeze
 	}
 
@@ -204,6 +208,10 @@ func (s *Service) assertEPBSProposalMatchesRequest(proposal *api.VersionedEPBSPr
 		return nil
 	}
 
+	if proposal.Version == spec.DataVersionPQ {
+		return assertEPBSProposalVRFRevealMatchesRequest(proposal, opts)
+	}
+
 	blockRandaoReveal, err := proposal.RandaoReveal()
 	if err != nil {
 		return err
@@ -213,6 +221,22 @@ func (s *Service) assertEPBSProposalMatchesRequest(proposal *api.VersionedEPBSPr
 		return errors.Join(
 			fmt.Errorf("epbs beacon block proposal has RANDAO reveal %#x; expected %#x",
 				blockRandaoReveal[:], opts.RandaoReveal[:]),
+			client.ErrInconsistentResult,
+		)
+	}
+
+	return nil
+}
+
+func assertEPBSProposalVRFRevealMatchesRequest(proposal *api.VersionedEPBSProposal, opts *api.EPBSProposalOpts) error {
+	blockVRFReveal, err := proposal.VRFReveal()
+	if err != nil {
+		return err
+	}
+
+	if opts.VRFReveal == nil || blockVRFReveal != *opts.VRFReveal {
+		return errors.Join(
+			errors.New("epbs beacon block proposal has a different VRF reveal than requested"),
 			client.ErrInconsistentResult,
 		)
 	}
@@ -386,6 +410,16 @@ func epbsProposalQuery(opts *api.EPBSProposalOpts) (string, error) {
 	query := fmt.Sprintf("randao_reveal=%#x&graffiti=%#x&include_payload=%t",
 		opts.RandaoReveal, opts.Graffiti, *opts.IncludePayload)
 
+	if opts.VRFReveal != nil {
+		reveal := make([]byte, 0, len(opts.VRFReveal)*len(opts.VRFReveal[0]))
+		for i := range opts.VRFReveal {
+			reveal = append(reveal, opts.VRFReveal[i][:]...)
+		}
+
+		query = fmt.Sprintf("randao_reveal=%#x&graffiti=%#x&include_payload=%t",
+			reveal, opts.Graffiti, *opts.IncludePayload)
+	}
+
 	if opts.SkipRandaoVerification {
 		if !opts.RandaoReveal.IsInfinity() {
 			return "", errors.Join(
@@ -467,7 +501,8 @@ func (s *Service) epbsProposalFromResponse(ctx context.Context,
 	*api.Response[*api.VersionedEPBSProposal],
 	error,
 ) {
-	if res.consensusVersion != spec.DataVersionGloas && res.consensusVersion != spec.DataVersionHeze {
+	if res.consensusVersion != spec.DataVersionGloas && res.consensusVersion != spec.DataVersionHeze &&
+		res.consensusVersion != spec.DataVersionPQ {
 		return nil, fmt.Errorf("epbs proposal not available for version %s", res.consensusVersion)
 	}
 
@@ -701,25 +736,37 @@ func assertIncludedEPBSProposalEnvelopeMatchesBlock(proposal *api.VersionedEPBSP
 	if err != nil {
 		return errors.Join(errors.New("failed to hash epbs proposal block"), err)
 	}
-	if envelope.BeaconBlockRoot != blockRoot {
+
+	envelopeBlockRoot, err := envelope.BeaconBlockRoot()
+	if err != nil || envelopeBlockRoot != blockRoot {
 		return errors.Join(errors.New("execution payload envelope is for a different block"), client.ErrInconsistentResult)
 	}
-	if envelope.BuilderIndex != bid.builderIndex {
+
+	envelopeBuilderIndex, err := envelope.BuilderIndex()
+	if err != nil || envelopeBuilderIndex != bid.builderIndex {
 		return errors.Join(errors.New("execution payload envelope builder index does not match bid"), client.ErrInconsistentResult)
 	}
-	if envelope.Payload == nil || envelope.Payload.BlockHash != bid.blockHash {
+
+	payload, err := envelope.Payload()
+	if err != nil || payload == nil || payload.BlockHash != bid.blockHash {
 		return errors.Join(errors.New("execution payload block hash does not match bid"), client.ErrInconsistentResult)
 	}
-	if envelope.ParentBeaconBlockRoot != bid.parentBlockRoot {
+
+	envelopeParentRoot, err := envelope.ParentBeaconBlockRoot()
+	if err != nil || envelopeParentRoot != bid.parentBlockRoot {
 		return errors.Join(errors.New("execution payload envelope parent root does not match bid"), client.ErrInconsistentResult)
 	}
-	if envelope.ExecutionRequests == nil {
+
+	executionRequests := epbsEnvelopeExecutionRequests(envelope)
+	if executionRequests == nil {
 		return errors.Join(errors.New("execution payload envelope has no execution requests"), client.ErrInconsistentResult)
 	}
-	executionRequestsRoot, err := ds.HashTreeRoot(envelope.ExecutionRequests)
+
+	executionRequestsRoot, err := ds.HashTreeRoot(executionRequests)
 	if err != nil {
 		return errors.Join(errors.New("failed to hash execution payload envelope requests"), err)
 	}
+
 	if phase0.Root(executionRequestsRoot) != bid.executionRequestsRoot {
 		return errors.Join(errors.New("execution payload envelope requests do not match bid"), client.ErrInconsistentResult)
 	}
@@ -727,9 +774,47 @@ func assertIncludedEPBSProposalEnvelopeMatchesBlock(proposal *api.VersionedEPBSP
 	return nil
 }
 
+// epbsEnvelopeExecutionRequests returns the execution requests container of an envelope, or nil.
+func epbsEnvelopeExecutionRequests(envelope *spec.VersionedExecutionPayloadEnvelope) any {
+	switch envelope.Version {
+	case spec.DataVersionGloas:
+		if envelope.Gloas == nil || envelope.Gloas.ExecutionRequests == nil {
+			return nil
+		}
+
+		return envelope.Gloas.ExecutionRequests
+	case spec.DataVersionHeze:
+		if envelope.Heze == nil || envelope.Heze.ExecutionRequests == nil {
+			return nil
+		}
+
+		return envelope.Heze.ExecutionRequests
+	case spec.DataVersionPQ:
+		if envelope.PQ == nil || envelope.PQ.ExecutionRequests == nil {
+			return nil
+		}
+
+		return envelope.PQ.ExecutionRequests
+	default:
+		return nil
+	}
+}
+
 // newEPBSProposalData allocates and returns the proposal's container for its
 // version and payload inclusion.
 func newEPBSProposalData(proposal *api.VersionedEPBSProposal) any {
+	if proposal.Version == spec.DataVersionPQ {
+		if proposal.ExecutionPayloadIncluded {
+			proposal.PQContents = &apiv1pq.BlockContents{}
+
+			return proposal.PQContents
+		}
+
+		proposal.PQ = &pq.BeaconBlock{}
+
+		return proposal.PQ
+	}
+
 	if proposal.Version == spec.DataVersionHeze {
 		if proposal.ExecutionPayloadIncluded {
 			proposal.HezeContents = &apiv1heze.BlockContents{}
@@ -771,6 +856,17 @@ func epbsProposalBody(proposal *api.VersionedEPBSProposal) any {
 		block := proposal.Heze
 		if proposal.ExecutionPayloadIncluded && proposal.HezeContents != nil {
 			block = proposal.HezeContents.Block
+		}
+
+		if block == nil || block.Body == nil {
+			return nil
+		}
+
+		return block.Body
+	case spec.DataVersionPQ:
+		block := proposal.PQ
+		if proposal.ExecutionPayloadIncluded && proposal.PQContents != nil {
+			block = proposal.PQContents.Block
 		}
 
 		if block == nil || block.Body == nil {
@@ -825,6 +921,22 @@ func epbsProposalBid(proposal *api.VersionedEPBSProposal) (*epbsProposalBidView,
 		}
 
 		bid := signedBid.Heze.Message
+
+		return &epbsProposalBidView{
+			builderIndex:     bid.BuilderIndex,
+			value:            bid.Value,
+			executionPayment: bid.ExecutionPayment,
+			blockHash:        bid.BlockHash,
+			parentBlockRoot:  bid.ParentBlockRoot,
+
+			executionRequestsRoot: bid.ExecutionRequestsRoot,
+		}, nil
+	case spec.DataVersionPQ:
+		if signedBid.PQ == nil || signedBid.PQ.Message == nil {
+			return nil, errNoBid
+		}
+
+		bid := signedBid.PQ.Message
 
 		return &epbsProposalBidView{
 			builderIndex:     bid.BuilderIndex,

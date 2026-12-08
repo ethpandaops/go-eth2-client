@@ -1,4 +1,4 @@
-// Copyright © 2020 - 2024 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 
+	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	specall "github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
@@ -91,4 +92,40 @@ func (b *BeaconBlockHeader) String() string {
 	}
 
 	return string(data)
+}
+
+// ToVersioned converts b into a *apiv1.BeaconBlockHeader.
+func (b *BeaconBlockHeader) ToVersioned() (*apiv1.BeaconBlockHeader, error) {
+	if b.Header == nil {
+		return nil, errors.New("header missing")
+	}
+
+	header, err := b.Header.ToVersioned()
+	if err != nil {
+		return nil, err
+	}
+
+	return &apiv1.BeaconBlockHeader{
+		Root:      b.Root,
+		Canonical: b.Canonical,
+		Header:    header,
+	}, nil
+}
+
+// FromVersioned populates b from src.
+func (b *BeaconBlockHeader) FromVersioned(src *apiv1.BeaconBlockHeader) error {
+	if src == nil || src.Header == nil {
+		return errors.New("header missing")
+	}
+
+	header := &specall.SignedBeaconBlockHeader{}
+	if err := header.FromVersioned(src.Header); err != nil {
+		return err
+	}
+
+	b.Root = src.Root
+	b.Canonical = src.Canonical
+	b.Header = header
+
+	return nil
 }

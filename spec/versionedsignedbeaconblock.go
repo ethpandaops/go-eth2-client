@@ -1922,7 +1922,7 @@ func (v *VersionedSignedBeaconBlock) AttestationProof() ([]byte, error) {
 			return nil, errors.New("no pq block")
 		}
 
-		return v.PQ.Message.Body.AttestationProof, nil
+		return v.PQ.Message.Body.Proof, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1939,7 +1939,7 @@ func (v *VersionedSignedBeaconBlock) XMSSSignature() (pq.XMSSSignature, error) {
 			return pq.XMSSSignature{}, errors.New("no pq block")
 		}
 
-		return v.PQ.XMSSSignature, nil
+		return v.PQ.Signature, nil
 	default:
 		return pq.XMSSSignature{}, errors.New("unknown version")
 	}

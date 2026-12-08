@@ -42,28 +42,3 @@ func (v *Validator) String() string {
 
 	return string(data)
 }
-
-// Legacy returns the validator as a phase0 validator, with its XMSS public key
-// mapped to the deposit public key.
-func (v *Validator) Legacy() *phase0.Validator {
-	return &phase0.Validator{
-		PublicKey:                  v.PublicKey.DepositPubKey(),
-		WithdrawalCredentials:      v.WithdrawalCredentials,
-		EffectiveBalance:           v.EffectiveBalance,
-		Slashed:                    v.Slashed,
-		ActivationEligibilityEpoch: v.ActivationEligibilityEpoch,
-		ActivationEpoch:            v.ActivationEpoch,
-		ExitEpoch:                  v.ExitEpoch,
-		WithdrawableEpoch:          v.WithdrawableEpoch,
-	}
-}
-
-// LegacyValidators returns the validators as phase0 validators.
-func LegacyValidators(validators []*Validator) []*phase0.Validator {
-	legacy := make([]*phase0.Validator, len(validators))
-	for i, validator := range validators {
-		legacy[i] = validator.Legacy()
-	}
-
-	return legacy
-}

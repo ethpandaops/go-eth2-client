@@ -17,7 +17,6 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
@@ -25,7 +24,7 @@ import (
 // Builder is the PQ builder record, keyed by an XMSS public key.
 type Builder struct {
 	PublicKey         XMSSPubKey `ssz-size:"32"`
-	Version           uint8
+	BuilderVersion    uint8
 	ExecutionAddress  bellatrix.ExecutionAddress `ssz-size:"20"`
 	Balance           phase0.Gwei
 	DepositEpoch      phase0.Epoch
@@ -40,27 +39,4 @@ func (b *Builder) String() string {
 	}
 
 	return string(data)
-}
-
-// Legacy returns the builder as a gloas builder, with its XMSS public key
-// mapped to the deposit public key.
-func (b *Builder) Legacy() *gloas.Builder {
-	return &gloas.Builder{
-		PublicKey:         b.PublicKey.DepositPubKey(),
-		Version:           b.Version,
-		ExecutionAddress:  b.ExecutionAddress,
-		Balance:           b.Balance,
-		DepositEpoch:      b.DepositEpoch,
-		WithdrawableEpoch: b.WithdrawableEpoch,
-	}
-}
-
-// LegacyBuilders returns the builders as gloas builders.
-func LegacyBuilders(builders []*Builder) []*gloas.Builder {
-	legacy := make([]*gloas.Builder, len(builders))
-	for i, builder := range builders {
-		legacy[i] = builder.Legacy()
-	}
-
-	return legacy
 }

@@ -31,7 +31,7 @@ type BeaconBlockBody struct {
 	Deposits                  []*phase0.Deposit          `ssz-index:"6"                     ssz-type:"progressive-list"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `ssz-index:"10"`
 	ParentExecutionRequests   *ExecutionRequests         `ssz-index:"12"`
-	AttestationProof          []byte                     `dynssz-max:"MAX_STARK_PROOF_SIZE" ssz-index:"13"              ssz-max:"1048576"`
+	Proof                     []byte                     `dynssz-max:"MAX_STARK_PROOF_SIZE" ssz-index:"13"              ssz-max:"1048576"`
 }
 
 // String returns a string version of the structure.

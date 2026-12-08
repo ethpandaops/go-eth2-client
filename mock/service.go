@@ -97,6 +97,7 @@ type Service struct {
 	// Hooks for the endpoints this fork adds.  They are a block of their own so
 	// that the upstream fields above keep their alignment.
 	AgnosticBeaconStateFunc                    func(context.Context, *api.BeaconStateOpts) (*api.Response[*all.BeaconState], error)
+	AgnosticValidatorsFunc                     func(context.Context, *api.ValidatorsOpts) (*api.Response[map[phase0.ValidatorIndex]*apiv1all.Validator], error)
 	AgnosticBeaconBlockHeaderFunc              func(context.Context, *api.BeaconBlockHeaderOpts) (*api.Response[*apiv1all.BeaconBlockHeader], error)
 	AgnosticSignedBeaconBlockFunc              func(context.Context, *api.SignedBeaconBlockOpts) (*api.Response[*all.SignedBeaconBlock], error)
 	AgnosticSignedExecutionPayloadEnvelopeFunc func(context.Context, *api.SignedExecutionPayloadEnvelopeOpts) (*api.Response[*all.SignedExecutionPayloadEnvelope], error)

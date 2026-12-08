@@ -414,7 +414,7 @@ func (v *VersionedSignedAggregateAndProof) XMSSSignature() (pq.XMSSSignature, er
 			return pq.XMSSSignature{}, errors.New("no pq signed aggregate and proof")
 		}
 
-		return v.PQ.XMSSSignature, nil
+		return v.PQ.Signature, nil
 	default:
 		return pq.XMSSSignature{}, errors.New("unknown version")
 	}

@@ -635,7 +635,8 @@ func TestVersionedEPBSProposalContents(t *testing.T) {
 	t.Run("EnvelopeIncluded", func(t *testing.T) {
 		got, err := included.ExecutionPayloadEnvelope()
 		require.NoError(t, err)
-		require.Equal(t, envelope, got)
+		require.Equal(t, spec.DataVersionGloas, got.Version)
+		require.Equal(t, envelope, got.Gloas)
 	})
 
 	t.Run("EnvelopeExcluded", func(t *testing.T) {

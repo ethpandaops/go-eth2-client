@@ -35,13 +35,27 @@ func (s *Service) SubmitAttestations(ctx context.Context, opts *api.SubmitAttest
 		return client.ErrNoOptions
 	}
 
-	if len(opts.Attestations) == 0 {
+	if len(opts.Attestations) == 0 && len(opts.SingleAttestations) == 0 {
 		return errors.Join(errors.New("no attestations supplied"), client.ErrInvalidOptions)
 	}
 
-	attestations := opts.Attestations
+	if len(opts.Attestations) > 0 && len(opts.SingleAttestations) > 0 {
+		return errors.Join(errors.New("attestations and single attestations supplied"), client.ErrInvalidOptions)
+	}
 
-	unversionedAttestations, err := s.createUnversionedAttestations(attestations)
+	var (
+		unversionedAttestations []any
+		version                 spec.DataVersion
+		err                     error
+	)
+
+	if len(opts.SingleAttestations) > 0 {
+		unversionedAttestations, version, err = createUnversionedSingleAttestations(opts.SingleAttestations)
+	} else {
+		unversionedAttestations, err = s.createUnversionedAttestations(opts.Attestations)
+		version = opts.Attestations[0].Version
+	}
+
 	if err != nil {
 		return err
 	}
@@ -56,7 +70,7 @@ func (s *Service) SubmitAttestations(ctx context.Context, opts *api.SubmitAttest
 
 	headers := make(map[string]string)
 
-	headers["Eth-Consensus-Version"] = strings.ToLower(attestations[0].Version.String())
+	headers["Eth-Consensus-Version"] = strings.ToLower(version.String())
 	if _, err = s.post(ctx,
 		endpoint,
 		query,
@@ -145,10 +159,83 @@ func (s *Service) createUnversionedAttestations(attestations []*spec.VersionedAt
 			}
 
 			unversionedAttestations = append(unversionedAttestations, singleAttestation)
+		case spec.DataVersionPQ:
+			return nil, errors.Join(
+				errors.New("pq attestations are submitted as single attestations"),
+				client.ErrInvalidOptions,
+			)
 		default:
 			return nil, errors.Join(errors.New("unknown attestation version"), client.ErrInvalidOptions)
 		}
 	}
 
 	return unversionedAttestations, nil
+}
+
+func createUnversionedSingleAttestations(attestations []*spec.VersionedSingleAttestation) (
+	[]any,
+	spec.DataVersion,
+	error,
+) {
+	var (
+		version     spec.DataVersion
+		unversioned = make([]any, 0, len(attestations))
+	)
+
+	for i := range attestations {
+		if attestations[i] == nil {
+			return nil, spec.DataVersionUnknown,
+				errors.Join(errors.New("nil single attestation supplied"), client.ErrInvalidOptions)
+		}
+
+		if version == spec.DataVersionUnknown {
+			version = attestations[i].Version
+		} else if version != attestations[i].Version {
+			return nil, spec.DataVersionUnknown,
+				errors.Join(errors.New("single attestations must all be of the same version"), client.ErrInvalidOptions)
+		}
+
+		switch attestations[i].Version {
+		case spec.DataVersionElectra:
+			if attestations[i].Electra == nil {
+				return nil, spec.DataVersionUnknown,
+					errors.Join(errors.New("nil electra single attestation supplied"), client.ErrInvalidOptions)
+			}
+
+			unversioned = append(unversioned, attestations[i].Electra)
+		case spec.DataVersionFulu:
+			if attestations[i].Fulu == nil {
+				return nil, spec.DataVersionUnknown,
+					errors.Join(errors.New("nil fulu single attestation supplied"), client.ErrInvalidOptions)
+			}
+
+			unversioned = append(unversioned, attestations[i].Fulu)
+		case spec.DataVersionGloas:
+			if attestations[i].Gloas == nil {
+				return nil, spec.DataVersionUnknown,
+					errors.Join(errors.New("nil gloas single attestation supplied"), client.ErrInvalidOptions)
+			}
+
+			unversioned = append(unversioned, attestations[i].Gloas)
+		case spec.DataVersionHeze:
+			if attestations[i].Heze == nil {
+				return nil, spec.DataVersionUnknown,
+					errors.Join(errors.New("nil heze single attestation supplied"), client.ErrInvalidOptions)
+			}
+
+			unversioned = append(unversioned, attestations[i].Heze)
+		case spec.DataVersionPQ:
+			if attestations[i].PQ == nil {
+				return nil, spec.DataVersionUnknown,
+					errors.Join(errors.New("nil pq single attestation supplied"), client.ErrInvalidOptions)
+			}
+
+			unversioned = append(unversioned, attestations[i].PQ)
+		default:
+			return nil, spec.DataVersionUnknown,
+				errors.Join(errors.New("unknown single attestation version"), client.ErrInvalidOptions)
+		}
+	}
+
+	return unversioned, version, nil
 }

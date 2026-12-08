@@ -42,7 +42,7 @@ type beaconStateJSON struct {
 	ETH1Data                      *phase0.ETH1Data                    `json:"eth1_data"`
 	ETH1DataVotes                 []*phase0.ETH1Data                  `json:"eth1_data_votes"`
 	ETH1DepositIndex              string                              `json:"eth1_deposit_index"`
-	XMSSValidators                []*Validator                        `json:"validators"`
+	Validators                    []*Validator                        `json:"validators"`
 	Balances                      []string                            `json:"balances"`
 	RANDAOMixes                   []string                            `json:"randao_mixes"`
 	Slashings                     []string                            `json:"slashings"`
@@ -67,7 +67,7 @@ type beaconStateJSON struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `json:"pending_partial_withdrawals"`
 	PendingConsolidations         []*electra.PendingConsolidation     `json:"pending_consolidations"`
 	ProposerLookahead             []string                            `json:"proposer_lookahead"`
-	XMSSBuilders                  []*Builder                          `json:"builders"`
+	Builders                      []*Builder                          `json:"builders"`
 	NextWithdrawalBuilderIndex    string                              `json:"next_withdrawal_builder_index"`
 	ExecutionPayloadAvailability  string                              `json:"execution_payload_availability"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `json:"builder_pending_payments"`
@@ -102,9 +102,9 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		eTH1DataVotes = []*phase0.ETH1Data{}
 	}
 
-	xMSSValidators := b.XMSSValidators
-	if xMSSValidators == nil {
-		xMSSValidators = []*Validator{}
+	validators := b.Validators
+	if validators == nil {
+		validators = []*Validator{}
 	}
 
 	balances := make([]string, len(b.Balances))
@@ -162,9 +162,9 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		proposerLookahead[i] = fmt.Sprintf("%d", b.ProposerLookahead[i])
 	}
 
-	xMSSBuilders := b.XMSSBuilders
-	if xMSSBuilders == nil {
-		xMSSBuilders = []*Builder{}
+	builders := b.Builders
+	if builders == nil {
+		builders = []*Builder{}
 	}
 
 	builderPendingPayments := b.BuilderPendingPayments
@@ -223,7 +223,7 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		ETH1Data:                      b.ETH1Data,
 		ETH1DataVotes:                 eTH1DataVotes,
 		ETH1DepositIndex:              fmt.Sprintf("%d", b.ETH1DepositIndex),
-		XMSSValidators:                xMSSValidators,
+		Validators:                    validators,
 		Balances:                      balances,
 		RANDAOMixes:                   rANDAOMixes,
 		Slashings:                     slashings,
@@ -248,7 +248,7 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		PendingPartialWithdrawals:     pendingPartialWithdrawals,
 		PendingConsolidations:         pendingConsolidations,
 		ProposerLookahead:             proposerLookahead,
-		XMSSBuilders:                  xMSSBuilders,
+		Builders:                      builders,
 		NextWithdrawalBuilderIndex:    fmt.Sprintf("%d", b.NextWithdrawalBuilderIndex),
 		ExecutionPayloadAvailability:  fmt.Sprintf("%#x", b.ExecutionPayloadAvailability),
 		BuilderPendingPayments:        builderPendingPayments,
@@ -375,10 +375,10 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 	}
 	b.ETH1DepositIndex = eTH1DepositIndex
 
-	if data.XMSSValidators == nil {
+	if data.Validators == nil {
 		return errors.New("validators missing")
 	}
-	b.XMSSValidators = data.XMSSValidators
+	b.Validators = data.Validators
 
 	if data.Balances == nil {
 		return errors.New("balances missing")
@@ -598,10 +598,10 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 		b.ProposerLookahead[i] = phase0.ValidatorIndex(value)
 	}
 
-	if data.XMSSBuilders == nil {
+	if data.Builders == nil {
 		return errors.New("builders missing")
 	}
-	b.XMSSBuilders = data.XMSSBuilders
+	b.Builders = data.Builders
 
 	if data.NextWithdrawalBuilderIndex == "" {
 		return errors.New("next withdrawal builder index missing")

@@ -21,8 +21,8 @@ import (
 
 // SignedBeaconBlock is the PQ signed beacon block, signed with XMSS.
 type SignedBeaconBlock struct {
-	Message       *BeaconBlock
-	XMSSSignature XMSSSignature `ssz-size:"2404"`
+	Message   *BeaconBlock
+	Signature XMSSSignature `ssz-size:"2404"`
 }
 
 // String returns a string version of the structure.

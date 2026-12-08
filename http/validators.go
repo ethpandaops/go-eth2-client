@@ -57,17 +57,45 @@ func (s *Service) Validators(ctx context.Context,
 
 	span.SetAttributes(attribute.Int("validators", len(opts.Indices)+len(opts.PubKeys)))
 
-	if len(opts.Indices) == 0 && len(opts.PubKeys) == 0 {
+	if validatorsOptsUnfiltered(opts) {
 		// Request is for all validators; fetch from state.
 		return s.validatorsFromState(ctx, opts)
 	}
 
+	httpResponse, err := s.requestValidators(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+
+	data, metadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), []*apiv1.Validator{})
+	if err != nil {
+		return nil, err
+	}
+
+	// Data is returned as an array but we want it as a map.
+	mapData := make(map[phase0.ValidatorIndex]*apiv1.Validator)
+	for _, validator := range data {
+		mapData[validator.Index] = validator
+	}
+
+	return &api.Response[map[phase0.ValidatorIndex]*apiv1.Validator]{
+		Data:     mapData,
+		Metadata: metadata,
+	}, nil
+}
+
+// validatorsOptsUnfiltered returns true if the options select all validators.
+func validatorsOptsUnfiltered(opts *api.ValidatorsOpts) bool {
+	return len(opts.Indices) == 0 && len(opts.PubKeys) == 0
+}
+
+// requestValidators performs the POST request shared by Validators and AgnosticValidators.
+func (s *Service) requestValidators(ctx context.Context, opts *api.ValidatorsOpts) (*httpResponse, error) {
 	endpoint := fmt.Sprintf("/eth/v1/beacon/states/%s/validators", opts.State)
-	query := ""
 
 	body := &validatorsBody{
-		IDs:      make([]string, 0),
-		Statuses: make([]string, 0),
+		IDs:      make([]string, 0, len(opts.Indices)+len(opts.PubKeys)),
+		Statuses: make([]string, 0, len(opts.ValidatorStates)),
 	}
 	for i := range opts.Indices {
 		body.IDs = append(body.IDs, fmt.Sprintf("%d", opts.Indices[i]))
@@ -86,26 +114,12 @@ func (s *Service) Validators(ctx context.Context,
 		return nil, errors.Join(errors.New("failed to marshal request data"), err)
 	}
 
-	httpResponse, err := s.post(ctx, endpoint, query, &opts.Common, bytes.NewReader(reqData), ContentTypeJSON, map[string]string{})
+	httpResponse, err := s.post(ctx, endpoint, "", &opts.Common, bytes.NewReader(reqData), ContentTypeJSON, map[string]string{})
 	if err != nil {
 		return nil, errors.Join(errors.New("failed to request validators"), err)
 	}
 
-	data, metadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), []*apiv1.Validator{})
-	if err != nil {
-		return nil, err
-	}
-
-	// Data is returned as an array but we want it as a map.
-	mapData := make(map[phase0.ValidatorIndex]*apiv1.Validator)
-	for _, validator := range data {
-		mapData[validator.Index] = validator
-	}
-
-	return &api.Response[map[phase0.ValidatorIndex]*apiv1.Validator]{
-		Data:     mapData,
-		Metadata: metadata,
-	}, nil
+	return httpResponse, nil
 }
 
 // validatorsFromState fetches all validators from state.
@@ -162,10 +176,10 @@ func (s *Service) validatorsFromState(ctx context.Context,
 	}
 
 	res := make(map[phase0.ValidatorIndex]*apiv1.Validator, len(validators))
-	for i, validator := range validators {
+	for i := range validators {
 		index := phase0.ValidatorIndex(i)
 
-		state := apiv1.ValidatorToState(validator, &balances[i], epoch, farFutureEpoch)
+		state := apiv1.VersionedValidatorToState(&validators[i], &balances[i], epoch, farFutureEpoch)
 		if len(validatorStates) > 0 {
 			if _, exists := validatorStates[state]; !exists {
 				// We want specific states, and this isn't one of them.  Ignore.
@@ -177,7 +191,7 @@ func (s *Service) validatorsFromState(ctx context.Context,
 			Index:     index,
 			Balance:   balances[i],
 			Status:    state,
-			Validator: validator,
+			Validator: &validators[i],
 		}
 	}
 

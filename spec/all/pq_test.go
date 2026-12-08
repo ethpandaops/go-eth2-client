@@ -36,19 +36,19 @@ func TestPQSignedBeaconBlockView(t *testing.T) {
 				Attestations: []*pq.Attestation{},
 				ProposerSlashings: []*pq.ProposerSlashing{{
 					SignedHeader1: &pq.SignedBeaconBlockHeader{
-						Message:       &phase0.BeaconBlockHeader{Slot: 3},
-						XMSSSignature: pq.XMSSSignature{0x07},
+						Message:   &phase0.BeaconBlockHeader{Slot: 3},
+						Signature: pq.XMSSSignature{0x07},
 					},
 					SignedHeader2: &pq.SignedBeaconBlockHeader{
-						Message:       &phase0.BeaconBlockHeader{Slot: 3},
-						XMSSSignature: pq.XMSSSignature{0x08},
+						Message:   &phase0.BeaconBlockHeader{Slot: 3},
+						Signature: pq.XMSSSignature{0x08},
 					},
 				}},
-				AttestationProof: make([]byte, pq.XMSSSignatureSize*2),
+				Proof: make([]byte, pq.XMSSSignatureSize*2),
 			},
 		},
 	}
-	block.XMSSSignature[0] = 0x2a
+	block.Signature[0] = 0x2a
 	block.Message.Body.VRFReveal[0][0] = 0x01
 
 	encoded, err := ds.MarshalSSZ(block)
@@ -59,11 +59,11 @@ func TestPQSignedBeaconBlockView(t *testing.T) {
 
 	union := &all.SignedBeaconBlock{Version: version.DataVersionPQ}
 	require.NoError(t, ds.UnmarshalSSZ(union, encoded))
-	require.Equal(t, uint32(0x2a), union.XMSSSignature.LeafIndex())
-	require.Len(t, union.Message.Body.AttestationProof, 2*pq.XMSSSignatureSize)
+	require.Equal(t, uint32(0x2a), union.Signature.LeafIndex())
+	require.Len(t, union.Message.Body.Proof, 2*pq.XMSSSignatureSize)
 	require.Len(t, union.Message.Body.ProposerSlashings, 1)
 	require.Equal(t, version.DataVersionPQ, union.Message.Body.ProposerSlashings[0].SignedHeader1.Version)
-	require.Equal(t, pq.XMSSSignature{0x08}, union.Message.Body.ProposerSlashings[0].SignedHeader2.XMSSSignature)
+	require.Equal(t, pq.XMSSSignature{0x08}, union.Message.Body.ProposerSlashings[0].SignedHeader2.Signature)
 
 	t.Logf("block root %x", root)
 

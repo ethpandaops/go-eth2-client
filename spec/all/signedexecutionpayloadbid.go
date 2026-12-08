@@ -20,7 +20,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -29,10 +28,9 @@ import (
 
 // SignedExecutionPayloadBid is a fork-agnostic signed execution payload bid.
 type SignedExecutionPayloadBid struct {
-	Version       version.DataVersion
-	Message       *ExecutionPayloadBid
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version   version.DataVersion
+	Message   *ExecutionPayloadBid
+	Signature pq.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

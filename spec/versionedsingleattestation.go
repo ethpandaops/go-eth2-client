@@ -255,7 +255,7 @@ func (v *VersionedSingleAttestation) XMSSSignature() (pq.XMSSSignature, error) {
 			return pq.XMSSSignature{}, errors.New("no pq single attestation")
 		}
 
-		return v.PQ.XMSSSignature, nil
+		return v.PQ.Signature, nil
 	default:
 		return pq.XMSSSignature{}, errors.New("unknown version")
 	}

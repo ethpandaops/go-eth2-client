@@ -25,15 +25,15 @@ import (
 
 // signedProposerPreferencesYAML is the spec representation of the struct.
 type signedProposerPreferencesYAML struct {
-	Message       *gloas.ProposerPreferences `yaml:"message"`
-	XMSSSignature string                     `yaml:"signature"`
+	Message   *gloas.ProposerPreferences `yaml:"message"`
+	Signature string                     `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
 func (s *SignedProposerPreferences) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&signedProposerPreferencesYAML{
-		Message:       s.Message,
-		XMSSSignature: fmt.Sprintf("%#x", s.XMSSSignature),
+		Message:   s.Message,
+		Signature: fmt.Sprintf("%#x", s.Signature),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

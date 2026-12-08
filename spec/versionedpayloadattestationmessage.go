@@ -164,7 +164,7 @@ func (v *VersionedPayloadAttestationMessage) XMSSSignature() (pq.XMSSSignature, 
 			return pq.XMSSSignature{}, errors.New("no pq payload attestation message")
 		}
 
-		return v.PQ.XMSSSignature, nil
+		return v.PQ.Signature, nil
 	default:
 		return pq.XMSSSignature{}, errors.New("unknown version")
 	}

@@ -38,7 +38,7 @@ type builderJSON struct {
 func (b *Builder) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&builderJSON{
 		PublicKey:         fmt.Sprintf("%#x", b.PublicKey),
-		Version:           fmt.Sprintf("%d", b.Version),
+		Version:           fmt.Sprintf("%d", b.BuilderVersion),
 		ExecutionAddress:  b.ExecutionAddress.String(),
 		Balance:           fmt.Sprintf("%d", b.Balance),
 		DepositEpoch:      fmt.Sprintf("%d", b.DepositEpoch),
@@ -72,7 +72,7 @@ func (b *Builder) UnmarshalJSON(input []byte) error {
 	if err != nil {
 		return errors.Wrap(err, "invalid value for version")
 	}
-	b.Version = uint8(version)
+	b.BuilderVersion = uint8(version)
 
 	if data.ExecutionAddress == "" {
 		return errors.New("execution address missing")

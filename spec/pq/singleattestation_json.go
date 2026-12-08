@@ -29,7 +29,7 @@ type singleAttestationJSON struct {
 	CommitteeIndex string                  `json:"committee_index"`
 	AttesterIndex  string                  `json:"attester_index"`
 	Data           *phase0.AttestationData `json:"data"`
-	XMSSSignature  string                  `json:"signature"`
+	Signature      string                  `json:"signature"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -38,7 +38,7 @@ func (s *SingleAttestation) MarshalJSON() ([]byte, error) {
 		CommitteeIndex: fmt.Sprintf("%d", s.CommitteeIndex),
 		AttesterIndex:  fmt.Sprintf("%d", s.AttesterIndex),
 		Data:           s.Data,
-		XMSSSignature:  fmt.Sprintf("%#x", s.XMSSSignature),
+		Signature:      fmt.Sprintf("%#x", s.Signature),
 	})
 }
 
@@ -72,17 +72,17 @@ func (s *SingleAttestation) UnmarshalJSON(input []byte) error {
 	}
 	s.Data = data.Data
 
-	if data.XMSSSignature == "" {
+	if data.Signature == "" {
 		return errors.New("signature missing")
 	}
-	xMSSSignature, err := hex.DecodeString(strings.TrimPrefix(data.XMSSSignature, "0x"))
+	signature, err := hex.DecodeString(strings.TrimPrefix(data.Signature, "0x"))
 	if err != nil {
 		return errors.Wrap(err, "invalid value for signature")
 	}
-	if len(xMSSSignature) != len(s.XMSSSignature) {
-		return fmt.Errorf("incorrect length %d for signature", len(xMSSSignature))
+	if len(signature) != len(s.Signature) {
+		return fmt.Errorf("incorrect length %d for signature", len(signature))
 	}
-	copy(s.XMSSSignature[:], xMSSSignature)
+	copy(s.Signature[:], signature)
 
 	return nil
 }

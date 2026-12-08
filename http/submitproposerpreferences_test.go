@@ -25,6 +25,7 @@ import (
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
 	clienthttp "github.com/ethpandaops/go-eth2-client/http"
+	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/stretchr/testify/require"
 )
@@ -301,7 +302,14 @@ func TestSubmitProposerPreferencesAllowsEmptyList(t *testing.T) {
 }
 
 func preferencesOpts(preferences []*gloas.SignedProposerPreferences) *api.SubmitProposerPreferencesOpts {
-	return &api.SubmitProposerPreferencesOpts{Preferences: preferences}
+	versioned := make([]*spec.VersionedSignedProposerPreferences, len(preferences))
+	for i, preference := range preferences {
+		if preference != nil {
+			versioned[i] = &spec.VersionedSignedProposerPreferences{Version: spec.DataVersionGloas, Gloas: preference}
+		}
+	}
+
+	return &api.SubmitProposerPreferencesOpts{Preferences: versioned}
 }
 
 func onePreference() []*gloas.SignedProposerPreferences {

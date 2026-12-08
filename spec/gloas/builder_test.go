@@ -29,7 +29,7 @@ import (
 func testBuilder() *gloas.Builder {
 	return &gloas.Builder{
 		PublicKey:         phase0.BLSPubKey{0x01},
-		Version:           1,
+		BuilderVersion:    1,
 		ExecutionAddress:  bellatrix.ExecutionAddress{0x02},
 		Balance:           3,
 		DepositEpoch:      4,

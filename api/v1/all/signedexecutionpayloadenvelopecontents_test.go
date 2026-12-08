@@ -197,7 +197,7 @@ func TestSignedExecutionPayloadEnvelopeContentsPQViewRoundtrip(t *testing.T) {
 				BuilderIndex:    envelope.Message.BuilderIndex,
 				BeaconBlockRoot: envelope.Message.BeaconBlockRoot,
 			},
-			XMSSSignature: pq.XMSSSignature{0x02},
+			Signature: pq.XMSSSignature{0x02},
 		},
 	}
 

@@ -21,8 +21,8 @@ import (
 
 // SignedExecutionPayloadEnvelope is the PQ signed execution payload envelope, signed with XMSS.
 type SignedExecutionPayloadEnvelope struct {
-	Message       *ExecutionPayloadEnvelope
-	XMSSSignature XMSSSignature `ssz-size:"2404"`
+	Message   *ExecutionPayloadEnvelope
+	Signature XMSSSignature `ssz-size:"2404"`
 }
 
 // String returns a string version of the structure.

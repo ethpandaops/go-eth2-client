@@ -24,15 +24,15 @@ import (
 
 // signedBeaconBlockYAML is the spec representation of the struct.
 type signedBeaconBlockYAML struct {
-	Message       *BeaconBlock `yaml:"message"`
-	XMSSSignature string       `yaml:"signature"`
+	Message   *BeaconBlock `yaml:"message"`
+	Signature string       `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
 func (s *SignedBeaconBlock) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&signedBeaconBlockYAML{
-		Message:       s.Message,
-		XMSSSignature: fmt.Sprintf("%#x", s.XMSSSignature),
+		Message:   s.Message,
+		Signature: fmt.Sprintf("%#x", s.Signature),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

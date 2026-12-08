@@ -239,6 +239,8 @@ func TestHezeEPBSProposalFromResponse(t *testing.T) {
 
 		got, err := response.Data.ExecutionPayloadEnvelope()
 		require.NoError(t, err)
-		require.Equal(t, phase0.Root(blockRoot), got.BeaconBlockRoot)
+		gotRoot, err := got.BeaconBlockRoot()
+		require.NoError(t, err)
+		require.Equal(t, phase0.Root(blockRoot), gotRoot)
 	})
 }

@@ -25,15 +25,15 @@ import (
 
 // signedExecutionPayloadBidJSON is the spec representation of the struct.
 type signedExecutionPayloadBidJSON struct {
-	Message       *gloas.ExecutionPayloadBid `json:"message"`
-	XMSSSignature string                     `json:"signature"`
+	Message   *gloas.ExecutionPayloadBid `json:"message"`
+	Signature string                     `json:"signature"`
 }
 
 // MarshalJSON implements json.Marshaler.
 func (s *SignedExecutionPayloadBid) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&signedExecutionPayloadBidJSON{
-		Message:       s.Message,
-		XMSSSignature: fmt.Sprintf("%#x", s.XMSSSignature),
+		Message:   s.Message,
+		Signature: fmt.Sprintf("%#x", s.Signature),
 	})
 }
 
@@ -49,17 +49,17 @@ func (s *SignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 	}
 	s.Message = data.Message
 
-	if data.XMSSSignature == "" {
+	if data.Signature == "" {
 		return errors.New("signature missing")
 	}
-	xMSSSignature, err := hex.DecodeString(strings.TrimPrefix(data.XMSSSignature, "0x"))
+	signature, err := hex.DecodeString(strings.TrimPrefix(data.Signature, "0x"))
 	if err != nil {
 		return errors.Wrap(err, "invalid value for signature")
 	}
-	if len(xMSSSignature) != len(s.XMSSSignature) {
-		return fmt.Errorf("incorrect length %d for signature", len(xMSSSignature))
+	if len(signature) != len(s.Signature) {
+		return fmt.Errorf("incorrect length %d for signature", len(signature))
 	}
-	copy(s.XMSSSignature[:], xMSSSignature)
+	copy(s.Signature[:], signature)
 
 	return nil
 }

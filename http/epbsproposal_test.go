@@ -169,8 +169,9 @@ func TestEPBSProposal(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.NotNil(t, envelope.Payload)
-			require.NotNil(t, envelope.Payload.BaseFeePerGas)
+			payload, err := envelope.Payload()
+			require.NoError(t, err)
+			require.NotNil(t, payload.BaseFeePerGas)
 		})
 	}
 }

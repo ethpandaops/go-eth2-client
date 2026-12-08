@@ -371,6 +371,16 @@ func copyValue(src, dst reflect.Value) error {
 		dst.Set(newDst)
 
 		return nil
+	case reflect.Array:
+		// Arrays of different lengths back the same field at different fork sizes.
+		if dst.Kind() != reflect.Array || src.Type().Elem() != dst.Type().Elem() {
+			return fmt.Errorf("cannot copy %s to %s", src.Type(), dst.Type())
+		}
+
+		dst.Set(reflect.Zero(dst.Type()))
+		reflect.Copy(dst, src)
+
+		return nil
 	default:
 		return fmt.Errorf("cannot copy %s to %s", src.Type(), dst.Type())
 	}

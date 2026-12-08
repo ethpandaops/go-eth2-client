@@ -27,7 +27,7 @@ import (
 type payloadAttestationMessageYAML struct {
 	ValidatorIndex uint64                        `yaml:"validator_index"`
 	Data           *gloas.PayloadAttestationData `yaml:"data"`
-	XMSSSignature  string                        `yaml:"signature"`
+	Signature      string                        `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -35,7 +35,7 @@ func (p *PayloadAttestationMessage) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&payloadAttestationMessageYAML{
 		ValidatorIndex: uint64(p.ValidatorIndex),
 		Data:           p.Data,
-		XMSSSignature:  fmt.Sprintf("%#x", p.XMSSSignature),
+		Signature:      fmt.Sprintf("%#x", p.Signature),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

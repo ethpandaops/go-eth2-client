@@ -135,7 +135,7 @@ func (v *VersionedSignedProposerPreferences) XMSSSignature() (pq.XMSSSignature, 
 			return pq.XMSSSignature{}, errors.New("no pq signed proposer preferences")
 		}
 
-		return v.PQ.XMSSSignature, nil
+		return v.PQ.Signature, nil
 	default:
 		return pq.XMSSSignature{}, errors.New("unknown version")
 	}

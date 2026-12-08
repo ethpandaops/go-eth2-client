@@ -36,7 +36,7 @@ type builderYAML struct {
 func (b *Builder) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&builderYAML{
 		PublicKey:         fmt.Sprintf("%#x", b.PublicKey),
-		Version:           uint64(b.Version),
+		Version:           uint64(b.BuilderVersion),
 		ExecutionAddress:  b.ExecutionAddress.String(),
 		Balance:           uint64(b.Balance),
 		DepositEpoch:      uint64(b.DepositEpoch),
