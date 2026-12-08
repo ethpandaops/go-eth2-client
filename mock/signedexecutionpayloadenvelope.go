@@ -20,7 +20,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
-	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 )
@@ -49,15 +48,7 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 					Transactions: []bellatrix.Transaction{},
 					Withdrawals:  []*capella.Withdrawal{},
 				},
-				ExecutionRequests: &heze.ExecutionRequests{
-					Deposits:                 []*electra.DepositRequest{},
-					Withdrawals:              []*electra.WithdrawalRequest{},
-					Consolidations:           []*electra.ConsolidationRequest{},
-					BuilderDeposits:          []*gloas.BuilderDepositRequest{},
-					BuilderExits:             []*gloas.BuilderExitRequest{},
-					ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
-					BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
-				},
+				ExecutionRequests: mockHezeExecutionRequests(),
 			},
 		}
 	} else {
@@ -67,13 +58,7 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 					Transactions: []bellatrix.Transaction{},
 					Withdrawals:  []*capella.Withdrawal{},
 				},
-				ExecutionRequests: &gloas.ExecutionRequests{
-					Deposits:        []*electra.DepositRequest{},
-					Withdrawals:     []*electra.WithdrawalRequest{},
-					Consolidations:  []*electra.ConsolidationRequest{},
-					BuilderDeposits: []*gloas.BuilderDepositRequest{},
-					BuilderExits:    []*gloas.BuilderExitRequest{},
-				},
+				ExecutionRequests: mockGloasExecutionRequests(),
 			},
 		}
 	}

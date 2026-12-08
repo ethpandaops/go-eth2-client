@@ -20,8 +20,7 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// BeaconBlock represents a beacon block for Heze, whose body carries the bid
-// extended by EIP-7805.
+// BeaconBlock represents a beacon block for Heze.
 type BeaconBlock struct {
 	Slot          phase0.Slot
 	ProposerIndex phase0.ValidatorIndex
