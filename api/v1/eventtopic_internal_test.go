@@ -104,7 +104,7 @@ func TestEventTopicsMatchCatalog(t *testing.T) {
 	registered := maps.Clone(SupportedEventTopics)
 	require.True(t, registered["blob_sidecar"], "legacy topic must remain supported")
 	delete(registered, "blob_sidecar")
-	// inclusion_list is the EIP-7805 (FOCIL) topic, which is not in that catalog yet.
+	// inclusion_list is the EIP-7805 (FOCIL) topic, retained for out-of-tree FOCIL feature devnets.
 	require.True(t, registered["inclusion_list"], "fork topic must remain supported")
 	delete(registered, "inclusion_list")
 	require.Equal(t, catalog, registered)

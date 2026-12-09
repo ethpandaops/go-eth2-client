@@ -322,15 +322,30 @@ func (v *VersionedEPBSProposal) SignedExecutionPayloadBid() (*spec.VersionedSign
 	return block.bid, nil
 }
 
+// ParentExecutionRequests returns the execution requests of the parent payload carried by the proposal.
+func (v *VersionedEPBSProposal) ParentExecutionRequests() (*spec.VersionedExecutionRequests, error) {
+	block, err := v.block()
+	if err != nil {
+		return nil, err
+	}
+
+	if block.parentExecutionRequests == nil || block.parentExecutionRequests.IsEmpty() {
+		return nil, fmt.Errorf("no %s parent execution requests", v.Version)
+	}
+
+	return block.parentExecutionRequests, nil
+}
+
 // epbsProposalBlock is the fork-independent view of a proposal's beacon block.
 type epbsProposalBlock struct {
-	slot          phase0.Slot
-	proposerIndex phase0.ValidatorIndex
-	parentRoot    phase0.Root
-	stateRoot     phase0.Root
-	randaoReveal  *phase0.BLSSignature
-	vrfReveal     *pq.VRFProof
-	bid           *spec.VersionedSignedExecutionPayloadBid
+	slot                    phase0.Slot
+	proposerIndex           phase0.ValidatorIndex
+	parentRoot              phase0.Root
+	stateRoot               phase0.Root
+	randaoReveal            *phase0.BLSSignature
+	vrfReveal               *pq.VRFProof
+	bid                     *spec.VersionedSignedExecutionPayloadBid
+	parentExecutionRequests *spec.VersionedExecutionRequests
 }
 
 // epbsProposalContents is the fork-independent view of a proposal's block contents.
@@ -375,6 +390,10 @@ func (v *VersionedEPBSProposal) block() (*epbsProposalBlock, error) {
 				Version: spec.DataVersionGloas,
 				Gloas:   block.Body.SignedExecutionPayloadBid,
 			}
+			res.parentExecutionRequests = &spec.VersionedExecutionRequests{
+				Version: spec.DataVersionGloas,
+				Gloas:   block.Body.ParentExecutionRequests,
+			}
 		}
 
 		return res, nil
@@ -404,6 +423,10 @@ func (v *VersionedEPBSProposal) block() (*epbsProposalBlock, error) {
 				Version: spec.DataVersionHeze,
 				Heze:    block.Body.SignedExecutionPayloadBid,
 			}
+			res.parentExecutionRequests = &spec.VersionedExecutionRequests{
+				Version: spec.DataVersionHeze,
+				Heze:    block.Body.ParentExecutionRequests,
+			}
 		}
 
 		return res, nil
@@ -432,6 +455,10 @@ func (v *VersionedEPBSProposal) block() (*epbsProposalBlock, error) {
 			res.bid = &spec.VersionedSignedExecutionPayloadBid{
 				Version: spec.DataVersionPQ,
 				PQ:      block.Body.SignedExecutionPayloadBid,
+			}
+			res.parentExecutionRequests = &spec.VersionedExecutionRequests{
+				Version: spec.DataVersionPQ,
+				PQ:      block.Body.ParentExecutionRequests,
 			}
 		}
 

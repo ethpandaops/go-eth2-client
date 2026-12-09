@@ -28,8 +28,7 @@ import (
 )
 
 // ExecutionPayloadEnvelope is a fork-agnostic execution payload envelope
-// (EIP-7732 and later). Currently only gloas defines this container; later
-// forks that share the schema will reuse the gloas view.
+// (EIP-7732 and later), dispatching across gloas, heze, and pq views.
 type ExecutionPayloadEnvelope struct {
 	Version               version.DataVersion
 	Payload               *ExecutionPayload

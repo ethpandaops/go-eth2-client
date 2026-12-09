@@ -43,17 +43,47 @@ type beaconBlockBodyJSON struct {
 
 // MarshalJSON implements json.Marshaler.
 func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
+	proposerSlashings := b.ProposerSlashings
+	if proposerSlashings == nil {
+		proposerSlashings = []*phase0.ProposerSlashing{}
+	}
+
+	attesterSlashings := b.AttesterSlashings
+	if attesterSlashings == nil {
+		attesterSlashings = []*gloas.AttesterSlashing{}
+	}
+
+	attestations := b.Attestations
+	if attestations == nil {
+		attestations = []*gloas.Attestation{}
+	}
+
+	voluntaryExits := b.VoluntaryExits
+	if voluntaryExits == nil {
+		voluntaryExits = []*phase0.SignedVoluntaryExit{}
+	}
+
+	blsToExecutionChanges := b.BLSToExecutionChanges
+	if blsToExecutionChanges == nil {
+		blsToExecutionChanges = []*capella.SignedBLSToExecutionChange{}
+	}
+
+	payloadAttestations := b.PayloadAttestations
+	if payloadAttestations == nil {
+		payloadAttestations = []*gloas.PayloadAttestation{}
+	}
+
 	return json.Marshal(&beaconBlockBodyJSON{
 		RANDAOReveal:              fmt.Sprintf("%#x", b.RANDAOReveal),
 		Graffiti:                  fmt.Sprintf("%#x", b.Graffiti),
-		ProposerSlashings:         b.ProposerSlashings,
-		AttesterSlashings:         b.AttesterSlashings,
-		Attestations:              b.Attestations,
-		VoluntaryExits:            b.VoluntaryExits,
+		ProposerSlashings:         proposerSlashings,
+		AttesterSlashings:         attesterSlashings,
+		Attestations:              attestations,
+		VoluntaryExits:            voluntaryExits,
 		SyncAggregate:             b.SyncAggregate,
-		BLSToExecutionChanges:     b.BLSToExecutionChanges,
+		BLSToExecutionChanges:     blsToExecutionChanges,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
-		PayloadAttestations:       b.PayloadAttestations,
+		PayloadAttestations:       payloadAttestations,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
 	})
 }

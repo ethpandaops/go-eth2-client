@@ -36,14 +36,49 @@ type executionRequestsJSON struct {
 
 // MarshalJSON implements json.Marshaler.
 func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
+	deposits := e.Deposits
+	if deposits == nil {
+		deposits = []*electra.DepositRequest{}
+	}
+
+	withdrawals := e.Withdrawals
+	if withdrawals == nil {
+		withdrawals = []*electra.WithdrawalRequest{}
+	}
+
+	consolidations := e.Consolidations
+	if consolidations == nil {
+		consolidations = []*electra.ConsolidationRequest{}
+	}
+
+	builderDeposits := e.BuilderDeposits
+	if builderDeposits == nil {
+		builderDeposits = []*gloas.BuilderDepositRequest{}
+	}
+
+	builderExits := e.BuilderExits
+	if builderExits == nil {
+		builderExits = []*gloas.BuilderExitRequest{}
+	}
+
+	validatorPQRegistrations := e.ValidatorPQRegistrations
+	if validatorPQRegistrations == nil {
+		validatorPQRegistrations = []*ValidatorPQRegistrationRequest{}
+	}
+
+	builderPQRegistrations := e.BuilderPQRegistrations
+	if builderPQRegistrations == nil {
+		builderPQRegistrations = []*BuilderPQRegistrationRequest{}
+	}
+
 	return json.Marshal(&executionRequestsJSON{
-		Deposits:                 e.Deposits,
-		Withdrawals:              e.Withdrawals,
-		Consolidations:           e.Consolidations,
-		BuilderDeposits:          e.BuilderDeposits,
-		BuilderExits:             e.BuilderExits,
-		ValidatorPQRegistrations: e.ValidatorPQRegistrations,
-		BuilderPQRegistrations:   e.BuilderPQRegistrations,
+		Deposits:                 deposits,
+		Withdrawals:              withdrawals,
+		Consolidations:           consolidations,
+		BuilderDeposits:          builderDeposits,
+		BuilderExits:             builderExits,
+		ValidatorPQRegistrations: validatorPQRegistrations,
+		BuilderPQRegistrations:   builderPQRegistrations,
 	})
 }
 

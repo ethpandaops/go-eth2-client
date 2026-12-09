@@ -299,3 +299,23 @@ func TestEIP8483HashTreeRoots(t *testing.T) {
 		})
 	}
 }
+
+func TestExecutionRequestsMarshalJSONEmptySlices(t *testing.T) {
+	encoded, err := json.Marshal(&heze.ExecutionRequests{})
+	require.NoError(t, err)
+
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(encoded, &fields))
+
+	for _, key := range []string{
+		"deposits",
+		"withdrawals",
+		"consolidations",
+		"builder_deposits",
+		"builder_exits",
+		"validator_pq_registrations",
+		"builder_pq_registrations",
+	} {
+		require.Equal(t, "[]", string(fields[key]), "field %s should marshal nil slice as []", key)
+	}
+}

@@ -27,8 +27,7 @@ import (
 )
 
 // SignedExecutionPayloadEnvelope is a fork-agnostic signed execution payload
-// envelope. Currently only gloas defines this container; later forks that
-// share the schema will reuse the gloas view.
+// envelope (EIP-7732 and later), dispatching across gloas, heze, and pq views.
 type SignedExecutionPayloadEnvelope struct {
 	Version   version.DataVersion
 	Message   *ExecutionPayloadEnvelope

@@ -235,3 +235,57 @@ func TestBeaconStateJSONNullPQRegistrationEntries(t *testing.T) {
 		require.EqualError(t, json.Unmarshal(mutated, &decoded), "builder pq registrations entry 0 missing")
 	})
 }
+
+func TestBeaconStateMarshalJSONEmptySlices(t *testing.T) {
+	encoded, err := json.Marshal(&heze.BeaconState{})
+	require.NoError(t, err)
+
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(encoded, &fields))
+
+	for _, key := range []string{
+		"block_roots",
+		"state_roots",
+		"historical_roots",
+		"validators",
+		"balances",
+		"randao_mixes",
+		"slashings",
+		"previous_epoch_participation",
+		"current_epoch_participation",
+		"inactivity_scores",
+		"historical_summaries",
+		"pending_deposits",
+		"pending_partial_withdrawals",
+		"pending_consolidations",
+		"proposer_lookahead",
+		"builders",
+		"builder_pending_payments",
+		"builder_pending_withdrawals",
+		"payload_expected_withdrawals",
+		"ptc_window",
+		"validator_pq_registrations",
+		"builder_pq_registrations",
+	} {
+		require.Equal(t, "[]", string(fields[key]), "field %s should marshal nil slice as []", key)
+	}
+}
+
+func TestBeaconBlockBodyMarshalJSONEmptySlices(t *testing.T) {
+	encoded, err := json.Marshal(&heze.BeaconBlockBody{})
+	require.NoError(t, err)
+
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(encoded, &fields))
+
+	for _, key := range []string{
+		"proposer_slashings",
+		"attester_slashings",
+		"attestations",
+		"voluntary_exits",
+		"bls_to_execution_changes",
+		"payload_attestations",
+	} {
+		require.Equal(t, "[]", string(fields[key]), "field %s should marshal nil slice as []", key)
+	}
+}
