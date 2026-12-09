@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/holiman/uint256"
 	"github.com/stretchr/testify/require"
 )
@@ -214,4 +215,94 @@ func TestVersionedHezePQRegistrations(t *testing.T) {
 	require.ErrorContains(t, err, "not present before heze")
 	_, err = gloasState.BuilderPQRegistrations()
 	require.ErrorContains(t, err, "not present before heze")
+}
+
+func TestVersionedParentExecutionRequests(t *testing.T) {
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [64]byte{0x01}}
+	hezeReqs := &heze.ExecutionRequests{
+		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
+	}
+	gloasReqs := &gloas.ExecutionRequests{}
+	pqReqs := &pq.ExecutionRequests{}
+
+	hezeBlock := &heze.BeaconBlock{Body: &heze.BeaconBlockBody{ParentExecutionRequests: hezeReqs}}
+	gloasBlock := &gloas.BeaconBlock{Body: &gloas.BeaconBlockBody{ParentExecutionRequests: gloasReqs}}
+	pqBlock := &pq.BeaconBlock{Body: &pq.BeaconBlockBody{ParentExecutionRequests: pqReqs}}
+
+	tests := []struct {
+		name   string
+		block  *spec.VersionedBeaconBlock
+		signed *spec.VersionedSignedBeaconBlock
+		want   *spec.VersionedExecutionRequests
+		err    string
+	}{
+		{
+			name:   "Fulu",
+			block:  &spec.VersionedBeaconBlock{Version: spec.DataVersionFulu},
+			signed: &spec.VersionedSignedBeaconBlock{Version: spec.DataVersionFulu},
+			err:    "no parent execution requests in fulu",
+		},
+		{
+			name:  "Gloas",
+			block: &spec.VersionedBeaconBlock{Version: spec.DataVersionGloas, Gloas: gloasBlock},
+			signed: &spec.VersionedSignedBeaconBlock{
+				Version: spec.DataVersionGloas,
+				Gloas:   &gloas.SignedBeaconBlock{Message: gloasBlock},
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionGloas, Gloas: gloasReqs},
+		},
+		{
+			name:  "Heze",
+			block: &spec.VersionedBeaconBlock{Version: spec.DataVersionHeze, Heze: hezeBlock},
+			signed: &spec.VersionedSignedBeaconBlock{
+				Version: spec.DataVersionHeze,
+				Heze:    &heze.SignedBeaconBlock{Message: hezeBlock},
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionHeze, Heze: hezeReqs},
+		},
+		{
+			name:  "PQ",
+			block: &spec.VersionedBeaconBlock{Version: spec.DataVersionPQ, PQ: pqBlock},
+			signed: &spec.VersionedSignedBeaconBlock{
+				Version: spec.DataVersionPQ,
+				PQ:      &pq.SignedBeaconBlock{Message: pqBlock},
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionPQ, PQ: pqReqs},
+		},
+		{
+			name:   "HezeMissing",
+			block:  &spec.VersionedBeaconBlock{Version: spec.DataVersionHeze},
+			signed: &spec.VersionedSignedBeaconBlock{Version: spec.DataVersionHeze},
+			err:    "no heze block",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fromBlock, blockErr := test.block.ParentExecutionRequests()
+			fromSigned, signedErr := test.signed.ParentExecutionRequests()
+
+			if test.err != "" {
+				require.EqualError(t, blockErr, test.err)
+				require.EqualError(t, signedErr, test.err)
+
+				return
+			}
+
+			require.NoError(t, blockErr)
+			require.NoError(t, signedErr)
+			require.Equal(t, test.want, fromBlock)
+			require.Equal(t, test.want, fromSigned)
+		})
+	}
+
+	hezeRequests, err := (&spec.VersionedBeaconBlock{
+		Version: spec.DataVersionHeze,
+		Heze:    hezeBlock,
+	}).ParentExecutionRequests()
+	require.NoError(t, err)
+
+	registrations, err := hezeRequests.ValidatorPQRegistrations()
+	require.NoError(t, err)
+	require.Equal(t, []*heze.ValidatorPQRegistrationRequest{valReq}, registrations)
 }

@@ -63,10 +63,8 @@ type PayloadAttributesData struct {
 	V2 *PayloadAttributesV2
 	// V3 is the v3 payload attributes (Deneb, Electra, Fulu).
 	V3 *PayloadAttributesV3
-	// V4 is the v4 payload attributes (Gloas, Heze).
+	// V4 is the v4 payload attributes (Gloas, Heze, PQ).
 	V4 *PayloadAttributesV4
-	// V5 is the v5 payload attributes (PQ).
-	V5 *PayloadAttributesV5
 }
 
 // PayloadAttributesV1 represents the payload attributes.
@@ -123,26 +121,6 @@ type PayloadAttributesV4 struct {
 	TargetGasLimit uint64
 }
 
-// PayloadAttributesV5 represents the payload attributes v5.
-type PayloadAttributesV5 struct {
-	// Timestamp is the timestamp of the payload.
-	Timestamp uint64
-	// PrevRandao is the previous randao.
-	PrevRandao [32]byte
-	// SuggestedFeeRecipient is the suggested fee recipient.
-	SuggestedFeeRecipient bellatrix.ExecutionAddress
-	// Withdrawals is the list of withdrawals.
-	Withdrawals []*capella.Withdrawal
-	// ParentBeaconBlockRoot is the parent beacon block root.
-	ParentBeaconBlockRoot phase0.Root
-	// SlotNumber is the slot number of the payload.
-	SlotNumber uint64
-	// TargetGasLimit is the target gas limit of the payload.
-	TargetGasLimit uint64
-	// InclusionListTransactions is the list of inclusion list transactions.
-	InclusionListTransactions []bellatrix.Transaction
-}
-
 // payloadAttributesEventJSON is the spec representation of the event.
 type payloadAttributesEventJSON struct {
 	Version spec.DataVersion           `json:"version"`
@@ -194,18 +172,6 @@ type payloadAttributesV4JSON struct {
 	ParentBeaconBlockRoot string                `json:"parent_beacon_block_root"`
 	SlotNumber            string                `json:"slot_number"`
 	TargetGasLimit        string                `json:"target_gas_limit"`
-}
-
-// payloadAttributesV5JSON is the spec representation of the payload attributes v5.
-type payloadAttributesV5JSON struct {
-	Timestamp                 string                `json:"timestamp"`
-	PrevRandao                string                `json:"prev_randao"`
-	SuggestedFeeRecipient     string                `json:"suggested_fee_recipient"`
-	Withdrawals               []*capella.Withdrawal `json:"withdrawals"`
-	ParentBeaconBlockRoot     string                `json:"parent_beacon_block_root"`
-	SlotNumber                string                `json:"slot_number"`
-	TargetGasLimit            string                `json:"target_gas_limit"`
-	InclusionListTransactions []string              `json:"inclusion_list_transactions"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
@@ -463,60 +429,6 @@ func (p *PayloadAttributesV4) unpack(data *payloadAttributesV4JSON) error {
 	return nil
 }
 
-// UnmarshalJSON implements json.Unmarshaler.
-func (p *PayloadAttributesV5) UnmarshalJSON(input []byte) error {
-	var payloadAttributes payloadAttributesV5JSON
-	if err := json.Unmarshal(input, &payloadAttributes); err != nil {
-		return errors.Wrap(err, "invalid JSON")
-	}
-
-	return p.unpack(&payloadAttributes)
-}
-
-func (p *PayloadAttributesV5) unpack(data *payloadAttributesV5JSON) error {
-	var v4 PayloadAttributesV4
-
-	err := v4.unpack(&payloadAttributesV4JSON{
-		Timestamp:             data.Timestamp,
-		PrevRandao:            data.PrevRandao,
-		SuggestedFeeRecipient: data.SuggestedFeeRecipient,
-		Withdrawals:           data.Withdrawals,
-		ParentBeaconBlockRoot: data.ParentBeaconBlockRoot,
-		SlotNumber:            data.SlotNumber,
-		TargetGasLimit:        data.TargetGasLimit,
-	})
-	if err != nil {
-		return err
-	}
-
-	p.Timestamp = v4.Timestamp
-	p.PrevRandao = v4.PrevRandao
-	p.SuggestedFeeRecipient = v4.SuggestedFeeRecipient
-	p.Withdrawals = v4.Withdrawals
-	p.ParentBeaconBlockRoot = v4.ParentBeaconBlockRoot
-	p.SlotNumber = v4.SlotNumber
-	p.TargetGasLimit = v4.TargetGasLimit
-
-	if data.InclusionListTransactions == nil {
-		return errors.New("payload attributes inclusion list transactions missing")
-	}
-
-	p.InclusionListTransactions = make([]bellatrix.Transaction, len(data.InclusionListTransactions))
-
-	for i, transaction := range data.InclusionListTransactions {
-		if transaction == "" {
-			return fmt.Errorf("inclusion list transactions entry %d missing", i)
-		}
-
-		p.InclusionListTransactions[i], err = hex.DecodeString(strings.TrimPrefix(transaction, "0x"))
-		if err != nil {
-			return errors.Wrapf(err, "invalid value for inclusion list transactions entry %d", i)
-		}
-	}
-
-	return nil
-}
-
 // MarshalJSON implements json.Marshaler.
 func (e *PayloadAttributesEvent) MarshalJSON() ([]byte, error) {
 	var (
@@ -567,7 +479,7 @@ func (e *PayloadAttributesEvent) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to marshal payload attributes v3")
 		}
-	case spec.DataVersionGloas, spec.DataVersionHeze:
+	case spec.DataVersionGloas, spec.DataVersionHeze, spec.DataVersionPQ:
 		if e.Data.V4 == nil {
 			return nil, errors.New("no payload attributes v4 data")
 		}
@@ -583,29 +495,6 @@ func (e *PayloadAttributesEvent) MarshalJSON() ([]byte, error) {
 		})
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to marshal payload attributes v4")
-		}
-	case spec.DataVersionPQ:
-		if e.Data.V5 == nil {
-			return nil, errors.New("no payload attributes v5 data")
-		}
-
-		inclusionListTransactions := make([]string, len(e.Data.V5.InclusionListTransactions))
-		for i, transaction := range e.Data.V5.InclusionListTransactions {
-			inclusionListTransactions[i] = fmt.Sprintf("%#x", []byte(transaction))
-		}
-
-		payloadAttributes, err = json.Marshal(&payloadAttributesV5JSON{
-			Timestamp:                 strconv.FormatUint(e.Data.V5.Timestamp, 10),
-			PrevRandao:                fmt.Sprintf("%#x", e.Data.V5.PrevRandao),
-			SuggestedFeeRecipient:     e.Data.V5.SuggestedFeeRecipient.String(),
-			Withdrawals:               e.Data.V5.Withdrawals,
-			ParentBeaconBlockRoot:     fmt.Sprintf("%#x", e.Data.V5.ParentBeaconBlockRoot),
-			SlotNumber:                strconv.FormatUint(e.Data.V5.SlotNumber, 10),
-			TargetGasLimit:            strconv.FormatUint(e.Data.V5.TargetGasLimit, 10),
-			InclusionListTransactions: inclusionListTransactions,
-		})
-		if err != nil {
-			return nil, errors.Wrap(err, "failed to marshal payload attributes v5")
 		}
 	default:
 		return nil, fmt.Errorf("unsupported payload attributes version: %s", e.Version)
@@ -796,7 +685,7 @@ func (e *PayloadAttributesEvent) unpack(data *payloadAttributesEventJSON) error 
 		}
 
 		e.Data.V3 = &payloadAttributes
-	case spec.DataVersionGloas, spec.DataVersionHeze:
+	case spec.DataVersionGloas, spec.DataVersionHeze, spec.DataVersionPQ:
 		var payloadAttributes PayloadAttributesV4
 
 		err = json.Unmarshal(data.Data.PayloadAttributes, &payloadAttributes)
@@ -805,15 +694,6 @@ func (e *PayloadAttributesEvent) unpack(data *payloadAttributesEventJSON) error 
 		}
 
 		e.Data.V4 = &payloadAttributes
-	case spec.DataVersionPQ:
-		var payloadAttributes PayloadAttributesV5
-
-		err = json.Unmarshal(data.Data.PayloadAttributes, &payloadAttributes)
-		if err != nil {
-			return err
-		}
-
-		e.Data.V5 = &payloadAttributes
 	default:
 		return errors.New("unsupported data version")
 	}

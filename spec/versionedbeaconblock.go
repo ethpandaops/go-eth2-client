@@ -1209,6 +1209,55 @@ func (v *VersionedBeaconBlock) SignedExecutionPayloadBid() (*VersionedSignedExec
 	}
 }
 
+// ParentExecutionRequests returns the execution requests of the parent payload carried by the beacon block.
+func (v *VersionedBeaconBlock) ParentExecutionRequests() (*VersionedExecutionRequests, error) {
+	switch v.Version {
+	case DataVersionPhase0:
+		return nil, errors.New("no parent execution requests in phase0")
+	case DataVersionAltair:
+		return nil, errors.New("no parent execution requests in altair")
+	case DataVersionBellatrix:
+		return nil, errors.New("no parent execution requests in bellatrix")
+	case DataVersionCapella:
+		return nil, errors.New("no parent execution requests in capella")
+	case DataVersionDeneb:
+		return nil, errors.New("no parent execution requests in deneb")
+	case DataVersionElectra:
+		return nil, errors.New("no parent execution requests in electra")
+	case DataVersionFulu:
+		return nil, errors.New("no parent execution requests in fulu")
+	case DataVersionGloas:
+		if v.Gloas == nil || v.Gloas.Body == nil {
+			return nil, errors.New("no gloas block")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionGloas,
+			Gloas:   v.Gloas.Body.ParentExecutionRequests,
+		}, nil
+	case DataVersionHeze:
+		if v.Heze == nil || v.Heze.Body == nil {
+			return nil, errors.New("no heze block")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionHeze,
+			Heze:    v.Heze.Body.ParentExecutionRequests,
+		}, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Body == nil {
+			return nil, errors.New("no pq block")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionPQ,
+			PQ:      v.PQ.Body.ParentExecutionRequests,
+		}, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
 // ExecutionPayload returns the execution payload of the beacon block.
 func (v *VersionedBeaconBlock) ExecutionPayload() (*VersionedExecutionPayload, error) {
 	versionedExecutionPayload := &VersionedExecutionPayload{
