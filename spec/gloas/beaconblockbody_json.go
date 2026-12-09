@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/codecs"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
@@ -44,54 +45,19 @@ type beaconBlockBodyJSON struct {
 
 // MarshalJSON implements json.Marshaler.
 func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
-	proposerSlashings := b.ProposerSlashings
-	if proposerSlashings == nil {
-		proposerSlashings = []*phase0.ProposerSlashing{}
-	}
-
-	attesterSlashings := b.AttesterSlashings
-	if attesterSlashings == nil {
-		attesterSlashings = []*AttesterSlashing{}
-	}
-
-	attestations := b.Attestations
-	if attestations == nil {
-		attestations = []*Attestation{}
-	}
-
-	deposits := b.Deposits
-	if deposits == nil {
-		deposits = []*phase0.Deposit{}
-	}
-
-	voluntaryExits := b.VoluntaryExits
-	if voluntaryExits == nil {
-		voluntaryExits = []*phase0.SignedVoluntaryExit{}
-	}
-
-	blsToExecutionChanges := b.BLSToExecutionChanges
-	if blsToExecutionChanges == nil {
-		blsToExecutionChanges = []*capella.SignedBLSToExecutionChange{}
-	}
-
-	payloadAttestations := b.PayloadAttestations
-	if payloadAttestations == nil {
-		payloadAttestations = []*PayloadAttestation{}
-	}
-
 	return json.Marshal(&beaconBlockBodyJSON{
 		RANDAOReveal:              fmt.Sprintf("%#x", b.RANDAOReveal),
 		ETH1Data:                  b.ETH1Data,
 		Graffiti:                  fmt.Sprintf("%#x", b.Graffiti),
-		ProposerSlashings:         proposerSlashings,
-		AttesterSlashings:         attesterSlashings,
-		Attestations:              attestations,
-		Deposits:                  deposits,
-		VoluntaryExits:            voluntaryExits,
+		ProposerSlashings:         codecs.NonNilSlice(b.ProposerSlashings),
+		AttesterSlashings:         codecs.NonNilSlice(b.AttesterSlashings),
+		Attestations:              codecs.NonNilSlice(b.Attestations),
+		Deposits:                  codecs.NonNilSlice(b.Deposits),
+		VoluntaryExits:            codecs.NonNilSlice(b.VoluntaryExits),
 		SyncAggregate:             b.SyncAggregate,
-		BLSToExecutionChanges:     blsToExecutionChanges,
+		BLSToExecutionChanges:     codecs.NonNilSlice(b.BLSToExecutionChanges),
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
-		PayloadAttestations:       payloadAttestations,
+		PayloadAttestations:       codecs.NonNilSlice(b.PayloadAttestations),
 		ParentExecutionRequests:   b.ParentExecutionRequests,
 	})
 }

@@ -33,37 +33,12 @@ type executionRequestsJSON struct {
 
 // MarshalJSON implements json.Marshaler.
 func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
-	deposits := e.Deposits
-	if deposits == nil {
-		deposits = []*electra.DepositRequest{}
-	}
-
-	withdrawals := e.Withdrawals
-	if withdrawals == nil {
-		withdrawals = []*electra.WithdrawalRequest{}
-	}
-
-	consolidations := e.Consolidations
-	if consolidations == nil {
-		consolidations = []*electra.ConsolidationRequest{}
-	}
-
-	builderDeposits := e.BuilderDeposits
-	if builderDeposits == nil {
-		builderDeposits = []*BuilderDepositRequest{}
-	}
-
-	builderExits := e.BuilderExits
-	if builderExits == nil {
-		builderExits = []*BuilderExitRequest{}
-	}
-
 	return json.Marshal(&executionRequestsJSON{
-		Deposits:        deposits,
-		Withdrawals:     withdrawals,
-		Consolidations:  consolidations,
-		BuilderDeposits: builderDeposits,
-		BuilderExits:    builderExits,
+		Deposits:        codecs.NonNilSlice(e.Deposits),
+		Withdrawals:     codecs.NonNilSlice(e.Withdrawals),
+		Consolidations:  codecs.NonNilSlice(e.Consolidations),
+		BuilderDeposits: codecs.NonNilSlice(e.BuilderDeposits),
+		BuilderExits:    codecs.NonNilSlice(e.BuilderExits),
 	})
 }
 

@@ -17,26 +17,15 @@ import (
 	"encoding/json"
 
 	"github.com/ethpandaops/go-eth2-client/codecs"
-	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/pkg/errors"
 )
 
 // MarshalJSON implements json.Marshaler.
 func (s *SignedExecutionPayloadEnvelopeContents) MarshalJSON() ([]byte, error) {
-	kzgProofs := s.KZGProofs
-	if kzgProofs == nil {
-		kzgProofs = []deneb.KZGProof{}
-	}
-
-	blobs := s.Blobs
-	if blobs == nil {
-		blobs = []deneb.Blob{}
-	}
-
 	return json.Marshal(&signedExecutionPayloadEnvelopeContents{
 		SignedExecutionPayloadEnvelope: s.SignedExecutionPayloadEnvelope,
-		KZGProofs:                      kzgProofs,
-		Blobs:                          blobs,
+		KZGProofs:                      codecs.NonNilSlice(s.KZGProofs),
+		Blobs:                          codecs.NonNilSlice(s.Blobs),
 	})
 }
 

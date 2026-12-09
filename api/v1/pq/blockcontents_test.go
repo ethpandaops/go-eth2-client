@@ -25,55 +25,8 @@ import (
 	require "github.com/stretchr/testify/require"
 )
 
-func validPQBlock() *pq.BeaconBlock {
-	return &pq.BeaconBlock{
-		Body: &pq.BeaconBlockBody{
-			ETH1Data: &phase0.ETH1Data{BlockHash: make([]byte, phase0.Hash32Length)},
-			SignedExecutionPayloadBid: &pq.SignedExecutionPayloadBid{
-				Message: &gloas.ExecutionPayloadBid{},
-			},
-			ParentExecutionRequests: &pq.ExecutionRequests{},
-		},
-	}
-}
-
-func validPQEnvelope() *pq.ExecutionPayloadEnvelope {
-	return &pq.ExecutionPayloadEnvelope{
-		Payload:           &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(0)},
-		ExecutionRequests: &pq.ExecutionRequests{},
-	}
-}
-
-func TestBlockContentsJSONNilSlices(t *testing.T) {
-	contents := &apiv1pq.BlockContents{
-		Block:                    validPQBlock(),
-		ExecutionPayloadEnvelope: validPQEnvelope(),
-	}
-
-	data, err := json.Marshal(contents)
-	require.NoError(t, err)
-
-	var doc map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(data, &doc))
-	require.Equal(t, "[]", string(doc["kzg_proofs"]))
-	require.Equal(t, "[]", string(doc["blobs"]))
-	require.Nil(t, contents.KZGProofs)
-	require.Nil(t, contents.Blobs)
-
-	var decoded apiv1pq.BlockContents
-	require.NoError(t, json.Unmarshal(data, &decoded))
-
-	reencoded, err := json.Marshal(&decoded)
-	require.NoError(t, err)
-	require.Equal(t, string(data), string(reencoded))
-}
-
-func TestSignedExecutionPayloadEnvelopeContentsJSONNilSlices(t *testing.T) {
-	input := &apiv1pq.SignedExecutionPayloadEnvelopeContents{
-		SignedExecutionPayloadEnvelope: &pq.SignedExecutionPayloadEnvelope{
-			Message: validPQEnvelope(),
-		},
-	}
+func assertNilBlobSlicesRoundTrip(t *testing.T, input, target any) {
+	t.Helper()
 
 	data, err := json.Marshal(input)
 	require.NoError(t, err)
@@ -82,13 +35,38 @@ func TestSignedExecutionPayloadEnvelopeContentsJSONNilSlices(t *testing.T) {
 	require.NoError(t, json.Unmarshal(data, &doc))
 	require.Equal(t, "[]", string(doc["kzg_proofs"]))
 	require.Equal(t, "[]", string(doc["blobs"]))
-	require.Nil(t, input.KZGProofs)
-	require.Nil(t, input.Blobs)
 
-	var decoded apiv1pq.SignedExecutionPayloadEnvelopeContents
-	require.NoError(t, json.Unmarshal(data, &decoded))
+	require.NoError(t, json.Unmarshal(data, target))
 
-	reencoded, err := json.Marshal(&decoded)
+	reencoded, err := json.Marshal(target)
 	require.NoError(t, err)
 	require.Equal(t, string(data), string(reencoded))
+}
+
+func TestPQContentsJSONNilSlices(t *testing.T) {
+	envelope := &pq.ExecutionPayloadEnvelope{
+		Payload:           &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(0)},
+		ExecutionRequests: &pq.ExecutionRequests{},
+	}
+
+	contents := &apiv1pq.BlockContents{
+		Block: &pq.BeaconBlock{
+			Body: &pq.BeaconBlockBody{
+				ETH1Data:                  &phase0.ETH1Data{BlockHash: make([]byte, phase0.Hash32Length)},
+				SignedExecutionPayloadBid: &pq.SignedExecutionPayloadBid{Message: &gloas.ExecutionPayloadBid{}},
+				ParentExecutionRequests:   &pq.ExecutionRequests{},
+			},
+		},
+		ExecutionPayloadEnvelope: envelope,
+	}
+	assertNilBlobSlicesRoundTrip(t, contents, &apiv1pq.BlockContents{})
+	require.Nil(t, contents.KZGProofs)
+	require.Nil(t, contents.Blobs)
+
+	signed := &apiv1pq.SignedExecutionPayloadEnvelopeContents{
+		SignedExecutionPayloadEnvelope: &pq.SignedExecutionPayloadEnvelope{Message: envelope},
+	}
+	assertNilBlobSlicesRoundTrip(t, signed, &apiv1pq.SignedExecutionPayloadEnvelopeContents{})
+	require.Nil(t, signed.KZGProofs)
+	require.Nil(t, signed.Blobs)
 }

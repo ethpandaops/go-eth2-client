@@ -32,21 +32,11 @@ type blockContentsJSON struct {
 
 // MarshalJSON implements json.Marshaler.
 func (b *BlockContents) MarshalJSON() ([]byte, error) {
-	kzgProofs := b.KZGProofs
-	if kzgProofs == nil {
-		kzgProofs = []deneb.KZGProof{}
-	}
-
-	blobs := b.Blobs
-	if blobs == nil {
-		blobs = []deneb.Blob{}
-	}
-
 	return json.Marshal(&blockContentsJSON{
 		Block:                    b.Block,
 		ExecutionPayloadEnvelope: b.ExecutionPayloadEnvelope,
-		KZGProofs:                kzgProofs,
-		Blobs:                    blobs,
+		KZGProofs:                codecs.NonNilSlice(b.KZGProofs),
+		Blobs:                    codecs.NonNilSlice(b.Blobs),
 	})
 }
 

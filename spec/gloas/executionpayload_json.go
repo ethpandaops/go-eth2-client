@@ -78,11 +78,6 @@ func (e *ExecutionPayload) MarshalJSON() ([]byte, error) {
 		baseFeePerGas = new(uint256.Int)
 	}
 
-	withdrawals := e.Withdrawals
-	if withdrawals == nil {
-		withdrawals = []*capella.Withdrawal{}
-	}
-
 	return json.Marshal(&executionPayloadJSON{
 		ParentHash:      e.ParentHash,
 		FeeRecipient:    e.FeeRecipient,
@@ -98,7 +93,7 @@ func (e *ExecutionPayload) MarshalJSON() ([]byte, error) {
 		BaseFeePerGas:   baseFeePerGas.Dec(),
 		BlockHash:       e.BlockHash,
 		Transactions:    transactions,
-		Withdrawals:     withdrawals,
+		Withdrawals:     codecs.NonNilSlice(e.Withdrawals),
 		BlobGasUsed:     strconv.FormatUint(e.BlobGasUsed, 10),
 		ExcessBlobGas:   strconv.FormatUint(e.ExcessBlobGas, 10),
 		BlockAccessList: blockAccessList,
