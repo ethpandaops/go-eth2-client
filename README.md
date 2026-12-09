@@ -137,10 +137,6 @@ The upstream library was created and is maintained by Chris Berry ([@bez625](htt
 
 Contributions that target in-development fork support or keep this fork in sync with upstream are welcome. Please check [the issues](https://github.com/ethpandaops/go-eth2-client/issues). Bugs or improvements that are not fork-specific are usually a better fit for [upstream](https://github.com/attestantio/go-eth2-client) — we pull those changes in on a best-effort basis.
 
-- **Scope PRs to the target fork or EIP**: Avoid modifying stable upstream packages (`phase0` through `fulu`) unless required, and split unrelated mechanical cleanups or refactors into separate PRs.
-- **Follow fork lifecycle rules**: Remove types and endpoints for rejected or spec-conflicting EIPs (such as FOCIL), while keeping deferred optional EIPs gated when they do not conflict with the active spec.
-- **Run CI checks and codegen before opening a PR**: Regenerate SSZ code with `go tool dynssz-gen` when structs change, and verify with `go test -race ./...`, `revive`, and the custom `golangci-lint` config (`.custom-gcl.yml` with `attgo`).
-
 ## License
 
 [Apache-2.0](LICENSE)
