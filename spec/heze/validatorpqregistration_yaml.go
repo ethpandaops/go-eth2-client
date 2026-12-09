@@ -1,4 +1,4 @@
-// Copyright © 2023 Attestant Limited.
+// Copyright © 2026 Attestant Limited.
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -18,15 +18,22 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
 
+// validatorPQRegistrationYAML is the spec representation of the struct.
+type validatorPQRegistrationYAML struct {
+	ValidatorIndex phase0.ValidatorIndex `yaml:"validator_index"`
+	PQData         string                `yaml:"pq_data"`
+}
+
 // MarshalYAML implements yaml.Marshaler.
-func (s *SignedInclusionList) MarshalYAML() ([]byte, error) {
-	yamlBytes, err := yaml.MarshalWithOptions(&signedInclusionListJSON{
-		Message:   s.Message,
-		Signature: fmt.Sprintf("%#x", s.Signature),
+func (v *ValidatorPQRegistration) MarshalYAML() ([]byte, error) {
+	yamlBytes, err := yaml.MarshalWithOptions(&validatorPQRegistrationYAML{
+		ValidatorIndex: v.ValidatorIndex,
+		PQData:         fmt.Sprintf("%#x", v.PQData),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err
@@ -36,15 +43,16 @@ func (s *SignedInclusionList) MarshalYAML() ([]byte, error) {
 }
 
 // UnmarshalYAML implements yaml.Unmarshaler.
-func (s *SignedInclusionList) UnmarshalYAML(input []byte) error {
-	var data signedInclusionListJSON
-	if err := yaml.Unmarshal(input, &data); err != nil {
+func (v *ValidatorPQRegistration) UnmarshalYAML(input []byte) error {
+	var unmarshaled validatorPQRegistrationJSON
+	if err := yaml.Unmarshal(input, &unmarshaled); err != nil {
 		return errors.Wrap(err, "failed to unmarshal YAML")
 	}
-	marshaled, err := json.Marshal(&data)
+
+	marshaled, err := json.Marshal(&unmarshaled)
 	if err != nil {
 		return errors.Wrap(err, "failed to marshal JSON")
 	}
 
-	return s.UnmarshalJSON(marshaled)
+	return v.UnmarshalJSON(marshaled)
 }

@@ -20,7 +20,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -44,17 +43,14 @@ type ExecutionPayloadBid struct {
 	ExecutionPayment      phase0.Gwei
 	BlobKZGCommitments    []deneb.KZGCommitment
 	ExecutionRequestsRoot phase0.Root
-	InclusionListBits     []byte
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
 func (e *ExecutionPayloadBid) viewType() (any, error) {
 	switch e.Version {
-	case version.DataVersionGloas, version.DataVersionPQ:
+	case version.DataVersionGloas, version.DataVersionHeze, version.DataVersionPQ:
 		return (*gloas.ExecutionPayloadBid)(nil), nil
-	case version.DataVersionHeze:
-		return (*heze.ExecutionPayloadBid)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionPayloadBid: unsupported version %d", e.Version)
 	}
@@ -165,8 +161,6 @@ func executionPayloadBidVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *gloas.ExecutionPayloadBid:
 		return version.DataVersionGloas, nil
-	case *heze.ExecutionPayloadBid:
-		return version.DataVersionHeze, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("ExecutionPayloadBid: unsupported view type %T", view)
 	}

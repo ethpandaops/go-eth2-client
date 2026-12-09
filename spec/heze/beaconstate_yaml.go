@@ -68,9 +68,11 @@ type beaconStateYAML struct {
 	ExecutionPayloadAvailability  string                              `yaml:"execution_payload_availability"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `yaml:"builder_pending_payments"`
 	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal   `yaml:"builder_pending_withdrawals"`
-	LatestExecutionPayloadBid     *ExecutionPayloadBid                `yaml:"latest_execution_payload_bid"`
+	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `yaml:"latest_execution_payload_bid"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `yaml:"payload_expected_withdrawals"`
 	PTCWindow                     [][]phase0.ValidatorIndex           `yaml:"ptc_window"`
+	ValidatorPQRegistrations      []*ValidatorPQRegistration          `yaml:"validator_pq_registrations"`
+	BuilderPQRegistrations        []*BuilderPQRegistration            `yaml:"builder_pq_registrations"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -118,6 +120,8 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		LatestExecutionPayloadBid:     b.LatestExecutionPayloadBid,
 		PayloadExpectedWithdrawals:    b.PayloadExpectedWithdrawals,
 		PTCWindow:                     b.PTCWindow,
+		ValidatorPQRegistrations:      b.ValidatorPQRegistrations,
+		BuilderPQRegistrations:        b.BuilderPQRegistrations,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

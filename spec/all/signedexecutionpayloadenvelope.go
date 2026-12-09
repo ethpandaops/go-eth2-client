@@ -19,6 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -26,8 +27,7 @@ import (
 )
 
 // SignedExecutionPayloadEnvelope is a fork-agnostic signed execution payload
-// envelope. Currently only gloas defines this container; later forks that
-// share the schema will reuse the gloas view.
+// envelope (EIP-7732 and later), dispatching across gloas, heze, and pq views.
 type SignedExecutionPayloadEnvelope struct {
 	Version   version.DataVersion
 	Message   *ExecutionPayloadEnvelope
@@ -38,8 +38,10 @@ type SignedExecutionPayloadEnvelope struct {
 // descriptor for the active Version.
 func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
 	switch s.Version {
-	case version.DataVersionGloas, version.DataVersionHeze:
+	case version.DataVersionGloas:
 		return (*gloas.SignedExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionHeze:
+		return (*heze.SignedExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.SignedExecutionPayloadEnvelope)(nil), nil
 	default:
@@ -154,6 +156,8 @@ func signedExecutionPayloadEnvelopeVersion(view any) (version.DataVersion, error
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadEnvelope:
 		return version.DataVersionGloas, nil
+	case *heze.SignedExecutionPayloadEnvelope:
+		return version.DataVersionHeze, nil
 	case *pq.SignedExecutionPayloadEnvelope:
 		return version.DataVersionPQ, nil
 	default:

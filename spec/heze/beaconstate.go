@@ -25,8 +25,7 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// BeaconState represents a beacon state for Heze, whose latest execution payload
-// bid is the one extended by EIP-7805.
+// BeaconState represents a beacon state for Heze (EIP-8015, EIP-8483).
 type BeaconState struct {
 	GenesisTime                   uint64                              `ssz-index:"0"`
 	GenesisValidatorsRoot         phase0.Root                         `ssz-index:"1"                                                 ssz-size:"32"`
@@ -67,9 +66,11 @@ type BeaconState struct {
 	ExecutionPayloadAvailability  []uint8                             `dynssz-size:"SLOTS_PER_HISTORICAL_ROOT/8"                     ssz-index:"40"              ssz-size:"1024"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `dynssz-size:"SLOTS_PER_EPOCH*2"                               ssz-index:"41"              ssz-size:"64"`
 	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal   `ssz-index:"42"                                                ssz-type:"progressive-list"`
-	LatestExecutionPayloadBid     *ExecutionPayloadBid                `ssz-index:"43"`
+	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `ssz-index:"43"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `ssz-index:"44"                                                ssz-type:"progressive-list"`
 	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE" ssz-index:"45"              ssz-size:"96,512"`
+	ValidatorPQRegistrations      []*ValidatorPQRegistration          `ssz-index:"46"                                                ssz-type:"progressive-list"`
+	BuilderPQRegistrations        []*BuilderPQRegistration            `ssz-index:"47"                                                ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.

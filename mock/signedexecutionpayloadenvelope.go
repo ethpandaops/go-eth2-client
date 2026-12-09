@@ -20,8 +20,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
-	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 )
 
 // SignedExecutionPayloadEnvelope fetches a signed execution payload envelope given a block ID.
@@ -40,27 +40,27 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 		return nil, err
 	}
 
-	envelope := &gloas.SignedExecutionPayloadEnvelope{
-		Message: &gloas.ExecutionPayloadEnvelope{
-			Payload: &gloas.ExecutionPayload{
-				Transactions: []bellatrix.Transaction{},
-				Withdrawals:  []*capella.Withdrawal{},
-			},
-			ExecutionRequests: &gloas.ExecutionRequests{
-				Deposits:        []*electra.DepositRequest{},
-				Withdrawals:     []*electra.WithdrawalRequest{},
-				Consolidations:  []*electra.ConsolidationRequest{},
-				BuilderDeposits: []*gloas.BuilderDepositRequest{},
-				BuilderExits:    []*gloas.BuilderExitRequest{},
-			},
-		},
-	}
-
 	data := &spec.VersionedSignedExecutionPayloadEnvelope{Version: version}
 	if version == spec.DataVersionHeze {
-		data.Heze = envelope
+		data.Heze = &heze.SignedExecutionPayloadEnvelope{
+			Message: &heze.ExecutionPayloadEnvelope{
+				Payload: &gloas.ExecutionPayload{
+					Transactions: []bellatrix.Transaction{},
+					Withdrawals:  []*capella.Withdrawal{},
+				},
+				ExecutionRequests: mockHezeExecutionRequests(),
+			},
+		}
 	} else {
-		data.Gloas = envelope
+		data.Gloas = &gloas.SignedExecutionPayloadEnvelope{
+			Message: &gloas.ExecutionPayloadEnvelope{
+				Payload: &gloas.ExecutionPayload{
+					Transactions: []bellatrix.Transaction{},
+					Withdrawals:  []*capella.Withdrawal{},
+				},
+				ExecutionRequests: mockGloasExecutionRequests(),
+			},
+		}
 	}
 
 	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{

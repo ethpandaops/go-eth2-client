@@ -32,20 +32,23 @@ func TestBlockContentsRoundTrip(t *testing.T) {
 			Slot: 12,
 			Body: &heze.BeaconBlockBody{
 				SyncAggregate: nil,
-				SignedExecutionPayloadBid: &heze.SignedExecutionPayloadBid{
-					Message: &heze.ExecutionPayloadBid{
+				SignedExecutionPayloadBid: &gloas.SignedExecutionPayloadBid{
+					Message: &gloas.ExecutionPayloadBid{
 						BuilderIndex:       3,
 						BlobKZGCommitments: []deneb.KZGCommitment{},
-						InclusionListBits:  []byte{0x01, 0x00},
 					},
 				},
-				ParentExecutionRequests: &gloas.ExecutionRequests{},
+				ParentExecutionRequests: &heze.ExecutionRequests{
+					ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{PQData: [64]byte{0x07}}},
+				},
 			},
 		},
-		ExecutionPayloadEnvelope: &gloas.ExecutionPayloadEnvelope{
-			Payload:           &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(7)},
-			ExecutionRequests: &gloas.ExecutionRequests{},
-			BuilderIndex:      3,
+		ExecutionPayloadEnvelope: &heze.ExecutionPayloadEnvelope{
+			Payload: &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(7)},
+			ExecutionRequests: &heze.ExecutionRequests{
+				BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{{PQData: [32]byte{0x09}}},
+			},
+			BuilderIndex: 3,
 		},
 		KZGProofs: []deneb.KZGProof{{0x01}},
 		Blobs:     []deneb.Blob{{0x02}},
@@ -64,7 +67,8 @@ func TestBlockContentsRoundTrip(t *testing.T) {
 		got, err := decoded.HashTreeRoot()
 		require.NoError(t, err)
 		require.Equal(t, want, got)
-		require.Equal(t, []byte{0x01, 0x00}, decoded.Block.Body.SignedExecutionPayloadBid.Message.InclusionListBits)
+		require.Len(t, decoded.Block.Body.ParentExecutionRequests.ValidatorPQRegistrations, 1)
+		require.Len(t, decoded.ExecutionPayloadEnvelope.ExecutionRequests.BuilderPQRegistrations, 1)
 	})
 
 	t.Run("JSON", func(t *testing.T) {

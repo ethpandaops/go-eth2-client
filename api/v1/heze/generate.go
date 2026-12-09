@@ -13,4 +13,5 @@
 
 package heze
 
-//go:generate go tool dynssz-gen -config generate.yaml
+//go:generate rm -f *_ssz.go
+//go:generate go tool dynssz-gen -config generate.yaml -remove

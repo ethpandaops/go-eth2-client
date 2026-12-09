@@ -19,10 +19,14 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
+	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -720,4 +724,148 @@ func TestVersionedEPBSProposalIsEmpty(t *testing.T) {
 		Version:       spec.DataVersionGloas,
 		GloasContents: &apiv1gloas.BlockContents{},
 	}).IsEmpty())
+}
+
+// TestVersionedEPBSProposalParentExecutionRequests verifies ParentExecutionRequests
+// extracts the versioned parent execution requests across Gloas, Heze, and PQ
+// from whichever arm execution_payload_included selects.
+func TestVersionedEPBSProposalParentExecutionRequests(t *testing.T) {
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [64]byte{0x01}}
+	gloasReqs := &gloas.ExecutionRequests{}
+	hezeReqs := &heze.ExecutionRequests{
+		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
+	}
+	pqReqs := &pq.ExecutionRequests{}
+
+	gloasBlock := &gloas.BeaconBlock{Body: &gloas.BeaconBlockBody{ParentExecutionRequests: gloasReqs}}
+	hezeBlock := &heze.BeaconBlock{Body: &heze.BeaconBlockBody{ParentExecutionRequests: hezeReqs}}
+	pqBlock := &pq.BeaconBlock{Body: &pq.BeaconBlockBody{ParentExecutionRequests: pqReqs}}
+
+	tests := []struct {
+		name     string
+		proposal *api.VersionedEPBSProposal
+		want     *spec.VersionedExecutionRequests
+		err      string
+	}{
+		{
+			name: "GloasPayloadExcluded",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersionGloas,
+				Gloas:   gloasBlock,
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionGloas, Gloas: gloasReqs},
+		},
+		{
+			name: "GloasPayloadIncluded",
+			proposal: &api.VersionedEPBSProposal{
+				Version:                  spec.DataVersionGloas,
+				ExecutionPayloadIncluded: true,
+				GloasContents:            &apiv1gloas.BlockContents{Block: gloasBlock},
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionGloas, Gloas: gloasReqs},
+		},
+		{
+			name: "HezePayloadExcluded",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersionHeze,
+				Heze:    hezeBlock,
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionHeze, Heze: hezeReqs},
+		},
+		{
+			name: "HezePayloadIncluded",
+			proposal: &api.VersionedEPBSProposal{
+				Version:                  spec.DataVersionHeze,
+				ExecutionPayloadIncluded: true,
+				HezeContents:             &apiv1heze.BlockContents{Block: hezeBlock},
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionHeze, Heze: hezeReqs},
+		},
+		{
+			name: "PQPayloadExcluded",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersionPQ,
+				PQ:      pqBlock,
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionPQ, PQ: pqReqs},
+		},
+		{
+			name: "PQPayloadIncluded",
+			proposal: &api.VersionedEPBSProposal{
+				Version:                  spec.DataVersionPQ,
+				ExecutionPayloadIncluded: true,
+				PQContents:               &apiv1pq.BlockContents{Block: pqBlock},
+			},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionPQ, PQ: pqReqs},
+		},
+		{
+			name: "HezeNilBody",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersionHeze,
+				Heze:    &heze.BeaconBlock{},
+			},
+			err: "no heze parent execution requests",
+		},
+		{
+			name: "HezeNilRequests",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersionHeze,
+				Heze:    &heze.BeaconBlock{Body: &heze.BeaconBlockBody{}},
+			},
+			err: "no heze parent execution requests",
+		},
+		{
+			name: "HezePayloadExcludedNilBlock",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersionHeze,
+			},
+			err: "no heze beacon block",
+		},
+		{
+			name: "HezePayloadIncludedNilContents",
+			proposal: &api.VersionedEPBSProposal{
+				Version:                  spec.DataVersionHeze,
+				ExecutionPayloadIncluded: true,
+			},
+			err: "no heze block contents",
+		},
+		{
+			name: "PreGloas",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersionFulu,
+			},
+			err: "no epbs proposal in fulu",
+		},
+		{
+			name: "UnknownVersion",
+			proposal: &api.VersionedEPBSProposal{
+				Version: spec.DataVersion(99),
+			},
+			err: "unsupported version",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := test.proposal.ParentExecutionRequests()
+			if test.err != "" {
+				require.EqualError(t, err, test.err)
+
+				return
+			}
+
+			require.NoError(t, err)
+			require.Equal(t, test.want, got)
+		})
+	}
+
+	hezeRequests, err := (&api.VersionedEPBSProposal{
+		Version: spec.DataVersionHeze,
+		Heze:    hezeBlock,
+	}).ParentExecutionRequests()
+	require.NoError(t, err)
+
+	registrations, err := hezeRequests.ValidatorPQRegistrations()
+	require.NoError(t, err)
+	require.Equal(t, []*heze.ValidatorPQRegistrationRequest{valReq}, registrations)
 }

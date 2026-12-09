@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -36,6 +37,8 @@ type ExecutionRequests struct {
 	Consolidations            []*electra.ConsolidationRequest
 	BuilderDeposits           []*gloas.BuilderDepositRequest
 	BuilderExits              []*gloas.BuilderExitRequest
+	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest
+	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest
 	ValidatorPreregistrations []*pq.ValidatorPreregistrationRequest
 	BuilderPreregistrations   []*pq.BuilderPreregistrationRequest
 	VoluntaryExits            []*pq.VoluntaryExitRequest
@@ -48,9 +51,10 @@ func (e *ExecutionRequests) viewType() (any, error) {
 	case version.DataVersionElectra,
 		version.DataVersionFulu:
 		return (*electra.ExecutionRequests)(nil), nil
-	case version.DataVersionGloas,
-		version.DataVersionHeze:
+	case version.DataVersionGloas:
 		return (*gloas.ExecutionRequests)(nil), nil
+	case version.DataVersionHeze:
+		return (*heze.ExecutionRequests)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.ExecutionRequests)(nil), nil
 	default:
@@ -156,14 +160,16 @@ func (e *ExecutionRequests) FromView(view any) error {
 }
 
 // executionRequestsVersion maps an ExecutionRequests view type to its
-// DataVersion. Forks that share a view (Electra/Fulu, Gloas/Heze) resolve to
-// the earliest; fromVersioned pins the precise version before FromView runs.
+// DataVersion. Forks that share a view (Electra/Fulu) resolve to the earliest;
+// fromVersioned pins the precise version before FromView runs.
 func executionRequestsVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *electra.ExecutionRequests:
 		return version.DataVersionElectra, nil
 	case *gloas.ExecutionRequests:
 		return version.DataVersionGloas, nil
+	case *heze.ExecutionRequests:
+		return version.DataVersionHeze, nil
 	case *pq.ExecutionRequests:
 		return version.DataVersionPQ, nil
 	default:

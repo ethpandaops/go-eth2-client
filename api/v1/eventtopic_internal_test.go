@@ -53,7 +53,6 @@ func TestEventTopicDecodeTypes(t *testing.T) {
 		{name: "finalized_checkpoint", expected: &FinalizedCheckpointEvent{}},
 		{name: "head", expected: &HeadEvent{}},
 		{name: "head_v2", expected: &HeadEventV2{}},
-		{name: "inclusion_list", expected: &InclusionListEvent{}},
 		{name: "light_client_finality_update", expected: &LightClientFinalityUpdateEvent{}},
 		{name: "light_client_optimistic_update", expected: &LightClientOptimisticUpdateEvent{}},
 		{name: "payload_attestation_message", expected: &spec.VersionedPayloadAttestationMessage{}},
@@ -104,9 +103,6 @@ func TestEventTopicsMatchCatalog(t *testing.T) {
 	registered := maps.Clone(SupportedEventTopics)
 	require.True(t, registered["blob_sidecar"], "legacy topic must remain supported")
 	delete(registered, "blob_sidecar")
-	// inclusion_list is the EIP-7805 (FOCIL) topic, which is not in that catalog yet.
-	require.True(t, registered["inclusion_list"], "fork topic must remain supported")
-	delete(registered, "inclusion_list")
 	require.Equal(t, catalog, registered)
 }
 

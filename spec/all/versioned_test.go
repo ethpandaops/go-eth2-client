@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -277,5 +278,63 @@ func TestExecutionPayloadEnvelopeVersionedHeze(t *testing.T) {
 
 	if envelope.Version != spec.DataVersionHeze || envelope.Gloas != nil || envelope.Heze == nil {
 		t.Fatalf("envelope not in the Heze field: %+v", envelope)
+	}
+}
+
+func TestExecutionRequestsVersionedHeze(t *testing.T) {
+	src := &all.ExecutionRequests{
+		Version: version.DataVersionHeze,
+		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{
+			{PQData: [64]byte{0x0a}},
+		},
+		BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{
+			{PQData: [32]byte{0x0b}},
+		},
+	}
+
+	v, err := src.ToVersioned()
+	if err != nil {
+		t.Fatalf("ToVersioned: %v", err)
+	}
+
+	if v.Version != spec.DataVersionHeze || v.Heze == nil || v.Gloas != nil {
+		t.Fatalf("execution requests not in Heze field: %+v", v)
+	}
+
+	wantSSZ, err := v.Heze.MarshalSSZ()
+	if err != nil {
+		t.Fatalf("view MarshalSSZ: %v", err)
+	}
+
+	gotSSZ, err := src.MarshalSSZ()
+	if err != nil {
+		t.Fatalf("all MarshalSSZ: %v", err)
+	}
+
+	if !reflect.DeepEqual(wantSSZ, gotSSZ) {
+		t.Fatalf("SSZ mismatch between heze and all ExecutionRequests")
+	}
+
+	wantRoot, err := v.Heze.HashTreeRoot()
+	if err != nil {
+		t.Fatalf("view HashTreeRoot: %v", err)
+	}
+
+	gotRoot, err := src.HashTreeRoot()
+	if err != nil {
+		t.Fatalf("all HashTreeRoot: %v", err)
+	}
+
+	if wantRoot != gotRoot {
+		t.Fatalf("HashTreeRoot mismatch: want %x got %x", wantRoot, gotRoot)
+	}
+
+	rt := &all.ExecutionRequests{}
+	if err := rt.FromVersioned(v); err != nil {
+		t.Fatalf("FromVersioned: %v", err)
+	}
+
+	if rt.Version != version.DataVersionHeze || len(rt.ValidatorPQRegistrations) != 1 || len(rt.BuilderPQRegistrations) != 1 {
+		t.Fatalf("round-trip lost PQ registrations: %+v", rt)
 	}
 }

@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"go.opentelemetry.io/otel"
@@ -135,7 +136,7 @@ func (s *Service) executionPayloadEnvelopeFromResponse(ctx context.Context,
 	case spec.DataVersionGloas:
 		data.Gloas, metadata, err = decodeExecutionPayloadEnvelope[gloas.ExecutionPayloadEnvelope](ctx, s, res)
 	case spec.DataVersionHeze:
-		data.Heze, metadata, err = decodeExecutionPayloadEnvelope[gloas.ExecutionPayloadEnvelope](ctx, s, res)
+		data.Heze, metadata, err = decodeExecutionPayloadEnvelope[heze.ExecutionPayloadEnvelope](ctx, s, res)
 	case spec.DataVersionPQ:
 		data.PQ, metadata, err = decodeExecutionPayloadEnvelope[pq.ExecutionPayloadEnvelope](ctx, s, res)
 	default:

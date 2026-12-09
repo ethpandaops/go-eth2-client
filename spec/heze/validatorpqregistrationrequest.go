@@ -16,20 +16,21 @@ package heze
 import (
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
 
-// SignedInclusionList represents a signed inclusion list.
-// New in Heze (EIP-7805).
-type SignedInclusionList struct {
-	Message   *InclusionList
-	Signature phase0.BLSSignature `ssz-size:"96"`
+// ValidatorPQRegistrationRequest represents a validator PQ registration request (EIP-8483).
+type ValidatorPQRegistrationRequest struct {
+	SourceAddress   bellatrix.ExecutionAddress `ssz-size:"20"`
+	ValidatorPubkey phase0.BLSPubKey           `ssz-size:"48"`
+	PQData          [64]byte                   `ssz-size:"64"`
 }
 
 // String returns a string version of the structure.
-func (s *SignedInclusionList) String() string {
-	data, err := yaml.Marshal(s)
+func (v *ValidatorPQRegistrationRequest) String() string {
+	data, err := yaml.Marshal(v)
 	if err != nil {
 		return fmt.Sprintf("ERR: %v", err)
 	}

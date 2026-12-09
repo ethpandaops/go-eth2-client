@@ -23,8 +23,7 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// BeaconBlockBody represents the body of a beacon block for Heze, carrying the
-// execution payload bid extended by EIP-7805.
+// BeaconBlockBody represents the body of a beacon block for Heze (EIP-8015, EIP-8483).
 type BeaconBlockBody struct {
 	RANDAOReveal              phase0.BLSSignature                   `ssz-index:"0"`
 	Graffiti                  [32]byte                              `ssz-index:"2"`
@@ -34,9 +33,9 @@ type BeaconBlockBody struct {
 	VoluntaryExits            []*phase0.SignedVoluntaryExit         `ssz-index:"7"  ssz-type:"progressive-list"`
 	SyncAggregate             *altair.SyncAggregate                 `ssz-index:"8"`
 	BLSToExecutionChanges     []*capella.SignedBLSToExecutionChange `ssz-index:"9"  ssz-type:"progressive-list"`
-	SignedExecutionPayloadBid *SignedExecutionPayloadBid            `ssz-index:"10"`
+	SignedExecutionPayloadBid *gloas.SignedExecutionPayloadBid      `ssz-index:"10"`
 	PayloadAttestations       []*gloas.PayloadAttestation           `ssz-index:"11" ssz-type:"progressive-list"`
-	ParentExecutionRequests   *gloas.ExecutionRequests              `ssz-index:"12"`
+	ParentExecutionRequests   *ExecutionRequests                    `ssz-index:"12"`
 }
 
 // String returns a string version of the structure.

@@ -18,6 +18,7 @@ import (
 	"fmt"
 
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
+	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	specall "github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
@@ -42,8 +43,10 @@ type SignedExecutionPayloadEnvelopeContents struct {
 // descriptor for the active Version.
 func (s *SignedExecutionPayloadEnvelopeContents) viewType() (any, error) {
 	switch s.Version {
-	case version.DataVersionGloas, version.DataVersionHeze:
+	case version.DataVersionGloas:
 		return (*apiv1gloas.SignedExecutionPayloadEnvelopeContents)(nil), nil
+	case version.DataVersionHeze:
+		return (*apiv1heze.SignedExecutionPayloadEnvelopeContents)(nil), nil
 	case version.DataVersionPQ:
 		return (*apiv1pq.SignedExecutionPayloadEnvelopeContents)(nil), nil
 	default:
@@ -159,6 +162,8 @@ func signedExecutionPayloadEnvelopeContentsVersion(view any) (version.DataVersio
 	switch view.(type) {
 	case *apiv1gloas.SignedExecutionPayloadEnvelopeContents:
 		return version.DataVersionGloas, nil
+	case *apiv1heze.SignedExecutionPayloadEnvelopeContents:
+		return version.DataVersionHeze, nil
 	case *apiv1pq.SignedExecutionPayloadEnvelopeContents:
 		return version.DataVersionPQ, nil
 	default:

@@ -19,6 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -230,4 +231,150 @@ func TestFromViewUnsupportedType(t *testing.T) {
 	if err := a.FromView("not a view"); err == nil {
 		t.Fatal("expected error for invalid view type")
 	}
+}
+
+// TestToViewFromViewHeze verifies ToView and FromView round-trips for Heze
+// ExecutionRequests, SignedExecutionPayloadEnvelope, and SignedBeaconBlock,
+// including version propagation into nested PQ registration containers.
+func TestToViewFromViewHeze(t *testing.T) {
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [64]byte{0x0a}}
+	bldReq := &heze.BuilderPQRegistrationRequest{PQData: [32]byte{0x0b}}
+
+	t.Run("ExecutionRequests", func(t *testing.T) {
+		src := &all.ExecutionRequests{
+			Version:                  version.DataVersionHeze,
+			ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
+			BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{bldReq},
+		}
+
+		view, err := src.ToView()
+		if err != nil {
+			t.Fatalf("ToView: %v", err)
+		}
+
+		hr, ok := view.(*heze.ExecutionRequests)
+		if !ok {
+			t.Fatalf("expected *heze.ExecutionRequests, got %T", view)
+		}
+
+		if !reflect.DeepEqual(hr.ValidatorPQRegistrations, src.ValidatorPQRegistrations) ||
+			!reflect.DeepEqual(hr.BuilderPQRegistrations, src.BuilderPQRegistrations) {
+			t.Fatalf("PQ registrations lost in ToView: %+v", hr)
+		}
+
+		rt := &all.ExecutionRequests{}
+		if err := rt.FromView(hr); err != nil {
+			t.Fatalf("FromView: %v", err)
+		}
+
+		if rt.Version != version.DataVersionHeze {
+			t.Fatalf("Version not inferred: %d", rt.Version)
+		}
+
+		if !reflect.DeepEqual(rt.ValidatorPQRegistrations, src.ValidatorPQRegistrations) ||
+			!reflect.DeepEqual(rt.BuilderPQRegistrations, src.BuilderPQRegistrations) {
+			t.Fatalf("PQ registrations lost in FromView: %+v", rt)
+		}
+	})
+
+	t.Run("SignedExecutionPayloadEnvelope", func(t *testing.T) {
+		src := &all.SignedExecutionPayloadEnvelope{
+			Version:   version.DataVersionHeze,
+			Signature: pq.XMSSSignature{0xee},
+			Message: &all.ExecutionPayloadEnvelope{
+				Version:      version.DataVersionHeze,
+				BuilderIndex: 7,
+				ExecutionRequests: &all.ExecutionRequests{
+					Version:                  version.DataVersionHeze,
+					ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
+					BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{bldReq},
+				},
+			},
+		}
+
+		view, err := src.ToView()
+		if err != nil {
+			t.Fatalf("ToView: %v", err)
+		}
+
+		hse, ok := view.(*heze.SignedExecutionPayloadEnvelope)
+		if !ok {
+			t.Fatalf("expected *heze.SignedExecutionPayloadEnvelope, got %T", view)
+		}
+
+		if hse.Message == nil || hse.Message.ExecutionRequests == nil ||
+			len(hse.Message.ExecutionRequests.ValidatorPQRegistrations) != 1 ||
+			len(hse.Message.ExecutionRequests.BuilderPQRegistrations) != 1 {
+			t.Fatalf("nested envelope fields lost in ToView: %+v", hse)
+		}
+
+		rt := &all.SignedExecutionPayloadEnvelope{}
+		if err := rt.FromView(hse); err != nil {
+			t.Fatalf("FromView: %v", err)
+		}
+
+		if rt.Version != version.DataVersionHeze ||
+			rt.Message == nil || rt.Message.Version != version.DataVersionHeze ||
+			rt.Message.ExecutionRequests == nil || rt.Message.ExecutionRequests.Version != version.DataVersionHeze {
+			t.Fatalf("Heze version not propagated across envelope: %+v", rt)
+		}
+
+		if !reflect.DeepEqual(rt.Message.ExecutionRequests.ValidatorPQRegistrations, []*heze.ValidatorPQRegistrationRequest{valReq}) {
+			t.Fatalf("ValidatorPQRegistrations lost in FromView: %+v", rt.Message.ExecutionRequests)
+		}
+	})
+
+	t.Run("SignedBeaconBlock", func(t *testing.T) {
+		src := &all.SignedBeaconBlock{
+			Version:   version.DataVersionHeze,
+			Signature: pq.XMSSSignature{0xdd},
+			Message: &all.BeaconBlock{
+				Version:       version.DataVersionHeze,
+				Slot:          100,
+				ProposerIndex: 3,
+				Body: &all.BeaconBlockBody{
+					Version: version.DataVersionHeze,
+					ParentExecutionRequests: &all.ExecutionRequests{
+						Version:                  version.DataVersionHeze,
+						ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
+						BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{bldReq},
+					},
+				},
+			},
+		}
+
+		view, err := src.ToView()
+		if err != nil {
+			t.Fatalf("ToView: %v", err)
+		}
+
+		hsb, ok := view.(*heze.SignedBeaconBlock)
+		if !ok {
+			t.Fatalf("expected *heze.SignedBeaconBlock, got %T", view)
+		}
+
+		if hsb.Message == nil || hsb.Message.Slot != 100 ||
+			hsb.Message.Body == nil || hsb.Message.Body.ParentExecutionRequests == nil ||
+			len(hsb.Message.Body.ParentExecutionRequests.ValidatorPQRegistrations) != 1 {
+			t.Fatalf("Heze block fields lost in ToView: %+v", hsb)
+		}
+
+		rt := &all.SignedBeaconBlock{}
+		if err := rt.FromView(hsb); err != nil {
+			t.Fatalf("FromView: %v", err)
+		}
+
+		if rt.Version != version.DataVersionHeze ||
+			rt.Message == nil || rt.Message.Version != version.DataVersionHeze ||
+			rt.Message.Body == nil || rt.Message.Body.Version != version.DataVersionHeze ||
+			rt.Message.Body.ParentExecutionRequests == nil ||
+			rt.Message.Body.ParentExecutionRequests.Version != version.DataVersionHeze {
+			t.Fatalf("Heze version not propagated across block tree: %+v", rt)
+		}
+
+		if rt.Message.Slot != 100 ||
+			!reflect.DeepEqual(rt.Message.Body.ParentExecutionRequests.BuilderPQRegistrations, []*heze.BuilderPQRegistrationRequest{bldReq}) {
+			t.Fatalf("Heze block fields lost in FromView: %+v", rt.Message)
+		}
+	})
 }

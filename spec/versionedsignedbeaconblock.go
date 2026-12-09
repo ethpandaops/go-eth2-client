@@ -1888,6 +1888,55 @@ func (v *VersionedSignedBeaconBlock) SignedExecutionPayloadBid() (*VersionedSign
 	}
 }
 
+// ParentExecutionRequests returns the execution requests of the parent payload carried by the beacon block.
+func (v *VersionedSignedBeaconBlock) ParentExecutionRequests() (*VersionedExecutionRequests, error) {
+	switch v.Version {
+	case DataVersionPhase0:
+		return nil, errors.New("no parent execution requests in phase0")
+	case DataVersionAltair:
+		return nil, errors.New("no parent execution requests in altair")
+	case DataVersionBellatrix:
+		return nil, errors.New("no parent execution requests in bellatrix")
+	case DataVersionCapella:
+		return nil, errors.New("no parent execution requests in capella")
+	case DataVersionDeneb:
+		return nil, errors.New("no parent execution requests in deneb")
+	case DataVersionElectra:
+		return nil, errors.New("no parent execution requests in electra")
+	case DataVersionFulu:
+		return nil, errors.New("no parent execution requests in fulu")
+	case DataVersionGloas:
+		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil {
+			return nil, errors.New("no gloas block")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionGloas,
+			Gloas:   v.Gloas.Message.Body.ParentExecutionRequests,
+		}, nil
+	case DataVersionHeze:
+		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil {
+			return nil, errors.New("no heze block")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionHeze,
+			Heze:    v.Heze.Message.Body.ParentExecutionRequests,
+		}, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
+			return nil, errors.New("no pq block")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionPQ,
+			PQ:      v.PQ.Message.Body.ParentExecutionRequests,
+		}, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
 // IsEmpty returns true if there is no block.
 func (v *VersionedSignedBeaconBlock) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&

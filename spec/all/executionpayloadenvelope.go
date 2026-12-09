@@ -19,6 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -27,8 +28,7 @@ import (
 )
 
 // ExecutionPayloadEnvelope is a fork-agnostic execution payload envelope
-// (EIP-7732 and later). Currently only gloas defines this container; later
-// forks that share the schema will reuse the gloas view.
+// (EIP-7732 and later), dispatching across gloas, heze, and pq views.
 type ExecutionPayloadEnvelope struct {
 	Version               version.DataVersion
 	Payload               *ExecutionPayload
@@ -42,8 +42,10 @@ type ExecutionPayloadEnvelope struct {
 // descriptor for the active Version.
 func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
 	switch e.Version {
-	case version.DataVersionGloas, version.DataVersionHeze:
+	case version.DataVersionGloas:
 		return (*gloas.ExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionHeze:
+		return (*heze.ExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.ExecutionPayloadEnvelope)(nil), nil
 	default:
@@ -163,6 +165,8 @@ func executionPayloadEnvelopeVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *gloas.ExecutionPayloadEnvelope:
 		return version.DataVersionGloas, nil
+	case *heze.ExecutionPayloadEnvelope:
+		return version.DataVersionHeze, nil
 	case *pq.ExecutionPayloadEnvelope:
 		return version.DataVersionPQ, nil
 	default:

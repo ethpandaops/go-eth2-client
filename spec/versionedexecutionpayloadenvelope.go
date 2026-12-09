@@ -17,6 +17,7 @@ import (
 	"errors"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
@@ -27,7 +28,7 @@ import (
 type VersionedExecutionPayloadEnvelope struct {
 	Version DataVersion
 	Gloas   *gloas.ExecutionPayloadEnvelope
-	Heze    *gloas.ExecutionPayloadEnvelope
+	Heze    *heze.ExecutionPayloadEnvelope
 	PQ      *pq.ExecutionPayloadEnvelope
 }
 

@@ -76,7 +76,7 @@ func (s *Service) EPBSProposal(ctx context.Context,
 		if proposal.ExecutionPayloadIncluded {
 			proposal.HezeContents = &apiv1heze.BlockContents{
 				Block:                    block,
-				ExecutionPayloadEnvelope: mockGloasExecutionPayloadEnvelope(),
+				ExecutionPayloadEnvelope: mockHezeExecutionPayloadEnvelope(),
 				KZGProofs:                []deneb.KZGProof{},
 				Blobs:                    []deneb.Blob{},
 			}
@@ -127,15 +127,14 @@ func mockHezeBeaconBlock(opts *api.EPBSProposalOpts) *heze.BeaconBlock {
 				SyncCommitteeBits: bitfield.NewBitvector512(),
 			},
 			BLSToExecutionChanges: []*capella.SignedBLSToExecutionChange{},
-			SignedExecutionPayloadBid: &heze.SignedExecutionPayloadBid{
-				Message: &heze.ExecutionPayloadBid{
+			SignedExecutionPayloadBid: &gloas.SignedExecutionPayloadBid{
+				Message: &gloas.ExecutionPayloadBid{
 					Slot:               opts.Slot,
 					BlobKZGCommitments: []deneb.KZGCommitment{},
-					InclusionListBits:  make([]byte, 2),
 				},
 			},
 			PayloadAttestations:     []*gloas.PayloadAttestation{},
-			ParentExecutionRequests: mockGloasExecutionRequests(),
+			ParentExecutionRequests: mockHezeExecutionRequests(),
 		},
 	}
 }
@@ -199,5 +198,34 @@ func mockGloasExecutionRequests() *gloas.ExecutionRequests {
 		Consolidations:  []*electra.ConsolidationRequest{},
 		BuilderDeposits: []*gloas.BuilderDepositRequest{},
 		BuilderExits:    []*gloas.BuilderExitRequest{},
+	}
+}
+
+// mockHezeExecutionPayloadEnvelope returns a Heze envelope with every nilable
+// field of its payload and requests set.
+func mockHezeExecutionPayloadEnvelope() *heze.ExecutionPayloadEnvelope {
+	return &heze.ExecutionPayloadEnvelope{
+		Payload: &gloas.ExecutionPayload{
+			BaseFeePerGas:   uint256.NewInt(1),
+			ExtraData:       []byte{},
+			Transactions:    []bellatrix.Transaction{},
+			Withdrawals:     []*capella.Withdrawal{},
+			BlockAccessList: []byte{},
+		},
+		ExecutionRequests: mockHezeExecutionRequests(),
+	}
+}
+
+// mockHezeExecutionRequests returns Heze execution requests with every list
+// allocated, so that the container round-trips through JSON unchanged.
+func mockHezeExecutionRequests() *heze.ExecutionRequests {
+	return &heze.ExecutionRequests{
+		Deposits:                 []*electra.DepositRequest{},
+		Withdrawals:              []*electra.WithdrawalRequest{},
+		Consolidations:           []*electra.ConsolidationRequest{},
+		BuilderDeposits:          []*gloas.BuilderDepositRequest{},
+		BuilderExits:             []*gloas.BuilderExitRequest{},
+		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
+		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
 	}
 }

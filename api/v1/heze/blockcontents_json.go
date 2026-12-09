@@ -18,17 +18,16 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/codecs"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
-	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/pkg/errors"
 )
 
 // blockContentsJSON is the spec representation of the struct.
 type blockContentsJSON struct {
-	Block                    *heze.BeaconBlock               `json:"block"`
-	ExecutionPayloadEnvelope *gloas.ExecutionPayloadEnvelope `json:"execution_payload_envelope"`
-	KZGProofs                []deneb.KZGProof                `json:"kzg_proofs"`
-	Blobs                    []deneb.Blob                    `json:"blobs"`
+	Block                    *heze.BeaconBlock              `json:"block"`
+	ExecutionPayloadEnvelope *heze.ExecutionPayloadEnvelope `json:"execution_payload_envelope"`
+	KZGProofs                []deneb.KZGProof               `json:"kzg_proofs"`
+	Blobs                    []deneb.Blob                   `json:"blobs"`
 }
 
 // MarshalJSON implements json.Marshaler.

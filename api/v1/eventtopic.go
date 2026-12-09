@@ -48,8 +48,6 @@ var eventTopics = []eventtopic.Descriptor{
 	// fixed fork would drop every head_v2 event of another fork. HeadEventV2 unwraps itself, keeps
 	// the parsed version and rejects a missing or unrecognised one, as the light-client topics do.
 	eventtopic.New[HeadEventV2]("head_v2"),
-	// inclusion_list is the EIP-7805 (FOCIL) topic, which upstream does not carry yet.
-	eventtopic.New[InclusionListEvent]("inclusion_list"),
 	eventtopic.New[LightClientFinalityUpdateEvent]("light_client_finality_update"),
 	eventtopic.New[LightClientOptimisticUpdateEvent]("light_client_optimistic_update"),
 	eventtopic.New[spec.VersionedPayloadAttestationMessage]("payload_attestation_message"),

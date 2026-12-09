@@ -65,7 +65,8 @@ func TestEPBSVersionHeze(t *testing.T) {
 		bid, err := response.Data.SignedExecutionPayloadBid()
 		require.NoError(t, err)
 		require.Equal(t, spec.DataVersionHeze, bid.Version)
-		require.Len(t, bid.Heze.Message.InclusionListBits, 2)
+		require.NotNil(t, bid.Heze)
+		require.Equal(t, phase0.Slot(123), bid.Heze.Message.Slot)
 
 		wantBodyRoot, err := response.Data.HezeContents.Block.Body.HashTreeRoot()
 		require.NoError(t, err)
