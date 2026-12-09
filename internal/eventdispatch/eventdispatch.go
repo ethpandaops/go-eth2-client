@@ -71,8 +71,6 @@ var topicHandlers = topicHandlersByName(
 	bind(func(o *api.EventsOpts) *api.FinalizedCheckpointEventHandlerFunc { return &o.FinalizedCheckpointHandler }),
 	bind(func(o *api.EventsOpts) *api.HeadEventHandlerFunc { return &o.HeadHandler }),
 	bind(func(o *api.EventsOpts) *api.HeadV2EventHandlerFunc { return &o.HeadV2Handler }),
-	// inclusion_list is the EIP-7805 (FOCIL) topic, retained for out-of-tree FOCIL feature devnets.
-	bindGeneric[apiv1.InclusionListEvent](),
 	bindGeneric[apiv1.LightClientFinalityUpdateEvent](),
 	bindGeneric[apiv1.LightClientOptimisticUpdateEvent](),
 	bind(func(o *api.EventsOpts) *api.PayloadAttestationMessageEventHandlerFunc {

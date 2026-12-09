@@ -61,8 +61,6 @@ func TestBindsEveryTopicHandler(t *testing.T) {
 	withSpecificHandlers := maps.Clone(apiv1.SupportedEventTopics)
 	delete(withSpecificHandlers, "light_client_finality_update")
 	delete(withSpecificHandlers, "light_client_optimistic_update")
-	// inclusion_list, the EIP-7805 (FOCIL) topic, has only the generic handler as well.
-	delete(withSpecificHandlers, "inclusion_list")
 	require.Equal(t, withSpecificHandlers, boundTopics)
 }
 

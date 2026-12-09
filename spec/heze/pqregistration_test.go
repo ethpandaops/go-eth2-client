@@ -319,3 +319,43 @@ func TestExecutionRequestsMarshalJSONEmptySlices(t *testing.T) {
 		require.Equal(t, "[]", string(fields[key]), "field %s should marshal nil slice as []", key)
 	}
 }
+
+func TestEmptyExecutionRequestsDistinctHTRAndRoundTrip(t *testing.T) {
+	emptyHeze := &heze.ExecutionRequests{}
+	emptyGloas := &gloas.ExecutionRequests{}
+
+	hezeRoot, err := emptyHeze.HashTreeRoot()
+	require.NoError(t, err)
+	gloasRoot, err := emptyGloas.HashTreeRoot()
+	require.NoError(t, err)
+	// Active progressive-container field count differs (7 active fields vs 5).
+	require.NotEqual(t, gloasRoot, hezeRoot)
+
+	sszData, err := emptyHeze.MarshalSSZ()
+	require.NoError(t, err)
+	require.Len(t, sszData, emptyHeze.SizeSSZ())
+
+	var fromSSZ heze.ExecutionRequests
+	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
+	gotRoot, err := fromSSZ.HashTreeRoot()
+	require.NoError(t, err)
+	require.Equal(t, hezeRoot, gotRoot)
+
+	jsonData, err := json.Marshal(emptyHeze)
+	require.NoError(t, err)
+
+	var fromJSON heze.ExecutionRequests
+	require.NoError(t, json.Unmarshal(jsonData, &fromJSON))
+	gotRoot, err = fromJSON.HashTreeRoot()
+	require.NoError(t, err)
+	require.Equal(t, hezeRoot, gotRoot)
+
+	yamlData, err := yaml.Marshal(emptyHeze)
+	require.NoError(t, err)
+
+	var fromYAML heze.ExecutionRequests
+	require.NoError(t, yaml.Unmarshal(yamlData, &fromYAML))
+	gotRoot, err = fromYAML.HashTreeRoot()
+	require.NoError(t, err)
+	require.Equal(t, hezeRoot, gotRoot)
+}
