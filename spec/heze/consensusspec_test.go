@@ -29,8 +29,10 @@ import (
 	"github.com/goccy/go-yaml"
 	"github.com/golang/snappy"
 	clone "github.com/huandu/go-clone/generic"
+	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
 	require "github.com/stretchr/testify/require"
+	specyaml "gopkg.in/yaml.v3"
 )
 
 // TestConsensusSpec tests the types against the Ethereum consensus spec tests.
@@ -40,8 +42,9 @@ func TestConsensusSpec(t *testing.T) {
 	}
 
 	tests := []struct {
-		name string
-		s    any
+		name      string
+		s         any
+		yamlValue any
 	}{
 		{
 			name: "AggregateAndProof",
@@ -252,8 +255,9 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &altair.SyncAggregate{},
 		},
 		{
-			name: "SyncAggregatorSelectionData",
-			s:    &altair.SyncAggregatorSelectionData{},
+			name:      "SyncAggregatorSelectionData",
+			s:         &altair.SyncAggregatorSelectionData{},
+			yamlValue: &syncAggregatorSelectionDataVector{},
 		},
 		{
 			name: "SyncCommittee",
@@ -304,9 +308,18 @@ func TestConsensusSpec(t *testing.T) {
 			require.NoError(t, err)
 			if info.IsDir() {
 				t.Run(fmt.Sprintf("%s/%s", test.name, info.Name()), func(t *testing.T) {
-					s1 := clone.Clone(test.s)
+					yamlValue := test.s
+					if test.yamlValue != nil {
+						yamlValue = test.yamlValue
+					}
+					s1 := clone.Clone(yamlValue)
 					// Obtain the struct from the YAML.
 					specYAML, err := os.ReadFile(filepath.Join(path, "value.yaml"))
+					require.NoError(t, err)
+					var vector specyaml.Node
+					require.NoError(t, specyaml.Unmarshal(specYAML, &vector))
+					blockVectorFlow(&vector)
+					specYAML, err = specyaml.Marshal(&vector)
 					require.NoError(t, err)
 					require.NoError(t, yaml.Unmarshal(specYAML, s1))
 					// Confirm we can return to the YAML.
@@ -335,6 +348,11 @@ func TestConsensusSpec(t *testing.T) {
 					require.NoError(t, err)
 					generatedRoot := fmt.Sprintf("{root: '%#x'}\n", string(generatedRootBytes[:]))
 					require.YAMLEq(t, string(specYAMLRoot), generatedRoot)
+
+					// Confirm the merkle tree hashes to the same root, as proofs are generated from it.
+					tree, err := dynssz.GetGlobalDynSsz().GetTree(s2)
+					require.NoError(t, err)
+					require.Equal(t, generatedRootBytes[:], tree.Hash())
 				})
 			}
 
@@ -345,7 +363,7 @@ func TestConsensusSpec(t *testing.T) {
 
 func testYAMLFormat(input []byte) string {
 	val := make(map[string]any)
-	if err := yaml.UnmarshalWithOptions(input, &val, yaml.UseOrderedMap()); err != nil {
+	if err := yaml.Unmarshal(input, &val); err != nil {
 		panic(err)
 	}
 
@@ -366,6 +384,21 @@ func testYAMLFormat(input []byte) string {
 	return string(bytes.ToLower(res))
 }
 
+// The Altair type has no YAML field tag; this fixture shape does not change its public codec.
+type syncAggregatorSelectionDataVector struct {
+	Slot              phase0.Slot `yaml:"slot"`
+	SubcommitteeIndex uint64      `yaml:"subcommittee_index"`
+}
+
+func blockVectorFlow(node *specyaml.Node) {
+	if node.Kind == specyaml.MappingNode || node.Kind == specyaml.SequenceNode {
+		node.Style &^= specyaml.FlowStyle
+	}
+	for _, child := range node.Content {
+		blockVectorFlow(child)
+	}
+}
+
 // normalizeVectorNumbers renders every integer as a string.  The spec vectors
 // write integers bare, while upstream's Gloas types marshal them quoted; both
 // decode to the same value.
@@ -374,10 +407,6 @@ func normalizeVectorNumbers(value any) any {
 	case map[string]any:
 		for key, item := range v {
 			v[key] = normalizeVectorNumbers(item)
-		}
-	case yaml.MapSlice:
-		for i := range v {
-			v[i].Value = normalizeVectorNumbers(v[i].Value)
 		}
 	case []any:
 		for i, item := range v {
