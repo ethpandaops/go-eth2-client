@@ -82,34 +82,106 @@ type beaconStateJSON struct {
 
 // MarshalJSON implements json.Marshaler.
 func (b *BeaconState) MarshalJSON() ([]byte, error) {
+	blockRoots := b.BlockRoots
+	if blockRoots == nil {
+		blockRoots = []phase0.Root{}
+	}
+
+	stateRoots := b.StateRoots
+	if stateRoots == nil {
+		stateRoots = []phase0.Root{}
+	}
+
+	historicalRoots := b.HistoricalRoots
+	if historicalRoots == nil {
+		historicalRoots = []phase0.Root{}
+	}
+
+	eth1DataVotes := b.ETH1DataVotes
+	if eth1DataVotes == nil {
+		eth1DataVotes = []*phase0.ETH1Data{}
+	}
+
+	validators := b.Validators
+	if validators == nil {
+		validators = []*phase0.Validator{}
+	}
+
 	balances := make([]string, len(b.Balances))
 	for i := range b.Balances {
 		balances[i] = fmt.Sprintf("%d", b.Balances[i])
 	}
+
 	randaoMixes := make([]string, len(b.RANDAOMixes))
 	for i := range b.RANDAOMixes {
 		randaoMixes[i] = fmt.Sprintf("%#x", b.RANDAOMixes[i])
 	}
+
 	slashings := make([]string, len(b.Slashings))
 	for i := range b.Slashings {
 		slashings[i] = fmt.Sprintf("%d", b.Slashings[i])
 	}
+
 	previousEpochParticipation := make([]string, len(b.PreviousEpochParticipation))
 	for i := range b.PreviousEpochParticipation {
 		previousEpochParticipation[i] = fmt.Sprintf("%d", b.PreviousEpochParticipation[i])
 	}
+
 	currentEpochParticipation := make([]string, len(b.CurrentEpochParticipation))
 	for i := range b.CurrentEpochParticipation {
 		currentEpochParticipation[i] = fmt.Sprintf("%d", b.CurrentEpochParticipation[i])
 	}
+
 	inactivityScores := make([]string, len(b.InactivityScores))
 	for i := range b.InactivityScores {
 		inactivityScores[i] = strconv.FormatUint(b.InactivityScores[i], 10)
 	}
+
+	historicalSummaries := b.HistoricalSummaries
+	if historicalSummaries == nil {
+		historicalSummaries = []*capella.HistoricalSummary{}
+	}
+
+	pendingDeposits := b.PendingDeposits
+	if pendingDeposits == nil {
+		pendingDeposits = []*electra.PendingDeposit{}
+	}
+
+	pendingPartialWithdrawals := b.PendingPartialWithdrawals
+	if pendingPartialWithdrawals == nil {
+		pendingPartialWithdrawals = []*electra.PendingPartialWithdrawal{}
+	}
+
+	pendingConsolidations := b.PendingConsolidations
+	if pendingConsolidations == nil {
+		pendingConsolidations = []*electra.PendingConsolidation{}
+	}
+
 	proposerLookahead := make([]string, len(b.ProposerLookahead))
 	for i := range b.ProposerLookahead {
 		proposerLookahead[i] = fmt.Sprintf("%d", b.ProposerLookahead[i])
 	}
+
+	builders := b.Builders
+	if builders == nil {
+		builders = []*Builder{}
+	}
+
+	builderPendingPayments := b.BuilderPendingPayments
+	if builderPendingPayments == nil {
+		builderPendingPayments = []*BuilderPendingPayment{}
+	}
+
+	builderPendingWithdrawals := b.BuilderPendingWithdrawals
+	if builderPendingWithdrawals == nil {
+		builderPendingWithdrawals = []*BuilderPendingWithdrawal{}
+	}
+
+	payloadExpectedWithdrawals := b.PayloadExpectedWithdrawals
+	if payloadExpectedWithdrawals == nil {
+		payloadExpectedWithdrawals = []*capella.Withdrawal{}
+	}
+
 	ptcWindow := make([][]string, len(b.PTCWindow))
 	for i := range b.PTCWindow {
 		ptcWindow[i] = make([]string, len(b.PTCWindow[i]))
@@ -124,13 +196,13 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		Slot:                          b.Slot,
 		Fork:                          b.Fork,
 		LatestBlockHeader:             b.LatestBlockHeader,
-		BlockRoots:                    b.BlockRoots,
-		StateRoots:                    b.StateRoots,
-		HistoricalRoots:               b.HistoricalRoots,
+		BlockRoots:                    blockRoots,
+		StateRoots:                    stateRoots,
+		HistoricalRoots:               historicalRoots,
 		ETH1Data:                      b.ETH1Data,
-		ETH1DataVotes:                 b.ETH1DataVotes,
+		ETH1DataVotes:                 eth1DataVotes,
 		ETH1DepositIndex:              strconv.FormatUint(b.ETH1DepositIndex, 10),
-		Validators:                    b.Validators,
+		Validators:                    validators,
 		Balances:                      balances,
 		RANDAOMixes:                   randaoMixes,
 		Slashings:                     slashings,
@@ -146,24 +218,24 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		LatestBlockHash:               fmt.Sprintf("%#x", b.LatestBlockHash),
 		NextWithdrawalIndex:           fmt.Sprintf("%d", b.NextWithdrawalIndex),
 		NextWithdrawalValidatorIndex:  fmt.Sprintf("%d", b.NextWithdrawalValidatorIndex),
-		HistoricalSummaries:           b.HistoricalSummaries,
+		HistoricalSummaries:           historicalSummaries,
 		DepositRequestsStartIndex:     fmt.Sprintf("%d", b.DepositRequestsStartIndex),
 		DepositBalanceToConsume:       b.DepositBalanceToConsume,
 		ExitBalanceToConsume:          b.ExitBalanceToConsume,
 		EarliestExitEpoch:             b.EarliestExitEpoch,
 		ConsolidationBalanceToConsume: b.ConsolidationBalanceToConsume,
 		EarliestConsolidationEpoch:    b.EarliestConsolidationEpoch,
-		PendingDeposits:               b.PendingDeposits,
-		PendingPartialWithdrawals:     b.PendingPartialWithdrawals,
-		PendingConsolidations:         b.PendingConsolidations,
+		PendingDeposits:               pendingDeposits,
+		PendingPartialWithdrawals:     pendingPartialWithdrawals,
+		PendingConsolidations:         pendingConsolidations,
 		ProposerLookahead:             proposerLookahead,
-		Builders:                      b.Builders,
+		Builders:                      builders,
 		NextWithdrawalBuilderIndex:    fmt.Sprintf("%d", b.NextWithdrawalBuilderIndex),
 		ExecutionPayloadAvailability:  fmt.Sprintf("%#x", b.ExecutionPayloadAvailability),
-		BuilderPendingPayments:        b.BuilderPendingPayments,
-		BuilderPendingWithdrawals:     b.BuilderPendingWithdrawals,
+		BuilderPendingPayments:        builderPendingPayments,
+		BuilderPendingWithdrawals:     builderPendingWithdrawals,
 		LatestExecutionPayloadBid:     b.LatestExecutionPayloadBid,
-		PayloadExpectedWithdrawals:    b.PayloadExpectedWithdrawals,
+		PayloadExpectedWithdrawals:    payloadExpectedWithdrawals,
 		PTCWindow:                     ptcWindow,
 	})
 }

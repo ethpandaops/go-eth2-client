@@ -14,10 +14,12 @@
 package gloas_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	apiGloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
+	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -33,4 +35,29 @@ func TestSignedExecutionPayloadEnvelopeContentsYAML(t *testing.T) {
 	var obtained apiGloas.SignedExecutionPayloadEnvelopeContents
 	require.NoError(t, obtained.UnmarshalYAML(marshaled))
 	require.Equal(t, input, &obtained)
+}
+
+func TestSignedExecutionPayloadEnvelopeContentsJSONNilSlices(t *testing.T) {
+	input := &apiGloas.SignedExecutionPayloadEnvelopeContents{
+		SignedExecutionPayloadEnvelope: &gloas.SignedExecutionPayloadEnvelope{
+			Message: validExecutionPayloadEnvelope(),
+		},
+	}
+
+	data, err := json.Marshal(input)
+	require.NoError(t, err)
+
+	var doc map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(data, &doc))
+	require.Equal(t, "[]", string(doc["kzg_proofs"]))
+	require.Equal(t, "[]", string(doc["blobs"]))
+	require.Nil(t, input.KZGProofs)
+	require.Nil(t, input.Blobs)
+
+	var decoded apiGloas.SignedExecutionPayloadEnvelopeContents
+	require.NoError(t, json.Unmarshal(data, &decoded))
+
+	reencoded, err := json.Marshal(&decoded)
+	require.NoError(t, err)
+	require.Equal(t, string(data), string(reencoded))
 }

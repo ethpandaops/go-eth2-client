@@ -44,19 +44,54 @@ type beaconBlockBodyJSON struct {
 
 // MarshalJSON implements json.Marshaler.
 func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
+	proposerSlashings := b.ProposerSlashings
+	if proposerSlashings == nil {
+		proposerSlashings = []*phase0.ProposerSlashing{}
+	}
+
+	attesterSlashings := b.AttesterSlashings
+	if attesterSlashings == nil {
+		attesterSlashings = []*AttesterSlashing{}
+	}
+
+	attestations := b.Attestations
+	if attestations == nil {
+		attestations = []*Attestation{}
+	}
+
+	deposits := b.Deposits
+	if deposits == nil {
+		deposits = []*phase0.Deposit{}
+	}
+
+	voluntaryExits := b.VoluntaryExits
+	if voluntaryExits == nil {
+		voluntaryExits = []*phase0.SignedVoluntaryExit{}
+	}
+
+	blsToExecutionChanges := b.BLSToExecutionChanges
+	if blsToExecutionChanges == nil {
+		blsToExecutionChanges = []*capella.SignedBLSToExecutionChange{}
+	}
+
+	payloadAttestations := b.PayloadAttestations
+	if payloadAttestations == nil {
+		payloadAttestations = []*PayloadAttestation{}
+	}
+
 	return json.Marshal(&beaconBlockBodyJSON{
 		RANDAOReveal:              fmt.Sprintf("%#x", b.RANDAOReveal),
 		ETH1Data:                  b.ETH1Data,
 		Graffiti:                  fmt.Sprintf("%#x", b.Graffiti),
-		ProposerSlashings:         b.ProposerSlashings,
-		AttesterSlashings:         b.AttesterSlashings,
-		Attestations:              b.Attestations,
-		Deposits:                  b.Deposits,
-		VoluntaryExits:            b.VoluntaryExits,
+		ProposerSlashings:         proposerSlashings,
+		AttesterSlashings:         attesterSlashings,
+		Attestations:              attestations,
+		Deposits:                  deposits,
+		VoluntaryExits:            voluntaryExits,
 		SyncAggregate:             b.SyncAggregate,
-		BLSToExecutionChanges:     b.BLSToExecutionChanges,
+		BLSToExecutionChanges:     blsToExecutionChanges,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
-		PayloadAttestations:       b.PayloadAttestations,
+		PayloadAttestations:       payloadAttestations,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
 	})
 }

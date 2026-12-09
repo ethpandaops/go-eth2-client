@@ -230,3 +230,27 @@ func TestBlockContentsJSONPreservesBlobs(t *testing.T) {
 	require.Equal(t, byte(0xaa), decoded.Blobs[0][0])
 	require.Equal(t, byte(0xbb), decoded.Blobs[0][len(decoded.Blobs[0])-1])
 }
+
+func TestBlockContentsJSONNilSlices(t *testing.T) {
+	contents := &apiv1gloas.BlockContents{
+		Block:                    validBeaconBlock(),
+		ExecutionPayloadEnvelope: validExecutionPayloadEnvelope(),
+	}
+
+	data, err := json.Marshal(contents)
+	require.NoError(t, err)
+
+	var doc map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(data, &doc))
+	require.Equal(t, "[]", string(doc["kzg_proofs"]))
+	require.Equal(t, "[]", string(doc["blobs"]))
+	require.Nil(t, contents.KZGProofs)
+	require.Nil(t, contents.Blobs)
+
+	var decoded apiv1gloas.BlockContents
+	require.NoError(t, json.Unmarshal(data, &decoded))
+
+	reencoded, err := json.Marshal(&decoded)
+	require.NoError(t, err)
+	require.Equal(t, string(data), string(reencoded))
+}
