@@ -42,12 +42,12 @@ func TestValidatorPQRegistrationRequest(t *testing.T) {
 	req := &heze.ValidatorPQRegistrationRequest{}
 	copy(req.SourceAddress[:], filledSlice(0x11, 20))
 	copy(req.ValidatorPubkey[:], filledSlice(0x22, 48))
-	copy(req.PQData[:], filledSlice(0x33, 64))
+	copy(req.PQData[:], filledSlice(0x33, 72))
 
 	sszData, err := req.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 132)
-	require.Equal(t, 132, req.SizeSSZ())
+	require.Len(t, sszData, 140)
+	require.Equal(t, 140, req.SizeSSZ())
 
 	var fromSSZ heze.ValidatorPQRegistrationRequest
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -81,12 +81,12 @@ func TestValidatorPQRegistration(t *testing.T) {
 	reg := &heze.ValidatorPQRegistration{
 		ValidatorIndex: 42,
 	}
-	copy(reg.PQData[:], filledSlice(0x44, 64))
+	copy(reg.PQData[:], filledSlice(0x44, 72))
 
 	sszData, err := reg.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 72)
-	require.Equal(t, 72, reg.SizeSSZ())
+	require.Len(t, sszData, 80)
+	require.Equal(t, 80, reg.SizeSSZ())
 
 	var fromSSZ heze.ValidatorPQRegistration
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -113,12 +113,12 @@ func TestBuilderPQRegistrationRequest(t *testing.T) {
 	req := &heze.BuilderPQRegistrationRequest{}
 	copy(req.SourceAddress[:], filledSlice(0x55, 20))
 	copy(req.BuilderPubkey[:], filledSlice(0x66, 48))
-	copy(req.PQData[:], filledSlice(0x77, 32))
+	copy(req.PQData[:], filledSlice(0x77, 36))
 
 	sszData, err := req.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 100)
-	require.Equal(t, 100, req.SizeSSZ())
+	require.Len(t, sszData, 104)
+	require.Equal(t, 104, req.SizeSSZ())
 
 	var fromSSZ heze.BuilderPQRegistrationRequest
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -145,12 +145,12 @@ func TestBuilderPQRegistrationRequest(t *testing.T) {
 func TestBuilderPQRegistration(t *testing.T) {
 	reg := &heze.BuilderPQRegistration{}
 	copy(reg.BuilderPubkey[:], filledSlice(0x88, 48))
-	copy(reg.PQData[:], filledSlice(0x99, 32))
+	copy(reg.PQData[:], filledSlice(0x99, 36))
 
 	sszData, err := reg.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 80)
-	require.Equal(t, 80, reg.SizeSSZ())
+	require.Len(t, sszData, 84)
+	require.Equal(t, 84, reg.SizeSSZ())
 
 	var fromSSZ heze.BuilderPQRegistration
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -184,14 +184,14 @@ func TestExecutionRequestsAndEnvelopeRoundTrip(t *testing.T) {
 			{
 				SourceAddress:   bellatrix.ExecutionAddress{0x01},
 				ValidatorPubkey: phase0.BLSPubKey{0x02},
-				PQData:          [64]byte{0x03},
+				PQData:          [72]byte{0x03},
 			},
 		},
 		BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{
 			{
 				SourceAddress: bellatrix.ExecutionAddress{0x04},
 				BuilderPubkey: phase0.BLSPubKey{0x05},
-				PQData:        [32]byte{0x06},
+				PQData:        [36]byte{0x06},
 			},
 		},
 	}
@@ -258,19 +258,19 @@ func TestEIP8483HashTreeRoots(t *testing.T) {
 	vreq := &heze.ValidatorPQRegistrationRequest{}
 	copy(vreq.SourceAddress[:], filledSlice(0x11, 20))
 	copy(vreq.ValidatorPubkey[:], filledSlice(0x22, 48))
-	copy(vreq.PQData[:], filledSlice(0x33, 64))
+	copy(vreq.PQData[:], filledSlice(0x33, 72))
 
 	vreg := &heze.ValidatorPQRegistration{ValidatorIndex: 42}
-	copy(vreg.PQData[:], filledSlice(0x44, 64))
+	copy(vreg.PQData[:], filledSlice(0x44, 72))
 
 	breq := &heze.BuilderPQRegistrationRequest{}
 	copy(breq.SourceAddress[:], filledSlice(0x55, 20))
 	copy(breq.BuilderPubkey[:], filledSlice(0x66, 48))
-	copy(breq.PQData[:], filledSlice(0x77, 32))
+	copy(breq.PQData[:], filledSlice(0x77, 36))
 
 	breg := &heze.BuilderPQRegistration{}
 	copy(breg.BuilderPubkey[:], filledSlice(0x88, 48))
-	copy(breg.PQData[:], filledSlice(0x99, 32))
+	copy(breg.PQData[:], filledSlice(0x99, 36))
 
 	emptyReqs := &heze.ExecutionRequests{}
 	popReqs := &heze.ExecutionRequests{
@@ -283,12 +283,12 @@ func TestEIP8483HashTreeRoots(t *testing.T) {
 		hashRoot func() ([32]byte, error)
 		wantHex  string
 	}{
-		{"ValidatorPQRegistrationRequest", vreq.HashTreeRoot, "1dce550bc4891175fbf8219d599b2cc01bd587015d8c1c57fa8333e38a1b77ac"},
-		{"ValidatorPQRegistration", vreg.HashTreeRoot, "3920cd2f5282b3367cfcc2904d31ffcb3a5c0dc1be3d7bca98b22f575a6f53fe"},
-		{"BuilderPQRegistrationRequest", breq.HashTreeRoot, "50516ad2bc6dbd428bd53fd1740b92db0df18cdac412994e071fcb15feaa23e1"},
-		{"BuilderPQRegistration", breg.HashTreeRoot, "140098699ffa1c03075c140c9d4f815e9ab0823a370d55fb8e2fb661f1cc8aed"},
+		{"ValidatorPQRegistrationRequest", vreq.HashTreeRoot, "6c8117d5d4b591807e67524e42ecc440bb8e7693e201f9281972b79e4e8cb895"},
+		{"ValidatorPQRegistration", vreg.HashTreeRoot, "3989e39b43a638659847990616104d857b28fdfd62930ecd54ebe1bf3f557581"},
+		{"BuilderPQRegistrationRequest", breq.HashTreeRoot, "835b7e45f8646ed2dff4d3d4dbdd5e62dfd4b6f5ec4cf772538c41944cd0b765"},
+		{"BuilderPQRegistration", breg.HashTreeRoot, "4e3dd1cd7d0f63b945c5be2c347ba54007ad22da49118b9d70fe324203252afa"},
 		{"EmptyExecutionRequests", emptyReqs.HashTreeRoot, "0b80410cfa53bcf5287d3c0fe0a5aed81982300c242b365a7bb2ee5af2a5c661"},
-		{"PopulatedExecutionRequests", popReqs.HashTreeRoot, "6390959c777cf2e77b9b25c2e4515cea9c01f1cdd67e7829f3daded3b19b83bb"},
+		{"PopulatedExecutionRequests", popReqs.HashTreeRoot, "2c054948e371294c173828c997638aea8283eba9b1ddd5c4ffd5279873fca12c"},
 	}
 
 	for _, tc := range cases {

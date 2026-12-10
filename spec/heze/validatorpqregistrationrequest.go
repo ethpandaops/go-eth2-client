@@ -25,7 +25,7 @@ import (
 type ValidatorPQRegistrationRequest struct {
 	SourceAddress   bellatrix.ExecutionAddress `ssz-size:"20"`
 	ValidatorPubkey phase0.BLSPubKey           `ssz-size:"48"`
-	PQData          [64]byte                   `ssz-size:"64"`
+	PQData          [72]byte                   `ssz-size:"72"`
 }
 
 // String returns a string version of the structure.

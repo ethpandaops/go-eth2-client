@@ -285,10 +285,10 @@ func TestExecutionRequestsVersionedHeze(t *testing.T) {
 	src := &all.ExecutionRequests{
 		Version: version.DataVersionHeze,
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{
-			{PQData: [64]byte{0x0a}},
+			{PQData: [72]byte{0x0a}},
 		},
 		BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{
-			{PQData: [32]byte{0x0b}},
+			{PQData: [36]byte{0x0b}},
 		},
 	}
 
