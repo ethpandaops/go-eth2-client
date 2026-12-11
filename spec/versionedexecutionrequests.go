@@ -217,6 +217,25 @@ func (v *VersionedExecutionRequests) BuilderExits() ([]*gloas.BuilderExitRequest
 	}
 }
 
+// SweepThresholds returns the set sweep threshold requests (EIP-8148, heze only).
+func (v *VersionedExecutionRequests) SweepThresholds() ([]*heze.SetSweepThresholdRequest, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas:
+		return nil, errors.New("set sweep threshold requests are not present before heze")
+	case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no heze execution requests")
+		}
+
+		return v.Heze.SweepThresholds, nil
+	case DataVersionPQ:
+		return nil, errors.New("set sweep threshold requests are not present in pq")
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
 // String returns a string version of the structure.
 func (v *VersionedExecutionRequests) String() string {
 	switch v.Version {

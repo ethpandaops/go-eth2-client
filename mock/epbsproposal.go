@@ -227,5 +227,6 @@ func mockHezeExecutionRequests() *heze.ExecutionRequests {
 		BuilderExits:             []*gloas.BuilderExitRequest{},
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
+		SweepThresholds:          []*heze.SetSweepThresholdRequest{},
 	}
 }

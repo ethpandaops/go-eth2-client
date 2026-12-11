@@ -246,7 +246,7 @@ func TestExecutionRequestsAndEnvelopeRoundTrip(t *testing.T) {
 	require.Equal(t, wantRoot, gotRoot)
 
 	// Confirm empty Heze ExecutionRequests root differs from empty Gloas ExecutionRequests root
-	// because active_fields changes from width=5 (0x1f) to width=7 (0x7f).
+	// because active_fields changes from width=5 (0x1f) to width=8 (0xff).
 	emptyHezeRoot, err := (&heze.ExecutionRequests{}).HashTreeRoot()
 	require.NoError(t, err)
 	emptyGloasRoot, err := (&gloas.ExecutionRequests{}).HashTreeRoot()
@@ -272,10 +272,20 @@ func TestEIP8483HashTreeRoots(t *testing.T) {
 	copy(breg.BuilderPubkey[:], filledSlice(0x88, 48))
 	copy(breg.PQData[:], filledSlice(0x99, 36))
 
+	sreq := &heze.SetSweepThresholdRequest{Threshold: 64_000_000_000}
+	copy(sreq.SourceAddress[:], filledSlice(0xaa, 20))
+	copy(sreq.ValidatorPubkey[:], filledSlice(0xbb, 48))
+
 	emptyReqs := &heze.ExecutionRequests{}
 	popReqs := &heze.ExecutionRequests{
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{vreq},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{breq},
+	}
+
+	sweepReqs := &heze.ExecutionRequests{
+		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{vreq},
+		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{breq},
+		SweepThresholds:          []*heze.SetSweepThresholdRequest{sreq},
 	}
 
 	cases := []struct {
@@ -287,8 +297,10 @@ func TestEIP8483HashTreeRoots(t *testing.T) {
 		{"ValidatorPQRegistration", vreg.HashTreeRoot, "3989e39b43a638659847990616104d857b28fdfd62930ecd54ebe1bf3f557581"},
 		{"BuilderPQRegistrationRequest", breq.HashTreeRoot, "835b7e45f8646ed2dff4d3d4dbdd5e62dfd4b6f5ec4cf772538c41944cd0b765"},
 		{"BuilderPQRegistration", breg.HashTreeRoot, "4e3dd1cd7d0f63b945c5be2c347ba54007ad22da49118b9d70fe324203252afa"},
-		{"EmptyExecutionRequests", emptyReqs.HashTreeRoot, "0b80410cfa53bcf5287d3c0fe0a5aed81982300c242b365a7bb2ee5af2a5c661"},
-		{"PopulatedExecutionRequests", popReqs.HashTreeRoot, "2c054948e371294c173828c997638aea8283eba9b1ddd5c4ffd5279873fca12c"},
+		{"EmptyExecutionRequests", emptyReqs.HashTreeRoot, "881cec4af8c549b569691d3d5fdb45e294f1e60de8e261d2f8b3e325caf702df"},
+		{"PopulatedExecutionRequests", popReqs.HashTreeRoot, "ff9a6c9643f7f5236e97792ef5fa5e225d359a438befce0b1f62a6dad37c1416"},
+		{"SetSweepThresholdRequest", sreq.HashTreeRoot, "049010ef7d92f38bd3755d2c51ddcff179cdd81594b45454eac0e78f53b534d9"},
+		{"SweepThresholdExecutionRequests", sweepReqs.HashTreeRoot, "6b3453ff20c90bd66a4f7dcc647b518e184fbad16df6e473af2049f403898e62"},
 	}
 
 	for _, tc := range cases {
@@ -315,6 +327,7 @@ func TestExecutionRequestsMarshalJSONEmptySlices(t *testing.T) {
 		"builder_exits",
 		"validator_pq_registrations",
 		"builder_pq_registrations",
+		"sweep_thresholds",
 	} {
 		require.Equal(t, "[]", string(fields[key]), "field %s should marshal nil slice as []", key)
 	}

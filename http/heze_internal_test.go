@@ -60,6 +60,7 @@ func hezeBlockJSON(t *testing.T, slot phase0.Slot) []byte {
 	require.True(t, ok)
 	parentReqs["validator_pq_registrations"] = []any{}
 	parentReqs["builder_pq_registrations"] = []any{}
+	parentReqs["sweep_thresholds"] = []any{}
 
 	data, err = json.Marshal(block)
 	require.NoError(t, err)
@@ -80,6 +81,7 @@ func validHezeExecutionPayloadEnvelope() *heze.ExecutionPayloadEnvelope {
 			BuilderExits:             base.ExecutionRequests.BuilderExits,
 			ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
 			BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
+			SweepThresholds:          []*heze.SetSweepThresholdRequest{},
 		},
 		BuilderIndex:          base.BuilderIndex,
 		BeaconBlockRoot:       base.BeaconBlockRoot,

@@ -17,6 +17,8 @@ types:
     output: executionpayloadenvelope_ssz.go
   - name: ExecutionRequests
     output: executionrequests_ssz.go
+  - name: SetSweepThresholdRequest
+    output: setsweepthresholdrequest_ssz.go
   - name: SignedBeaconBlock
     output: signedbeaconblock_ssz.go
   - name: SignedExecutionPayloadEnvelope

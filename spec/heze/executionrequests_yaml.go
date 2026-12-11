@@ -32,6 +32,7 @@ type executionRequestsYAML struct {
 	BuilderExits             []*gloas.BuilderExitRequest       `yaml:"builder_exits"`
 	ValidatorPQRegistrations []*ValidatorPQRegistrationRequest `yaml:"validator_pq_registrations"`
 	BuilderPQRegistrations   []*BuilderPQRegistrationRequest   `yaml:"builder_pq_registrations"`
+	SweepThresholds          []*SetSweepThresholdRequest       `yaml:"sweep_thresholds"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -44,6 +45,7 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		BuilderExits:             e.BuilderExits,
 		ValidatorPQRegistrations: e.ValidatorPQRegistrations,
 		BuilderPQRegistrations:   e.BuilderPQRegistrations,
+		SweepThresholds:          e.SweepThresholds,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

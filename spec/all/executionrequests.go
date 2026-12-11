@@ -39,6 +39,7 @@ type ExecutionRequests struct {
 	BuilderExits              []*gloas.BuilderExitRequest
 	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest
 	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest
+	SweepThresholds           []*heze.SetSweepThresholdRequest
 	ValidatorPreregistrations []*pq.ValidatorPreregistrationRequest
 	BuilderPreregistrations   []*pq.BuilderPreregistrationRequest
 	VoluntaryExits            []*pq.VoluntaryExitRequest
