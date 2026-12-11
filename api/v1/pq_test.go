@@ -71,7 +71,7 @@ func TestPQValidatorJSON(t *testing.T) {
 		"status":  "active_ongoing",
 		"validator": &pq.Validator{
 			PublicKey:             pq.XMSSPubKey{0x02},
-			VRFRoot:               phase0.Root{0x03},
+			VRFRoot:               pq.VRFRoot{0x03},
 			WithdrawalCredentials: make([]byte, 32),
 			ExitEpoch:             7,
 		},
@@ -84,7 +84,7 @@ func TestPQValidatorJSON(t *testing.T) {
 
 	vrfRoot, err := validator.Validator.VRFRoot()
 	require.NoError(t, err)
-	require.Equal(t, phase0.Root{0x03}, vrfRoot)
+	require.Equal(t, pq.VRFRoot{0x03}, vrfRoot)
 
 	pubKey, err := validator.Validator.PublicKey()
 	require.NoError(t, err)

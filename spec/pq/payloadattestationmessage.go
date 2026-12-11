@@ -25,7 +25,7 @@ import (
 type PayloadAttestationMessage struct {
 	ValidatorIndex phase0.ValidatorIndex
 	Data           *gloas.PayloadAttestationData
-	Signature      XMSSSignature `ssz-size:"2404"`
+	Signature      XMSSSignature
 }
 
 // String returns a string version of the structure.

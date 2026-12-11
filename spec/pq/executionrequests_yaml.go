@@ -19,20 +19,23 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
 
 // executionRequestsYAML is the spec representation of the struct.
 type executionRequestsYAML struct {
-	Deposits                  []*electra.DepositRequest          `yaml:"deposits"`
-	Withdrawals               []*electra.WithdrawalRequest       `yaml:"withdrawals"`
-	Consolidations            []*electra.ConsolidationRequest    `yaml:"consolidations"`
-	BuilderDeposits           []*gloas.BuilderDepositRequest     `yaml:"builder_deposits"`
-	BuilderExits              []*gloas.BuilderExitRequest        `yaml:"builder_exits"`
-	ValidatorPreregistrations []*ValidatorPreregistrationRequest `yaml:"validator_preregistrations"`
-	BuilderPreregistrations   []*BuilderPreregistrationRequest   `yaml:"builder_preregistrations"`
-	VoluntaryExits            []*VoluntaryExitRequest            `yaml:"voluntary_exits"`
+	Deposits                  []*electra.DepositRequest              `yaml:"deposits"`
+	Withdrawals               []*electra.WithdrawalRequest           `yaml:"withdrawals"`
+	Consolidations            []*electra.ConsolidationRequest        `yaml:"consolidations"`
+	BuilderDeposits           []*gloas.BuilderDepositRequest         `yaml:"builder_deposits"`
+	BuilderExits              []*gloas.BuilderExitRequest            `yaml:"builder_exits"`
+	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest `yaml:"validator_pq_registrations"`
+	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest   `yaml:"builder_pq_registrations"`
+	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `yaml:"validator_preregistrations"`
+	BuilderPreregistrations   []*BuilderPreregistrationRequest       `yaml:"builder_preregistrations"`
+	VoluntaryExits            []*VoluntaryExitRequest                `yaml:"voluntary_exits"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -62,6 +65,16 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		builderExits = []*gloas.BuilderExitRequest{}
 	}
 
+	validatorPQRegistrations := e.ValidatorPQRegistrations
+	if validatorPQRegistrations == nil {
+		validatorPQRegistrations = []*heze.ValidatorPQRegistrationRequest{}
+	}
+
+	builderPQRegistrations := e.BuilderPQRegistrations
+	if builderPQRegistrations == nil {
+		builderPQRegistrations = []*heze.BuilderPQRegistrationRequest{}
+	}
+
 	validatorPreregistrations := e.ValidatorPreregistrations
 	if validatorPreregistrations == nil {
 		validatorPreregistrations = []*ValidatorPreregistrationRequest{}
@@ -83,6 +96,8 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		Consolidations:            consolidations,
 		BuilderDeposits:           builderDeposits,
 		BuilderExits:              builderExits,
+		ValidatorPQRegistrations:  validatorPQRegistrations,
+		BuilderPQRegistrations:    builderPQRegistrations,
 		ValidatorPreregistrations: validatorPreregistrations,
 		BuilderPreregistrations:   builderPreregistrations,
 		VoluntaryExits:            voluntaryExits,

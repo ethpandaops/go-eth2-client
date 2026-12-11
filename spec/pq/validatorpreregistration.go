@@ -22,9 +22,9 @@ import (
 
 // ValidatorPreregistration is a validator preregistration held in the PQ beacon state.
 type ValidatorPreregistration struct {
-	PublicKey             XMSSPubKey  `ssz-size:"32"`
-	WithdrawalCredentials []byte      `ssz-size:"32"`
-	VRFRoot               phase0.Root `ssz-size:"32"`
+	PublicKey             XMSSPubKey
+	WithdrawalCredentials []byte `ssz-size:"32"`
+	VRFRoot               VRFRoot
 	ExpiryEpoch           phase0.Epoch
 }
 

@@ -24,8 +24,8 @@ import (
 type BeaconBlock struct {
 	Slot          phase0.Slot
 	ProposerIndex phase0.ValidatorIndex
-	ParentRoot    phase0.Root `ssz-size:"32"`
-	StateRoot     phase0.Root `ssz-size:"32"`
+	ParentRoot    phase0.Root
+	StateRoot     phase0.Root
 	Body          *BeaconBlockBody
 }
 

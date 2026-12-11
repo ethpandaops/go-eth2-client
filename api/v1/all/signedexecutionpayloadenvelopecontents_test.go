@@ -95,14 +95,14 @@ func testHezeSignedExecutionPayloadEnvelope() *heze.SignedExecutionPayloadEnvelo
 					{
 						SourceAddress:   bellatrix.ExecutionAddress{0x21},
 						ValidatorPubkey: phase0.BLSPubKey{0x22},
-						PQData:          [64]byte{0x23},
+						PQData:          [72]byte{0x23},
 					},
 				},
 				BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{
 					{
 						SourceAddress: bellatrix.ExecutionAddress{0x31},
 						BuilderPubkey: phase0.BLSPubKey{0x32},
-						PQData:        [32]byte{0x33},
+						PQData:        [36]byte{0x33},
 					},
 				},
 			},

@@ -23,7 +23,7 @@ import (
 // SignedBeaconBlockHeader is a beacon block header signed with XMSS.
 type SignedBeaconBlockHeader struct {
 	Message   *phase0.BeaconBlockHeader
-	Signature XMSSSignature `ssz-size:"2404"`
+	Signature XMSSSignature
 }
 
 // String returns a string version of the structure.

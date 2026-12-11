@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/require"
@@ -241,22 +242,19 @@ func TestVersionedPQAccessors(t *testing.T) {
 		PQ: &pq.SignedBeaconBlock{
 			Message: &pq.BeaconBlock{
 				Body: &pq.BeaconBlockBody{
-					ETH1Data: &phase0.ETH1Data{DepositCount: 3},
-					Deposits: []*phase0.Deposit{{}},
-					Proof:    []byte{0x01},
+					Proof: []byte{0x01},
 				},
 			},
 			Signature: pq.XMSSSignature{0x02},
 		},
 	}
 
-	eth1Data, err := block.ETH1Data()
-	require.NoError(t, err)
-	require.Equal(t, uint64(3), eth1Data.DepositCount)
+	// PQ builds on Heze, which removed the eth1 data and the deposits (EIP-8015).
+	_, err := block.ETH1Data()
+	require.ErrorContains(t, err, "no eth1 data in pq")
 
-	deposits, err := block.Deposits()
-	require.NoError(t, err)
-	require.Len(t, deposits, 1)
+	_, err = block.Deposits()
+	require.ErrorContains(t, err, "no deposits in pq")
 
 	proof, err := block.AttestationProof()
 	require.NoError(t, err)
@@ -280,14 +278,12 @@ func TestVersionedPQAccessors(t *testing.T) {
 	state := &spec.VersionedBeaconState{
 		Version: spec.DataVersionPQ,
 		PQ: &pq.BeaconState{
-			DepositRequestsStartIndex: 11,
-			Validators:                []*pq.Validator{{}},
+			Validators: []*pq.Validator{{}},
 		},
 	}
 
-	startIndex, err := state.DepositRequestsStartIndex()
-	require.NoError(t, err)
-	require.Equal(t, uint64(11), startIndex)
+	_, err = state.DepositRequestsStartIndex()
+	require.ErrorContains(t, err, "state does not provide deposit requests start index")
 
 	validators, err := state.Validators()
 	require.NoError(t, err)
@@ -297,10 +293,23 @@ func TestVersionedPQAccessors(t *testing.T) {
 
 	requests := &spec.VersionedExecutionRequests{
 		Version: spec.DataVersionPQ,
-		PQ:      &pq.ExecutionRequests{VoluntaryExits: []*pq.VoluntaryExitRequest{{}}},
+		PQ: &pq.ExecutionRequests{
+			ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
+			BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}, {}},
+			VoluntaryExits:           []*pq.VoluntaryExitRequest{{}},
+		},
 	}
 
 	exits, err := requests.VoluntaryExits()
 	require.NoError(t, err)
 	require.Len(t, exits, 1)
+
+	// PQ keeps the Heze PQ registration requests in the execution requests.
+	validatorPQRegistrations, err := requests.ValidatorPQRegistrations()
+	require.NoError(t, err)
+	require.Len(t, validatorPQRegistrations, 1)
+
+	builderPQRegistrations, err := requests.BuilderPQRegistrations()
+	require.NoError(t, err)
+	require.Len(t, builderPQRegistrations, 2)
 }

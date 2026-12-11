@@ -1,8 +1,3 @@
-dev:
-  - update Heze support to the rescoped spec
-    - breaking: remove `heze.InclusionList`, `heze.SignedInclusionList`, Heze-only `ExecutionPayloadBid` and `SignedExecutionPayloadBid`, `PayloadAttributesV5`, and the `inclusion_list` event topic
-    - breaking: `VersionedSignedExecutionPayloadBid.Heze` now uses `*gloas.SignedExecutionPayloadBid`
-    - add EIP-8483 PQ registration types (`ValidatorPQRegistration`, `ValidatorPQRegistrationRequest`, `BuilderPQRegistration`, `BuilderPQRegistrationRequest`), Heze `ExecutionRequests`, `ExecutionPayloadEnvelope`, `SignedExecutionPayloadEnvelope`, and `SignedExecutionPayloadEnvelopeContents`, and `ParentExecutionRequests()` accessors
 
 0.30.3:
  - stop bounding all post response sizes and only filter for new epbs endpoints 

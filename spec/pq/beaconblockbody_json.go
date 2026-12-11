@@ -19,19 +19,16 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
 )
 
 // beaconBlockBodyJSON is the spec representation of the struct.
 type beaconBlockBodyJSON struct {
 	VRFReveal                 []string                   `json:"randao_reveal"`
-	ETH1Data                  *phase0.ETH1Data           `json:"eth1_data"`
 	Graffiti                  string                     `json:"graffiti"`
 	ProposerSlashings         []*ProposerSlashing        `json:"proposer_slashings"`
 	AttesterSlashings         []*AttesterSlashing        `json:"attester_slashings"`
 	Attestations              []*Attestation             `json:"attestations"`
-	Deposits                  []*phase0.Deposit          `json:"deposits"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `json:"signed_execution_payload_bid"`
 	ParentExecutionRequests   *ExecutionRequests         `json:"parent_execution_requests"`
 	Proof                     string                     `json:"proof"`
@@ -59,19 +56,12 @@ func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
 		attestations = []*Attestation{}
 	}
 
-	deposits := b.Deposits
-	if deposits == nil {
-		deposits = []*phase0.Deposit{}
-	}
-
 	return json.Marshal(&beaconBlockBodyJSON{
 		VRFReveal:                 vRFReveal,
-		ETH1Data:                  b.ETH1Data,
 		Graffiti:                  fmt.Sprintf("%#x", b.Graffiti),
 		ProposerSlashings:         proposerSlashings,
 		AttesterSlashings:         attesterSlashings,
 		Attestations:              attestations,
-		Deposits:                  deposits,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
 		Proof:                     fmt.Sprintf("0x%x", b.Proof),
@@ -96,16 +86,11 @@ func (b *BeaconBlockBody) UnmarshalJSON(input []byte) error {
 		if err != nil {
 			return errors.Wrap(err, "invalid value for randao reveal")
 		}
-		if len(root) != phase0.RootLength {
+		if len(root) != VRFRootSize {
 			return fmt.Errorf("incorrect length %d for randao reveal", len(root))
 		}
 		copy(b.VRFReveal[i][:], root)
 	}
-
-	if data.ETH1Data == nil {
-		return errors.New("eth1 data missing")
-	}
-	b.ETH1Data = data.ETH1Data
 
 	if data.Graffiti == "" {
 		return errors.New("graffiti missing")
@@ -133,11 +118,6 @@ func (b *BeaconBlockBody) UnmarshalJSON(input []byte) error {
 		return errors.New("attestations missing")
 	}
 	b.Attestations = data.Attestations
-
-	if data.Deposits == nil {
-		return errors.New("deposits missing")
-	}
-	b.Deposits = data.Deposits
 
 	if data.SignedExecutionPayloadBid == nil {
 		return errors.New("signed execution payload bid missing")

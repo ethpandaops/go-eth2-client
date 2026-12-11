@@ -39,14 +39,14 @@ func TestBlockContentsRoundTrip(t *testing.T) {
 					},
 				},
 				ParentExecutionRequests: &heze.ExecutionRequests{
-					ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{PQData: [64]byte{0x07}}},
+					ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{PQData: [72]byte{0x07}}},
 				},
 			},
 		},
 		ExecutionPayloadEnvelope: &heze.ExecutionPayloadEnvelope{
 			Payload: &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(7)},
 			ExecutionRequests: &heze.ExecutionRequests{
-				BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{{PQData: [32]byte{0x09}}},
+				BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{{PQData: [36]byte{0x09}}},
 			},
 			BuilderIndex: 3,
 		},

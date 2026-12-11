@@ -730,7 +730,7 @@ func TestVersionedEPBSProposalIsEmpty(t *testing.T) {
 // extracts the versioned parent execution requests across Gloas, Heze, and PQ
 // from whichever arm execution_payload_included selects.
 func TestVersionedEPBSProposalParentExecutionRequests(t *testing.T) {
-	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [64]byte{0x01}}
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [72]byte{0x01}}
 	gloasReqs := &gloas.ExecutionRequests{}
 	hezeReqs := &heze.ExecutionRequests{
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},

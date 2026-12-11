@@ -999,11 +999,7 @@ func (v *VersionedSignedBeaconBlock) ETH1Data() (*phase0.ETH1Data, error) {
 	case DataVersionHeze:
 		return nil, errors.New("no eth1 data in heze")
 	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no pq block")
-		}
-
-		return v.PQ.Message.Body.ETH1Data, nil
+		return nil, errors.New("no eth1 data in pq")
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1065,11 +1061,7 @@ func (v *VersionedSignedBeaconBlock) Deposits() ([]*phase0.Deposit, error) {
 	case DataVersionHeze:
 		return nil, errors.New("no deposits in heze")
 	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no pq block")
-		}
-
-		return v.PQ.Message.Body.Deposits, nil
+		return nil, errors.New("no deposits in pq")
 	default:
 		return nil, errors.New("unknown version")
 	}

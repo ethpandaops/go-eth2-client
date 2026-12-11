@@ -52,14 +52,14 @@ func TestSignedExecutionPayloadEnvelopeContentsRoundTrip(t *testing.T) {
 						{
 							SourceAddress:   bellatrix.ExecutionAddress{0x11},
 							ValidatorPubkey: phase0.BLSPubKey{0x22},
-							PQData:          [64]byte{0x33},
+							PQData:          [72]byte{0x33},
 						},
 					},
 					BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{
 						{
 							SourceAddress: bellatrix.ExecutionAddress{0x44},
 							BuilderPubkey: phase0.BLSPubKey{0x55},
-							PQData:        [32]byte{0x66},
+							PQData:        [36]byte{0x66},
 						},
 					},
 				},

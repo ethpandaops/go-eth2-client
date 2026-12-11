@@ -23,6 +23,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/goccy/go-yaml"
@@ -93,6 +94,10 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "BuilderPendingWithdrawal",
 			s:    &gloas.BuilderPendingWithdrawal{},
+		},
+		{
+			name: "BuilderPQRegistrationRequest",
+			s:    &heze.BuilderPQRegistrationRequest{},
 		},
 		{
 			name: "BuilderPreregistration",
@@ -223,6 +228,10 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &pq.Validator{},
 		},
 		{
+			name: "ValidatorPQRegistrationRequest",
+			s:    &heze.ValidatorPQRegistrationRequest{},
+		},
+		{
 			name: "ValidatorPreregistration",
 			s:    &pq.ValidatorPreregistration{},
 		},
@@ -291,6 +300,97 @@ func TestConsensusSpec(t *testing.T) {
 
 			return nil
 		}))
+	}
+}
+
+// TestConsensusSpecLimits tests the list limits of the types against the ssz_limit suite of the
+// Ethereum consensus spec tests: a list filled to its limit must decode, and one over it must not.
+// It covers the containers whose lists are declared in this package.
+func TestConsensusSpecLimits(t *testing.T) {
+	if os.Getenv("CONSENSUS_SPEC_TESTS_DIR") == "" {
+		t.Skip("CONSENSUS_SPEC_TESTS_DIR not supplied, not running spec tests")
+	}
+
+	tests := []struct {
+		name string
+		s    any
+	}{
+		{
+			name: "Attestation",
+			s:    &pq.Attestation{},
+		},
+		{
+			name: "BeaconBlockBody",
+			s:    &pq.BeaconBlockBody{},
+		},
+		{
+			name: "BeaconState",
+			s:    &pq.BeaconState{},
+		},
+		{
+			name: "ExecutionRequests",
+			s:    &pq.ExecutionRequests{},
+		},
+		{
+			name: "IndexedAttestation",
+			s:    &pq.IndexedAttestation{},
+		},
+	}
+
+	baseDir := filepath.Join(os.Getenv("CONSENSUS_SPEC_TESTS_DIR"), "tests", "mainnet", "pq", "ssz_static")
+	for _, test := range tests {
+		dir := filepath.Join(baseDir, test.name, "ssz_limit")
+		entries, err := os.ReadDir(dir)
+		require.NoError(t, err)
+		require.NotEmpty(t, entries)
+
+		for _, entry := range entries {
+			if !entry.IsDir() {
+				continue
+			}
+
+			t.Run(fmt.Sprintf("%s/%s", test.name, entry.Name()), func(t *testing.T) {
+				path := filepath.Join(dir, entry.Name())
+
+				// A case without metadata is valid.
+				meta := struct {
+					Valid bool `yaml:"valid"`
+				}{Valid: true}
+				metaYAML, err := os.ReadFile(filepath.Join(path, "meta.yaml"))
+				if !os.IsNotExist(err) {
+					require.NoError(t, err)
+					require.NoError(t, yaml.Unmarshal(metaYAML, &meta))
+				}
+
+				compressedSpecSSZ, err := os.ReadFile(filepath.Join(path, "serialized.ssz_snappy"))
+				require.NoError(t, err)
+				var specSSZ []byte
+				specSSZ, err = snappy.Decode(specSSZ, compressedSpecSSZ)
+				require.NoError(t, err)
+
+				s := clone.Clone(test.s)
+				err = s.(sszutils.FastsszUnmarshaler).UnmarshalSSZ(specSSZ)
+				if !meta.Valid {
+					require.Error(t, err)
+
+					return
+				}
+				require.NoError(t, err)
+
+				// Confirm we can return to the SSZ.
+				remarshalledSpecSSZ, err := s.(sszutils.FastsszMarshaler).MarshalSSZ()
+				require.NoError(t, err)
+				require.Equal(t, specSSZ, remarshalledSpecSSZ)
+
+				// Confirm we calculate the same root.
+				specYAMLRoot, err := os.ReadFile(filepath.Join(path, "roots.yaml"))
+				require.NoError(t, err)
+				generatedRootBytes, err := s.(sszutils.FastsszHashRoot).HashTreeRoot()
+				require.NoError(t, err)
+				generatedRoot := fmt.Sprintf("{root: '%#x'}\n", string(generatedRootBytes[:]))
+				require.YAMLEq(t, string(specYAMLRoot), generatedRoot)
+			})
+		}
 	}
 }
 

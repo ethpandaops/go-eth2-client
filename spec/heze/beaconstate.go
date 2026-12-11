@@ -28,7 +28,7 @@ import (
 // BeaconState represents a beacon state for Heze (EIP-8015, EIP-8483).
 type BeaconState struct {
 	GenesisTime                   uint64                              `ssz-index:"0"`
-	GenesisValidatorsRoot         phase0.Root                         `ssz-index:"1"                                                 ssz-size:"32"`
+	GenesisValidatorsRoot         phase0.Root                         `ssz-index:"1"`
 	Slot                          phase0.Slot                         `ssz-index:"2"`
 	Fork                          *phase0.Fork                        `ssz-index:"3"`
 	LatestBlockHeader             *phase0.BeaconBlockHeader           `ssz-index:"4"`
@@ -48,7 +48,7 @@ type BeaconState struct {
 	InactivityScores              []uint64                            `ssz-index:"21"                                                ssz-type:"progressive-list"`
 	CurrentSyncCommittee          *altair.SyncCommittee               `ssz-index:"22"`
 	NextSyncCommittee             *altair.SyncCommittee               `ssz-index:"23"`
-	LatestBlockHash               phase0.Hash32                       `ssz-index:"24"                                                ssz-size:"32"`
+	LatestBlockHash               phase0.Hash32                       `ssz-index:"24"`
 	NextWithdrawalIndex           capella.WithdrawalIndex             `ssz-index:"25"`
 	NextWithdrawalValidatorIndex  phase0.ValidatorIndex               `ssz-index:"26"`
 	HistoricalSummaries           []*capella.HistoricalSummary        `ssz-index:"27"                                                ssz-max:"16777216"`
@@ -67,7 +67,7 @@ type BeaconState struct {
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `dynssz-size:"SLOTS_PER_EPOCH*2"                               ssz-index:"41"              ssz-size:"64"`
 	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal   `ssz-index:"42"                                                ssz-type:"progressive-list"`
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `ssz-index:"43"`
-	PayloadExpectedWithdrawals    []*capella.Withdrawal               `ssz-index:"44"                                                ssz-type:"progressive-list"`
+	PayloadExpectedWithdrawals    []*capella.Withdrawal               `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD"                      ssz-index:"44"              ssz-max:"16"        ssz-type:"progressive-list"`
 	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE" ssz-index:"45"              ssz-size:"96,512"`
 	ValidatorPQRegistrations      []*ValidatorPQRegistration          `ssz-index:"46"                                                ssz-type:"progressive-list"`
 	BuilderPQRegistrations        []*BuilderPQRegistration            `ssz-index:"47"                                                ssz-type:"progressive-list"`

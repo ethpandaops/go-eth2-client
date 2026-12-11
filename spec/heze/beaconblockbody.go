@@ -27,14 +27,14 @@ import (
 type BeaconBlockBody struct {
 	RANDAOReveal              phase0.BLSSignature                   `ssz-index:"0"`
 	Graffiti                  [32]byte                              `ssz-index:"2"`
-	ProposerSlashings         []*phase0.ProposerSlashing            `ssz-index:"3"  ssz-type:"progressive-list"`
-	AttesterSlashings         []*gloas.AttesterSlashing             `ssz-index:"4"  ssz-type:"progressive-list"`
-	Attestations              []*gloas.Attestation                  `ssz-index:"5"  ssz-type:"progressive-list"`
-	VoluntaryExits            []*phase0.SignedVoluntaryExit         `ssz-index:"7"  ssz-type:"progressive-list"`
+	ProposerSlashings         []*phase0.ProposerSlashing            `dynssz-max:"MAX_PROPOSER_SLASHINGS"         ssz-index:"3"  ssz-max:"16" ssz-type:"progressive-list"`
+	AttesterSlashings         []*gloas.AttesterSlashing             `dynssz-max:"MAX_ATTESTER_SLASHINGS_ELECTRA" ssz-index:"4"  ssz-max:"1"  ssz-type:"progressive-list"`
+	Attestations              []*gloas.Attestation                  `dynssz-max:"MAX_ATTESTATIONS_ELECTRA"       ssz-index:"5"  ssz-max:"8"  ssz-type:"progressive-list"`
+	VoluntaryExits            []*phase0.SignedVoluntaryExit         `dynssz-max:"MAX_VOLUNTARY_EXITS"            ssz-index:"7"  ssz-max:"16" ssz-type:"progressive-list"`
 	SyncAggregate             *altair.SyncAggregate                 `ssz-index:"8"`
-	BLSToExecutionChanges     []*capella.SignedBLSToExecutionChange `ssz-index:"9"  ssz-type:"progressive-list"`
+	BLSToExecutionChanges     []*capella.SignedBLSToExecutionChange `dynssz-max:"MAX_BLS_TO_EXECUTION_CHANGES"   ssz-index:"9"  ssz-max:"16" ssz-type:"progressive-list"`
 	SignedExecutionPayloadBid *gloas.SignedExecutionPayloadBid      `ssz-index:"10"`
-	PayloadAttestations       []*gloas.PayloadAttestation           `ssz-index:"11" ssz-type:"progressive-list"`
+	PayloadAttestations       []*gloas.PayloadAttestation           `dynssz-max:"MAX_PAYLOAD_ATTESTATIONS"       ssz-index:"11" ssz-max:"4"  ssz-type:"progressive-list"`
 	ParentExecutionRequests   *ExecutionRequests                    `ssz-index:"12"`
 }
 

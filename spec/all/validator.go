@@ -36,7 +36,7 @@ var (
 type Validator struct {
 	Version                    version.DataVersion
 	PublicKey                  PubKey
-	VRFRoot                    phase0.Root
+	VRFRoot                    pq.VRFRoot
 	WithdrawalCredentials      []byte
 	EffectiveBalance           phase0.Gwei
 	Slashed                    bool

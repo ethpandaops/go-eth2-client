@@ -168,8 +168,8 @@ func TestVersionedPayloadAttestationDataPQ(t *testing.T) {
 }
 
 func TestVersionedHezePQRegistrations(t *testing.T) {
-	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [64]byte{0x01}}
-	bldReq := &heze.BuilderPQRegistrationRequest{PQData: [32]byte{0x02}}
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [72]byte{0x01}}
+	bldReq := &heze.BuilderPQRegistrationRequest{PQData: [36]byte{0x02}}
 	reqs := &spec.VersionedExecutionRequests{
 		Version: spec.DataVersionHeze,
 		Heze: &heze.ExecutionRequests{
@@ -192,8 +192,8 @@ func TestVersionedHezePQRegistrations(t *testing.T) {
 	_, err = gloasReqs.BuilderPQRegistrations()
 	require.ErrorContains(t, err, "not present before heze")
 
-	valReg := &heze.ValidatorPQRegistration{ValidatorIndex: 9, PQData: [64]byte{0x03}}
-	bldReg := &heze.BuilderPQRegistration{PQData: [32]byte{0x04}}
+	valReg := &heze.ValidatorPQRegistration{ValidatorIndex: 9, PQData: [72]byte{0x03}}
+	bldReg := &heze.BuilderPQRegistration{PQData: [36]byte{0x04}}
 	state := &spec.VersionedBeaconState{
 		Version: spec.DataVersionHeze,
 		Heze: &heze.BeaconState{
@@ -218,7 +218,7 @@ func TestVersionedHezePQRegistrations(t *testing.T) {
 }
 
 func TestVersionedParentExecutionRequests(t *testing.T) {
-	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [64]byte{0x01}}
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [72]byte{0x01}}
 	hezeReqs := &heze.ExecutionRequests{
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
 	}

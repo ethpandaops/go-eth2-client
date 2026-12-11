@@ -22,9 +22,9 @@ import (
 
 // IndexedAttestation is the PQ indexed attestation, proven by a STARK proof rather than signed.
 type IndexedAttestation struct {
-	AttestingIndices []uint64                `ssz-index:"0"                     ssz-type:"progressive-list"`
+	AttestingIndices []uint64                `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT_PQ" ssz-index:"0" ssz-max:"32768"   ssz-type:"progressive-list"`
 	Data             *phase0.AttestationData `ssz-index:"1"`
-	Proof            []byte                  `dynssz-max:"MAX_STARK_PROOF_SIZE" ssz-index:"2"               ssz-max:"1048576"`
+	Proof            []byte                  `dynssz-max:"MAX_STARK_PROOF_SIZE"                                    ssz-index:"3" ssz-max:"1048576"`
 }
 
 // String returns a string version of the structure.

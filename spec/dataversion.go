@@ -43,8 +43,6 @@ const (
 	// DataVersionHeze is data applicable for the Heze release of the beacon chain.
 	DataVersionHeze
 	// DataVersionPQ is data applicable for the post-quantum fork of the beacon chain.
-	// It is a sibling devnet fork built on Gloas, not Heze's successor, so callers must
-	// not assume versions >= DataVersionHeze use the Heze schema.
 	DataVersionPQ
 )
 

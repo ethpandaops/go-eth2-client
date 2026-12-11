@@ -23,9 +23,9 @@ import (
 
 // BuilderPQRegistrationRequest represents a builder PQ registration request (EIP-8483).
 type BuilderPQRegistrationRequest struct {
-	SourceAddress bellatrix.ExecutionAddress `ssz-size:"20"`
-	BuilderPubkey phase0.BLSPubKey           `ssz-size:"48"`
-	PQData        [32]byte                   `ssz-size:"32"`
+	SourceAddress bellatrix.ExecutionAddress
+	BuilderPubkey phase0.BLSPubKey
+	PQData        [36]byte
 }
 
 // String returns a string version of the structure.

@@ -413,14 +413,8 @@ func (v *VersionedBeaconState) DepositRequestsStartIndex() (uint64, error) {
 		}
 
 		return v.Gloas.DepositRequestsStartIndex, nil
-	case DataVersionHeze:
+	case DataVersionHeze, DataVersionPQ:
 		return 0, errors.New("state does not provide deposit requests start index")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq state")
-		}
-
-		return v.PQ.DepositRequestsStartIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}

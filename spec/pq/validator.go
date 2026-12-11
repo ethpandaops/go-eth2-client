@@ -22,9 +22,9 @@ import (
 
 // Validator is the PQ validator record: an XMSS public key and a VRF root in place of the BLS public key.
 type Validator struct {
-	PublicKey                  XMSSPubKey  `ssz-size:"32"`
-	VRFRoot                    phase0.Root `ssz-size:"32"`
-	WithdrawalCredentials      []byte      `ssz-size:"32"`
+	PublicKey                  XMSSPubKey
+	VRFRoot                    VRFRoot
+	WithdrawalCredentials      []byte `ssz-size:"32"`
 	EffectiveBalance           phase0.Gwei
 	Slashed                    bool
 	ActivationEligibilityEpoch phase0.Epoch

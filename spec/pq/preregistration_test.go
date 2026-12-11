@@ -27,8 +27,8 @@ func TestValidatorPreregistrationExpiryEpoch(t *testing.T) {
 		WithdrawalCredentials: filled(2, 32),
 		ExpiryEpoch:           8192,
 	}
-	copy(prereg.PublicKey[:], filled(1, 32))
-	copy(prereg.VRFRoot[:], filled(3, 32))
+	copy(prereg.PublicKey[:], filled(1, pq.XMSSPubKeySize))
+	copy(prereg.VRFRoot[:], filled(3, pq.VRFRootSize))
 
 	data, err := json.Marshal(prereg)
 	require.NoError(t, err)
@@ -60,7 +60,7 @@ func TestBuilderPreregistrationExpiryEpoch(t *testing.T) {
 		WithdrawalCredentials: filled(2, 32),
 		ExpiryEpoch:           8192,
 	}
-	copy(prereg.PublicKey[:], filled(1, 32))
+	copy(prereg.PublicKey[:], filled(1, pq.XMSSPubKeySize))
 
 	data, err := json.Marshal(prereg)
 	require.NoError(t, err)
