@@ -32,6 +32,7 @@ type executionRequestsJSON struct {
 	BuilderExits             []*gloas.BuilderExitRequest       `json:"builder_exits"`
 	ValidatorPQRegistrations []*ValidatorPQRegistrationRequest `json:"validator_pq_registrations"`
 	BuilderPQRegistrations   []*BuilderPQRegistrationRequest   `json:"builder_pq_registrations"`
+	SweepThresholds          []*SetSweepThresholdRequest       `json:"sweep_thresholds"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -71,6 +72,11 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 		builderPQRegistrations = []*BuilderPQRegistrationRequest{}
 	}
 
+	sweepThresholds := e.SweepThresholds
+	if sweepThresholds == nil {
+		sweepThresholds = []*SetSweepThresholdRequest{}
+	}
+
 	return json.Marshal(&executionRequestsJSON{
 		Deposits:                 deposits,
 		Withdrawals:              withdrawals,
@@ -79,6 +85,7 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 		BuilderExits:             builderExits,
 		ValidatorPQRegistrations: validatorPQRegistrations,
 		BuilderPQRegistrations:   builderPQRegistrations,
+		SweepThresholds:          sweepThresholds,
 	})
 }
 
@@ -156,6 +163,16 @@ func (e *ExecutionRequests) UnmarshalJSON(input []byte) error {
 	for i := range e.BuilderPQRegistrations {
 		if e.BuilderPQRegistrations[i] == nil {
 			return fmt.Errorf("builder pq registrations entry %d missing", i)
+		}
+	}
+
+	if err := json.Unmarshal(raw["sweep_thresholds"], &e.SweepThresholds); err != nil {
+		return errors.Wrap(err, "sweep_thresholds")
+	}
+
+	for i := range e.SweepThresholds {
+		if e.SweepThresholds[i] == nil {
+			return fmt.Errorf("sweep thresholds entry %d missing", i)
 		}
 	}
 
