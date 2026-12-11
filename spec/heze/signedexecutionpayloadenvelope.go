@@ -23,7 +23,7 @@ import (
 // SignedExecutionPayloadEnvelope represents a signed execution payload envelope in Heze.
 type SignedExecutionPayloadEnvelope struct {
 	Message   *ExecutionPayloadEnvelope
-	Signature phase0.BLSSignature `ssz-size:"96"`
+	Signature phase0.BLSSignature
 }
 
 // String returns a string version of the structure.

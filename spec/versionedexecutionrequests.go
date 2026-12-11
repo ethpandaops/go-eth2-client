@@ -308,7 +308,7 @@ func (v *VersionedExecutionRequests) VoluntaryExits() ([]*pq.VoluntaryExitReques
 	}
 }
 
-// ValidatorPQRegistrations returns the validator PQ registration requests (EIP-8483, heze).
+// ValidatorPQRegistrations returns the validator PQ registration requests (EIP-8483, heze onwards).
 func (v *VersionedExecutionRequests) ValidatorPQRegistrations() ([]*heze.ValidatorPQRegistrationRequest, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
@@ -321,13 +321,17 @@ func (v *VersionedExecutionRequests) ValidatorPQRegistrations() ([]*heze.Validat
 
 		return v.Heze.ValidatorPQRegistrations, nil
 	case DataVersionPQ:
-		return nil, errors.New("validator pq registration requests are not present in pq")
+		if v.PQ == nil {
+			return nil, errors.New("no pq execution requests")
+		}
+
+		return v.PQ.ValidatorPQRegistrations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
 }
 
-// BuilderPQRegistrations returns the builder PQ registration requests (EIP-8483, heze).
+// BuilderPQRegistrations returns the builder PQ registration requests (EIP-8483, heze onwards).
 func (v *VersionedExecutionRequests) BuilderPQRegistrations() ([]*heze.BuilderPQRegistrationRequest, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
@@ -340,7 +344,11 @@ func (v *VersionedExecutionRequests) BuilderPQRegistrations() ([]*heze.BuilderPQ
 
 		return v.Heze.BuilderPQRegistrations, nil
 	case DataVersionPQ:
-		return nil, errors.New("builder pq registration requests are not present in pq")
+		if v.PQ == nil {
+			return nil, errors.New("no pq execution requests")
+		}
+
+		return v.PQ.BuilderPQRegistrations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}

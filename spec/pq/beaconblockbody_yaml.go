@@ -18,7 +18,6 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
@@ -26,12 +25,10 @@ import (
 // beaconBlockBodyYAML is the spec representation of the struct.
 type beaconBlockBodyYAML struct {
 	VRFReveal                 []string                   `yaml:"randao_reveal"`
-	ETH1Data                  *phase0.ETH1Data           `yaml:"eth1_data"`
 	Graffiti                  string                     `yaml:"graffiti"`
 	ProposerSlashings         []*ProposerSlashing        `yaml:"proposer_slashings"`
 	AttesterSlashings         []*AttesterSlashing        `yaml:"attester_slashings"`
 	Attestations              []*Attestation             `yaml:"attestations"`
-	Deposits                  []*phase0.Deposit          `yaml:"deposits"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `yaml:"signed_execution_payload_bid"`
 	ParentExecutionRequests   *ExecutionRequests         `yaml:"parent_execution_requests"`
 	Proof                     string                     `yaml:"proof"`
@@ -59,19 +56,12 @@ func (b *BeaconBlockBody) MarshalYAML() ([]byte, error) {
 		attestations = []*Attestation{}
 	}
 
-	deposits := b.Deposits
-	if deposits == nil {
-		deposits = []*phase0.Deposit{}
-	}
-
 	yamlBytes, err := yaml.MarshalWithOptions(&beaconBlockBodyYAML{
 		VRFReveal:                 vRFReveal,
-		ETH1Data:                  b.ETH1Data,
 		Graffiti:                  fmt.Sprintf("%#x", b.Graffiti),
 		ProposerSlashings:         proposerSlashings,
 		AttesterSlashings:         attesterSlashings,
 		Attestations:              attestations,
-		Deposits:                  deposits,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
 		Proof:                     fmt.Sprintf("0x%x", b.Proof),

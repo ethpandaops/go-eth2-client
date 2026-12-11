@@ -21,8 +21,8 @@ import (
 
 // BuilderPreregistrationRequest is the execution layer request to preregister a builder.
 type BuilderPreregistrationRequest struct {
-	PublicKey             XMSSPubKey `ssz-size:"32"`
-	WithdrawalCredentials []byte     `ssz-size:"32"`
+	PublicKey             XMSSPubKey
+	WithdrawalCredentials []byte `ssz-size:"32"`
 }
 
 // String returns a string version of the structure.

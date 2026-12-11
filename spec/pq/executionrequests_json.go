@@ -18,19 +18,22 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/pkg/errors"
 )
 
 // executionRequestsJSON is the spec representation of the struct.
 type executionRequestsJSON struct {
-	Deposits                  []*electra.DepositRequest          `json:"deposits"`
-	Withdrawals               []*electra.WithdrawalRequest       `json:"withdrawals"`
-	Consolidations            []*electra.ConsolidationRequest    `json:"consolidations"`
-	BuilderDeposits           []*gloas.BuilderDepositRequest     `json:"builder_deposits"`
-	BuilderExits              []*gloas.BuilderExitRequest        `json:"builder_exits"`
-	ValidatorPreregistrations []*ValidatorPreregistrationRequest `json:"validator_preregistrations"`
-	BuilderPreregistrations   []*BuilderPreregistrationRequest   `json:"builder_preregistrations"`
-	VoluntaryExits            []*VoluntaryExitRequest            `json:"voluntary_exits"`
+	Deposits                  []*electra.DepositRequest              `json:"deposits"`
+	Withdrawals               []*electra.WithdrawalRequest           `json:"withdrawals"`
+	Consolidations            []*electra.ConsolidationRequest        `json:"consolidations"`
+	BuilderDeposits           []*gloas.BuilderDepositRequest         `json:"builder_deposits"`
+	BuilderExits              []*gloas.BuilderExitRequest            `json:"builder_exits"`
+	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest `json:"validator_pq_registrations"`
+	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest   `json:"builder_pq_registrations"`
+	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `json:"validator_preregistrations"`
+	BuilderPreregistrations   []*BuilderPreregistrationRequest       `json:"builder_preregistrations"`
+	VoluntaryExits            []*VoluntaryExitRequest                `json:"voluntary_exits"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -60,6 +63,16 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 		builderExits = []*gloas.BuilderExitRequest{}
 	}
 
+	validatorPQRegistrations := e.ValidatorPQRegistrations
+	if validatorPQRegistrations == nil {
+		validatorPQRegistrations = []*heze.ValidatorPQRegistrationRequest{}
+	}
+
+	builderPQRegistrations := e.BuilderPQRegistrations
+	if builderPQRegistrations == nil {
+		builderPQRegistrations = []*heze.BuilderPQRegistrationRequest{}
+	}
+
 	validatorPreregistrations := e.ValidatorPreregistrations
 	if validatorPreregistrations == nil {
 		validatorPreregistrations = []*ValidatorPreregistrationRequest{}
@@ -81,6 +94,8 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 		Consolidations:            consolidations,
 		BuilderDeposits:           builderDeposits,
 		BuilderExits:              builderExits,
+		ValidatorPQRegistrations:  validatorPQRegistrations,
+		BuilderPQRegistrations:    builderPQRegistrations,
 		ValidatorPreregistrations: validatorPreregistrations,
 		BuilderPreregistrations:   builderPreregistrations,
 		VoluntaryExits:            voluntaryExits,
@@ -118,6 +133,16 @@ func (e *ExecutionRequests) UnmarshalJSON(input []byte) error {
 		return errors.New("builder exits missing")
 	}
 	e.BuilderExits = data.BuilderExits
+
+	if data.ValidatorPQRegistrations == nil {
+		return errors.New("validator pq registrations missing")
+	}
+	e.ValidatorPQRegistrations = data.ValidatorPQRegistrations
+
+	if data.BuilderPQRegistrations == nil {
+		return errors.New("builder pq registrations missing")
+	}
+	e.BuilderPQRegistrations = data.BuilderPQRegistrations
 
 	if data.ValidatorPreregistrations == nil {
 		return errors.New("validator preregistrations missing")

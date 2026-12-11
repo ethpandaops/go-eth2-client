@@ -36,9 +36,6 @@ type beaconStateYAML struct {
 	BlockRoots                    []string                            `yaml:"block_roots"`
 	StateRoots                    []string                            `yaml:"state_roots"`
 	HistoricalRoots               []string                            `yaml:"historical_roots"`
-	ETH1Data                      *phase0.ETH1Data                    `yaml:"eth1_data"`
-	ETH1DataVotes                 []*phase0.ETH1Data                  `yaml:"eth1_data_votes"`
-	ETH1DepositIndex              uint64                              `yaml:"eth1_deposit_index"`
 	Validators                    []*Validator                        `yaml:"validators"`
 	Balances                      []uint64                            `yaml:"balances"`
 	RANDAOMixes                   []string                            `yaml:"randao_mixes"`
@@ -54,7 +51,6 @@ type beaconStateYAML struct {
 	NextWithdrawalIndex           uint64                              `yaml:"next_withdrawal_index"`
 	NextWithdrawalValidatorIndex  uint64                              `yaml:"next_withdrawal_validator_index"`
 	HistoricalSummaries           []*capella.HistoricalSummary        `yaml:"historical_summaries"`
-	DepositRequestsStartIndex     uint64                              `yaml:"deposit_requests_start_index"`
 	DepositBalanceToConsume       uint64                              `yaml:"deposit_balance_to_consume"`
 	ExitBalanceToConsume          uint64                              `yaml:"exit_balance_to_consume"`
 	EarliestExitEpoch             uint64                              `yaml:"earliest_exit_epoch"`
@@ -92,11 +88,6 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 	historicalRoots := make([]string, len(b.HistoricalRoots))
 	for i := range b.HistoricalRoots {
 		historicalRoots[i] = fmt.Sprintf("%#x", b.HistoricalRoots[i])
-	}
-
-	eTH1DataVotes := b.ETH1DataVotes
-	if eTH1DataVotes == nil {
-		eTH1DataVotes = []*phase0.ETH1Data{}
 	}
 
 	validators := b.Validators
@@ -212,9 +203,6 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		BlockRoots:                    blockRoots,
 		StateRoots:                    stateRoots,
 		HistoricalRoots:               historicalRoots,
-		ETH1Data:                      b.ETH1Data,
-		ETH1DataVotes:                 eTH1DataVotes,
-		ETH1DepositIndex:              b.ETH1DepositIndex,
 		Validators:                    validators,
 		Balances:                      balances,
 		RANDAOMixes:                   rANDAOMixes,
@@ -230,7 +218,6 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		NextWithdrawalIndex:           uint64(b.NextWithdrawalIndex),
 		NextWithdrawalValidatorIndex:  uint64(b.NextWithdrawalValidatorIndex),
 		HistoricalSummaries:           historicalSummaries,
-		DepositRequestsStartIndex:     b.DepositRequestsStartIndex,
 		DepositBalanceToConsume:       uint64(b.DepositBalanceToConsume),
 		ExitBalanceToConsume:          uint64(b.ExitBalanceToConsume),
 		EarliestExitEpoch:             uint64(b.EarliestExitEpoch),

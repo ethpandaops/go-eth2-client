@@ -23,9 +23,9 @@ import (
 
 // ValidatorPQRegistrationRequest represents a validator PQ registration request (EIP-8483).
 type ValidatorPQRegistrationRequest struct {
-	SourceAddress   bellatrix.ExecutionAddress `ssz-size:"20"`
-	ValidatorPubkey phase0.BLSPubKey           `ssz-size:"48"`
-	PQData          [64]byte                   `ssz-size:"64"`
+	SourceAddress   bellatrix.ExecutionAddress
+	ValidatorPubkey phase0.BLSPubKey
+	PQData          [72]byte
 }
 
 // String returns a string version of the structure.

@@ -24,9 +24,9 @@ import (
 
 // Attestation is the PQ attestation.  It carries no signature: its validity is proven by the block's attestation proof.
 type Attestation struct {
-	AggregationBits bitfield.Bitlist        `ssz-index:"0"                              ssz-type:"progressive-bitlist"`
+	AggregationBits bitfield.Bitlist        `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT_PQ" ssz-index:"0" ssz-max:"32768" ssz-type:"progressive-bitlist"`
 	Data            *phase0.AttestationData `ssz-index:"1"`
-	CommitteeBits   bitfield.Bitvector64    `dynssz-size:"MAX_COMMITTEES_PER_SLOT_PQ/8" ssz-index:"3"                  ssz-size:"2"`
+	CommitteeBits   bitfield.Bitvector64    `dynssz-size:"MAX_COMMITTEES_PER_SLOT_PQ/8"                           ssz-index:"3" ssz-size:"2"`
 }
 
 // String returns a string version of the structure.

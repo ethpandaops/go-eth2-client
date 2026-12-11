@@ -23,9 +23,9 @@ import (
 
 // Builder is the PQ builder record, keyed by an XMSS public key.
 type Builder struct {
-	PublicKey         XMSSPubKey `ssz-size:"32"`
+	PublicKey         XMSSPubKey
 	BuilderVersion    uint8
-	ExecutionAddress  bellatrix.ExecutionAddress `ssz-size:"20"`
+	ExecutionAddress  bellatrix.ExecutionAddress
 	Balance           phase0.Gwei
 	DepositEpoch      phase0.Epoch
 	WithdrawableEpoch phase0.Epoch

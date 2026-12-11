@@ -18,19 +18,22 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/goccy/go-yaml"
 )
 
 // ExecutionRequests are the PQ execution layer requests.
 type ExecutionRequests struct {
-	Deposits                  []*electra.DepositRequest          `ssz-index:"0" ssz-type:"progressive-list"`
-	Withdrawals               []*electra.WithdrawalRequest       `ssz-index:"1" ssz-type:"progressive-list"`
-	Consolidations            []*electra.ConsolidationRequest    `ssz-index:"2" ssz-type:"progressive-list"`
-	BuilderDeposits           []*gloas.BuilderDepositRequest     `ssz-index:"3" ssz-type:"progressive-list"`
-	BuilderExits              []*gloas.BuilderExitRequest        `ssz-index:"4" ssz-type:"progressive-list"`
-	ValidatorPreregistrations []*ValidatorPreregistrationRequest `ssz-index:"7" ssz-type:"progressive-list"`
-	BuilderPreregistrations   []*BuilderPreregistrationRequest   `ssz-index:"8" ssz-type:"progressive-list"`
-	VoluntaryExits            []*VoluntaryExitRequest            `ssz-index:"9" ssz-type:"progressive-list"`
+	Deposits                  []*electra.DepositRequest              `ssz-index:"0"                                                   ssz-type:"progressive-list"`
+	Withdrawals               []*electra.WithdrawalRequest           `dynssz-max:"MAX_WITHDRAWAL_REQUESTS_PER_PAYLOAD"                ssz-index:"1"               ssz-max:"16"   ssz-type:"progressive-list"`
+	Consolidations            []*electra.ConsolidationRequest        `dynssz-max:"MAX_CONSOLIDATION_REQUESTS_PER_PAYLOAD"             ssz-index:"2"               ssz-max:"2"    ssz-type:"progressive-list"`
+	BuilderDeposits           []*gloas.BuilderDepositRequest         `dynssz-max:"MAX_BUILDER_DEPOSIT_REQUESTS_PER_PAYLOAD"           ssz-index:"3"               ssz-max:"64"   ssz-type:"progressive-list"`
+	BuilderExits              []*gloas.BuilderExitRequest            `dynssz-max:"MAX_BUILDER_EXIT_REQUESTS_PER_PAYLOAD"              ssz-index:"4"               ssz-max:"16"   ssz-type:"progressive-list"`
+	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest `dynssz-max:"MAX_VALIDATOR_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD" ssz-index:"5"               ssz-max:"1024" ssz-type:"progressive-list"`
+	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest   `dynssz-max:"MAX_BUILDER_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD"   ssz-index:"6"               ssz-max:"1024" ssz-type:"progressive-list"`
+	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `dynssz-max:"MAX_VALIDATOR_PREREGISTRATION_REQUESTS_PER_PAYLOAD" ssz-index:"7"               ssz-max:"64"   ssz-type:"progressive-list"`
+	BuilderPreregistrations   []*BuilderPreregistrationRequest       `dynssz-max:"MAX_BUILDER_PREREGISTRATION_REQUESTS_PER_PAYLOAD"   ssz-index:"8"               ssz-max:"4"    ssz-type:"progressive-list"`
+	VoluntaryExits            []*VoluntaryExitRequest                `dynssz-max:"MAX_VOLUNTARY_EXIT_REQUESTS_PER_PAYLOAD"            ssz-index:"9"               ssz-max:"16"   ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.

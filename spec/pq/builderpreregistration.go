@@ -22,8 +22,8 @@ import (
 
 // BuilderPreregistration is a builder preregistration held in the PQ beacon state.
 type BuilderPreregistration struct {
-	PublicKey             XMSSPubKey `ssz-size:"32"`
-	WithdrawalCredentials []byte     `ssz-size:"32"`
+	PublicKey             XMSSPubKey
+	WithdrawalCredentials []byte `ssz-size:"32"`
 	ExpiryEpoch           phase0.Epoch
 }
 

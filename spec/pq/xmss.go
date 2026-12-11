@@ -21,14 +21,18 @@ import (
 
 const (
 	// XMSSPubKeySize is the size of an XMSS public key in bytes.
-	XMSSPubKeySize = 32
+	XMSSPubKeySize = 36
 	// XMSSSignatureSize is the size of an XMSS signature in bytes.
-	XMSSSignatureSize = 2404
-	// VRFProofLength is the number of roots in a VRF proof.
-	VRFProofLength = 32
+	XMSSSignatureSize = 1894
+	// VRFRootSize is the size of the root of a VRF tree in bytes, which is also
+	// the size of every other node of the tree.
+	VRFRootSize = 36
+	// VRFProofLength is the number of nodes in a VRF proof: the secret of a
+	// leaf followed by the leaf's Merkle branch.
+	VRFProofLength = 33
 	// DepositPrefixSize is the number of zero bytes that pad an XMSS public key
 	// to the size of the BLS public key in a deposit.
-	DepositPrefixSize = 16
+	DepositPrefixSize = 12
 )
 
 // XMSSPubKey is an XMSS public key.
@@ -37,8 +41,11 @@ type XMSSPubKey [XMSSPubKeySize]byte
 // XMSSSignature is an XMSS signature.
 type XMSSSignature [XMSSSignatureSize]byte
 
+// VRFRoot is the root of a validator's VRF tree.
+type VRFRoot [VRFRootSize]byte
+
 // VRFProof is a VRF proof, which takes the place of the RANDAO reveal.
-type VRFProof [VRFProofLength]phase0.Root
+type VRFProof [VRFProofLength][VRFRootSize]byte
 
 // LeafIndex returns the index of the one-time key that made the signature.
 func (s *XMSSSignature) LeafIndex() uint32 {

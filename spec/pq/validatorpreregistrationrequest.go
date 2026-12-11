@@ -16,15 +16,14 @@ package pq
 import (
 	"fmt"
 
-	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
 
 // ValidatorPreregistrationRequest is the execution layer request to preregister a validator.
 type ValidatorPreregistrationRequest struct {
-	PublicKey             XMSSPubKey  `ssz-size:"32"`
-	WithdrawalCredentials []byte      `ssz-size:"32"`
-	VRFRoot               phase0.Root `ssz-size:"32"`
+	PublicKey             XMSSPubKey
+	WithdrawalCredentials []byte `ssz-size:"32"`
+	VRFRoot               VRFRoot
 }
 
 // String returns a string version of the structure.

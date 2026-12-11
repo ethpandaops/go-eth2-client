@@ -23,7 +23,7 @@ import (
 // SignedBeaconBlock is a signed beacon block.
 type SignedBeaconBlock struct {
 	Message   *BeaconBlock
-	Signature phase0.BLSSignature `ssz-size:"96"`
+	Signature phase0.BLSSignature
 }
 
 // String returns a string version of the structure.

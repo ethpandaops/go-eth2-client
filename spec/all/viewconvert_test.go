@@ -237,8 +237,8 @@ func TestFromViewUnsupportedType(t *testing.T) {
 // ExecutionRequests, SignedExecutionPayloadEnvelope, and SignedBeaconBlock,
 // including version propagation into nested PQ registration containers.
 func TestToViewFromViewHeze(t *testing.T) {
-	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [64]byte{0x0a}}
-	bldReq := &heze.BuilderPQRegistrationRequest{PQData: [32]byte{0x0b}}
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [72]byte{0x0a}}
+	bldReq := &heze.BuilderPQRegistrationRequest{PQData: [36]byte{0x0b}}
 
 	t.Run("ExecutionRequests", func(t *testing.T) {
 		src := &all.ExecutionRequests{

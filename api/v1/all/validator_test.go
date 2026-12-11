@@ -32,7 +32,7 @@ func TestValidatorJSON(t *testing.T) {
 	}
 	pqValidator := &pq.Validator{
 		PublicKey:             pq.XMSSPubKey{0x02},
-		VRFRoot:               phase0.Root{0x03},
+		VRFRoot:               pq.VRFRoot{0x03},
 		WithdrawalCredentials: make([]byte, 32),
 		EffectiveBalance:      32000000000,
 	}
@@ -41,11 +41,11 @@ func TestValidatorJSON(t *testing.T) {
 		name      string
 		validator any
 		version   version.DataVersion
-		vrfRoot   phase0.Root
+		vrfRoot   pq.VRFRoot
 		keyPrefix byte
 	}{
 		{name: "Phase0", validator: blsValidator, version: version.DataVersionPhase0, keyPrefix: 0x01},
-		{name: "PQ", validator: pqValidator, version: version.DataVersionPQ, vrfRoot: phase0.Root{0x03}, keyPrefix: 0x02},
+		{name: "PQ", validator: pqValidator, version: version.DataVersionPQ, vrfRoot: pq.VRFRoot{0x03}, keyPrefix: 0x02},
 	}
 
 	for _, test := range tests {

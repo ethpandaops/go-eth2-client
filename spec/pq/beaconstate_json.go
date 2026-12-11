@@ -39,9 +39,6 @@ type beaconStateJSON struct {
 	BlockRoots                    []string                            `json:"block_roots"`
 	StateRoots                    []string                            `json:"state_roots"`
 	HistoricalRoots               []string                            `json:"historical_roots"`
-	ETH1Data                      *phase0.ETH1Data                    `json:"eth1_data"`
-	ETH1DataVotes                 []*phase0.ETH1Data                  `json:"eth1_data_votes"`
-	ETH1DepositIndex              string                              `json:"eth1_deposit_index"`
 	Validators                    []*Validator                        `json:"validators"`
 	Balances                      []string                            `json:"balances"`
 	RANDAOMixes                   []string                            `json:"randao_mixes"`
@@ -57,7 +54,6 @@ type beaconStateJSON struct {
 	NextWithdrawalIndex           string                              `json:"next_withdrawal_index"`
 	NextWithdrawalValidatorIndex  string                              `json:"next_withdrawal_validator_index"`
 	HistoricalSummaries           []*capella.HistoricalSummary        `json:"historical_summaries"`
-	DepositRequestsStartIndex     string                              `json:"deposit_requests_start_index"`
 	DepositBalanceToConsume       string                              `json:"deposit_balance_to_consume"`
 	ExitBalanceToConsume          string                              `json:"exit_balance_to_consume"`
 	EarliestExitEpoch             string                              `json:"earliest_exit_epoch"`
@@ -95,11 +91,6 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 	historicalRoots := make([]string, len(b.HistoricalRoots))
 	for i := range b.HistoricalRoots {
 		historicalRoots[i] = fmt.Sprintf("%#x", b.HistoricalRoots[i])
-	}
-
-	eTH1DataVotes := b.ETH1DataVotes
-	if eTH1DataVotes == nil {
-		eTH1DataVotes = []*phase0.ETH1Data{}
 	}
 
 	validators := b.Validators
@@ -220,9 +211,6 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		BlockRoots:                    blockRoots,
 		StateRoots:                    stateRoots,
 		HistoricalRoots:               historicalRoots,
-		ETH1Data:                      b.ETH1Data,
-		ETH1DataVotes:                 eTH1DataVotes,
-		ETH1DepositIndex:              fmt.Sprintf("%d", b.ETH1DepositIndex),
 		Validators:                    validators,
 		Balances:                      balances,
 		RANDAOMixes:                   rANDAOMixes,
@@ -238,7 +226,6 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		NextWithdrawalIndex:           fmt.Sprintf("%d", b.NextWithdrawalIndex),
 		NextWithdrawalValidatorIndex:  fmt.Sprintf("%d", b.NextWithdrawalValidatorIndex),
 		HistoricalSummaries:           historicalSummaries,
-		DepositRequestsStartIndex:     fmt.Sprintf("%d", b.DepositRequestsStartIndex),
 		DepositBalanceToConsume:       fmt.Sprintf("%d", b.DepositBalanceToConsume),
 		ExitBalanceToConsume:          fmt.Sprintf("%d", b.ExitBalanceToConsume),
 		EarliestExitEpoch:             fmt.Sprintf("%d", b.EarliestExitEpoch),
@@ -355,25 +342,6 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 		}
 		copy(b.HistoricalRoots[i][:], root)
 	}
-
-	if data.ETH1Data == nil {
-		return errors.New("eth1 data missing")
-	}
-	b.ETH1Data = data.ETH1Data
-
-	if data.ETH1DataVotes == nil {
-		return errors.New("eth1 data votes missing")
-	}
-	b.ETH1DataVotes = data.ETH1DataVotes
-
-	if data.ETH1DepositIndex == "" {
-		return errors.New("eth1 deposit index missing")
-	}
-	eTH1DepositIndex, err := strconv.ParseUint(data.ETH1DepositIndex, 10, 64)
-	if err != nil {
-		return errors.Wrap(err, "invalid value for eth1 deposit index")
-	}
-	b.ETH1DepositIndex = eTH1DepositIndex
 
 	if data.Validators == nil {
 		return errors.New("validators missing")
@@ -516,15 +484,6 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 		return errors.New("historical summaries missing")
 	}
 	b.HistoricalSummaries = data.HistoricalSummaries
-
-	if data.DepositRequestsStartIndex == "" {
-		return errors.New("deposit requests start index missing")
-	}
-	depositRequestsStartIndex, err := strconv.ParseUint(data.DepositRequestsStartIndex, 10, 64)
-	if err != nil {
-		return errors.Wrap(err, "invalid value for deposit requests start index")
-	}
-	b.DepositRequestsStartIndex = depositRequestsStartIndex
 
 	if data.DepositBalanceToConsume == "" {
 		return errors.New("deposit balance to consume missing")

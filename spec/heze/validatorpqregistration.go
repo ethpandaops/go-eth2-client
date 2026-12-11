@@ -23,7 +23,7 @@ import (
 // ValidatorPQRegistration represents a registered validator PQ material entry in the Heze beacon state (EIP-8483).
 type ValidatorPQRegistration struct {
 	ValidatorIndex phase0.ValidatorIndex
-	PQData         [64]byte `ssz-size:"64"`
+	PQData         [72]byte
 }
 
 // String returns a string version of the structure.

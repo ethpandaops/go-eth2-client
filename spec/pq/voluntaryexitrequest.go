@@ -21,7 +21,7 @@ import (
 
 // VoluntaryExitRequest is the execution layer request to exit a validator.
 type VoluntaryExitRequest struct {
-	PublicKey XMSSPubKey `ssz-size:"32"`
+	PublicKey XMSSPubKey
 }
 
 // String returns a string version of the structure.

@@ -21,6 +21,7 @@ import (
 
 	bitfield "github.com/OffchainLabs/go-bitfield"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/holiman/uint256"
@@ -30,15 +31,14 @@ import (
 
 func minimalSpecs() map[string]any {
 	return map[string]any{
-		"SLOTS_PER_HISTORICAL_ROOT":     uint64(64),
-		"EPOCHS_PER_HISTORICAL_VECTOR":  uint64(64),
-		"EPOCHS_PER_SLASHINGS_VECTOR":   uint64(64),
-		"EPOCHS_PER_ETH1_VOTING_PERIOD": uint64(4),
-		"SLOTS_PER_EPOCH":               uint64(8),
-		"MIN_SEED_LOOKAHEAD":            uint64(1),
-		"PTC_SIZE":                      uint64(16),
-		"MAX_COMMITTEES_PER_SLOT_PQ":    uint64(4),
-		"MAX_STARK_PROOF_SIZE":          uint64(1048576),
+		"SLOTS_PER_HISTORICAL_ROOT":    uint64(64),
+		"EPOCHS_PER_HISTORICAL_VECTOR": uint64(64),
+		"EPOCHS_PER_SLASHINGS_VECTOR":  uint64(64),
+		"SLOTS_PER_EPOCH":              uint64(8),
+		"MIN_SEED_LOOKAHEAD":           uint64(1),
+		"PTC_SIZE_PQ":                  uint64(8),
+		"MAX_COMMITTEES_PER_SLOT_PQ":   uint64(4),
+		"MAX_STARK_PROOF_SIZE":         uint64(1048576),
 	}
 }
 
@@ -64,14 +64,22 @@ func testAttestation() *pq.Attestation {
 
 func testExecutionRequests() *pq.ExecutionRequests {
 	requests := &pq.ExecutionRequests{
-		VoluntaryExits: []*pq.VoluntaryExitRequest{{}},
+		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
+		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}},
+		VoluntaryExits:           []*pq.VoluntaryExitRequest{{}},
 		ValidatorPreregistrations: []*pq.ValidatorPreregistrationRequest{{
 			WithdrawalCredentials: filled(9, 32),
 		}},
 	}
-	copy(requests.VoluntaryExits[0].PublicKey[:], filled(7, 32))
-	copy(requests.ValidatorPreregistrations[0].PublicKey[:], filled(8, 32))
-	copy(requests.ValidatorPreregistrations[0].VRFRoot[:], filled(10, 32))
+	copy(requests.VoluntaryExits[0].PublicKey[:], filled(7, pq.XMSSPubKeySize))
+	copy(requests.ValidatorPreregistrations[0].PublicKey[:], filled(8, pq.XMSSPubKeySize))
+	copy(requests.ValidatorPreregistrations[0].VRFRoot[:], filled(10, pq.VRFRootSize))
+	copy(requests.ValidatorPQRegistrations[0].SourceAddress[:], filled(11, 20))
+	copy(requests.ValidatorPQRegistrations[0].ValidatorPubkey[:], filled(12, 48))
+	copy(requests.ValidatorPQRegistrations[0].PQData[:], filled(13, 72))
+	copy(requests.BuilderPQRegistrations[0].SourceAddress[:], filled(14, 20))
+	copy(requests.BuilderPQRegistrations[0].BuilderPubkey[:], filled(15, 48))
+	copy(requests.BuilderPQRegistrations[0].PQData[:], filled(16, 36))
 
 	return requests
 }
@@ -95,7 +103,7 @@ func TestContainerRoots(t *testing.T) {
 			name:  "ExecutionRequests",
 			value: testExecutionRequests(),
 			fresh: func() any { return &pq.ExecutionRequests{} },
-			root:  "b6dfa9dc7725d8490dd7bc1b6ffe3b05b62133823ebb86c1f2e856027a7b996b",
+			root:  "2700fd39415e25602c4f67d2e1c984b07518c18b49a8cefab5cfda91a5f7445d",
 		},
 		{
 			name: "IndexedAttestation",
@@ -105,7 +113,7 @@ func TestContainerRoots(t *testing.T) {
 				Proof:            filled(5, pq.XMSSSignatureSize),
 			},
 			fresh: func() any { return &pq.IndexedAttestation{} },
-			root:  "ffcf1ce8edee765686dded005254721a8ea0885c1563bccf32083d5e47051962",
+			root:  "886cad0ee82a9ab811a6dc9dc8a87dc4fd89726770cffdc385cb05c650c9ee12",
 		},
 		{
 			name: "SignedAggregateAndProof",
@@ -117,7 +125,7 @@ func TestContainerRoots(t *testing.T) {
 				},
 			},
 			fresh: func() any { return &pq.SignedAggregateAndProof{} },
-			root:  "92cd0d690be592a4dd3179dc8adaef2d0c8eb02f27a3b2be7c78b480c62761b0",
+			root:  "bbe7c3ed3320e25268f776a5ab66840589a8e2463e9dfa35c45428e2a16ecbeb",
 		},
 		{
 			name: "SignedExecutionPayloadEnvelope",
@@ -128,7 +136,7 @@ func TestContainerRoots(t *testing.T) {
 				},
 			},
 			fresh: func() any { return &pq.SignedExecutionPayloadEnvelope{} },
-			root:  "41dc0f1335663ba810a5d2733804aa359987185232522b4dd38a5681009159bd",
+			root:  "bea73bcd82af41422e94f754e6254caf33e6f654bdc1d55f5523b862d0d8409e",
 		},
 	}
 

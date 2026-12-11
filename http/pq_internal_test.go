@@ -129,7 +129,6 @@ func TestPQEPBSProposalFromResponse(t *testing.T) {
 	block := &pq.BeaconBlock{
 		Slot: 123,
 		Body: &pq.BeaconBlockBody{
-			ETH1Data: &phase0.ETH1Data{BlockHash: make([]byte, 32)},
 			SignedExecutionPayloadBid: &pq.SignedExecutionPayloadBid{
 				Message: &gloas.ExecutionPayloadBid{
 					BuilderIndex:          12,
@@ -141,7 +140,7 @@ func TestPQEPBSProposalFromResponse(t *testing.T) {
 			ParentExecutionRequests: &pq.ExecutionRequests{},
 		},
 	}
-	block.Body.VRFReveal[0] = phase0.Root{0x09}
+	block.Body.VRFReveal[0] = [pq.VRFRootSize]byte{0x09}
 
 	blockRoot, err := block.HashTreeRoot()
 	require.NoError(t, err)
@@ -219,10 +218,10 @@ func TestPQEPBSProposalFromResponse(t *testing.T) {
 func TestEPBSProposalQueryVRFReveal(t *testing.T) {
 	includePayload := true
 	reveal := &pq.VRFProof{}
-	reveal[0] = phase0.Root{0xab}
+	reveal[0] = [pq.VRFRootSize]byte{0xab}
 
 	query, err := epbsProposalQuery(&api.EPBSProposalOpts{Slot: 1, VRFReveal: reveal, IncludePayload: &includePayload})
 	require.NoError(t, err)
 	require.Contains(t, query, "randao_reveal=0xab")
-	require.Len(t, query, len("randao_reveal=0x")+2*pq.VRFProofLength*32+len("&graffiti=0x")+64+len("&include_payload=true"))
+	require.Len(t, query, len("randao_reveal=0x")+2*pq.VRFProofLength*pq.VRFRootSize+len("&graffiti=0x")+64+len("&include_payload=true"))
 }

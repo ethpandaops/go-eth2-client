@@ -23,7 +23,7 @@ import (
 // SignedExecutionPayloadBid is the PQ signed execution payload bid, signed with XMSS.
 type SignedExecutionPayloadBid struct {
 	Message   *gloas.ExecutionPayloadBid
-	Signature XMSSSignature `ssz-size:"2404"`
+	Signature XMSSSignature
 }
 
 // String returns a string version of the structure.

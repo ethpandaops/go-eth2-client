@@ -179,19 +179,19 @@ func (v *VersionedValidator) PublicKey() (*VersionedPubKey, error) {
 }
 
 // VRFRoot returns the VRF root of the validator.
-func (v *VersionedValidator) VRFRoot() (phase0.Root, error) {
+func (v *VersionedValidator) VRFRoot() (pq.VRFRoot, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return phase0.Root{}, fmt.Errorf("no vrf root in %s", v.Version)
+		return pq.VRFRoot{}, fmt.Errorf("no vrf root in %s", v.Version)
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no pq validator")
+			return pq.VRFRoot{}, errors.New("no pq validator")
 		}
 
 		return v.PQ.VRFRoot, nil
 	default:
-		return phase0.Root{}, errors.New("unknown version")
+		return pq.VRFRoot{}, errors.New("unknown version")
 	}
 }
 
