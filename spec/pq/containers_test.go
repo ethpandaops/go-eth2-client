@@ -76,10 +76,10 @@ func testExecutionRequests() *pq.ExecutionRequests {
 	copy(requests.ValidatorPreregistrations[0].VRFRoot[:], filled(10, pq.VRFRootSize))
 	copy(requests.ValidatorPQRegistrations[0].SourceAddress[:], filled(11, 20))
 	copy(requests.ValidatorPQRegistrations[0].ValidatorPubkey[:], filled(12, 48))
-	copy(requests.ValidatorPQRegistrations[0].PQData[:], filled(13, 72))
+	copy(requests.ValidatorPQRegistrations[0].PQData[:], filled(13, 80))
 	copy(requests.BuilderPQRegistrations[0].SourceAddress[:], filled(14, 20))
 	copy(requests.BuilderPQRegistrations[0].BuilderPubkey[:], filled(15, 48))
-	copy(requests.BuilderPQRegistrations[0].PQData[:], filled(16, 36))
+	copy(requests.BuilderPQRegistrations[0].PQData[:], filled(16, 40))
 
 	return requests
 }
@@ -103,7 +103,7 @@ func TestContainerRoots(t *testing.T) {
 			name:  "ExecutionRequests",
 			value: testExecutionRequests(),
 			fresh: func() any { return &pq.ExecutionRequests{} },
-			root:  "2700fd39415e25602c4f67d2e1c984b07518c18b49a8cefab5cfda91a5f7445d",
+			root:  "2bd9ca97d896f2a547ee0d76ff4c723040d25a93c6e0053b30570f43be1666e6",
 		},
 		{
 			name: "IndexedAttestation",
@@ -113,7 +113,7 @@ func TestContainerRoots(t *testing.T) {
 				Proof:            filled(5, pq.XMSSSignatureSize),
 			},
 			fresh: func() any { return &pq.IndexedAttestation{} },
-			root:  "886cad0ee82a9ab811a6dc9dc8a87dc4fd89726770cffdc385cb05c650c9ee12",
+			root:  "fdf53faba90846b461ff64113f769303bb79a0769143a55dd46025dd5bc86917",
 		},
 		{
 			name: "SignedAggregateAndProof",
@@ -125,7 +125,7 @@ func TestContainerRoots(t *testing.T) {
 				},
 			},
 			fresh: func() any { return &pq.SignedAggregateAndProof{} },
-			root:  "bbe7c3ed3320e25268f776a5ab66840589a8e2463e9dfa35c45428e2a16ecbeb",
+			root:  "92cd0d690be592a4dd3179dc8adaef2d0c8eb02f27a3b2be7c78b480c62761b0",
 		},
 		{
 			name: "SignedExecutionPayloadEnvelope",
@@ -136,7 +136,7 @@ func TestContainerRoots(t *testing.T) {
 				},
 			},
 			fresh: func() any { return &pq.SignedExecutionPayloadEnvelope{} },
-			root:  "bea73bcd82af41422e94f754e6254caf33e6f654bdc1d55f5523b862d0d8409e",
+			root:  "1d2362d2c8cf2cf3c7cb17b5cd3f96f017153e3aad5cc6204e37695bad591b2a",
 		},
 	}
 
