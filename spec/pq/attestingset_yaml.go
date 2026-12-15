@@ -16,25 +16,35 @@ package pq
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
 
-// aggregateAndProofYAML is the spec representation of the struct.
-type aggregateAndProofYAML struct {
-	AggregatorIndex uint64       `yaml:"aggregator_index"`
-	Aggregate       *Attestation `yaml:"aggregate"`
-	Proof           string       `yaml:"proof"`
+type attestingSetYAML struct {
+	Epoch               uint64   `yaml:"epoch"`
+	Core                []uint64 `yaml:"core"`
+	Orbit               []uint64 `yaml:"orbit"`
+	OrbitCandidateCount uint64   `yaml:"orbit_candidate_count"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
-func (a *AggregateAndProof) MarshalYAML() ([]byte, error) {
-	yamlBytes, err := yaml.MarshalWithOptions(&aggregateAndProofYAML{
-		AggregatorIndex: uint64(a.AggregatorIndex),
-		Aggregate:       a.Aggregate,
-		Proof:           fmt.Sprintf("0x%x", a.Proof),
+func (a AttestingSet) MarshalYAML() ([]byte, error) {
+	core := make([]uint64, len(a.Core))
+	for i := range a.Core {
+		core[i] = uint64(a.Core[i])
+	}
+
+	orbit := make([]uint64, len(a.Orbit))
+	for i := range a.Orbit {
+		orbit[i] = uint64(a.Orbit[i])
+	}
+
+	yamlBytes, err := yaml.MarshalWithOptions(&attestingSetYAML{
+		Epoch:               uint64(a.Epoch),
+		Core:                core,
+		Orbit:               orbit,
+		OrbitCandidateCount: a.OrbitCandidateCount,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err
@@ -44,8 +54,8 @@ func (a *AggregateAndProof) MarshalYAML() ([]byte, error) {
 }
 
 // UnmarshalYAML implements yaml.Unmarshaler.
-func (a *AggregateAndProof) UnmarshalYAML(input []byte) error {
-	var unmarshaled aggregateAndProofJSON
+func (a *AttestingSet) UnmarshalYAML(input []byte) error {
+	var unmarshaled attestingSetJSON
 	if err := yaml.Unmarshal(input, &unmarshaled); err != nil {
 		return errors.Wrap(err, "failed to unmarshal YAML")
 	}

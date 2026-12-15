@@ -14,6 +14,7 @@
 package spec
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,8 +30,7 @@ type attesterSlashingIdentificationJSON struct {
 
 // indexedAttestationIdentificationJSON contains fields that identify the fork of the indexed attestation.
 type indexedAttestationIdentificationJSON struct {
-	Proof     *string `json:"proof"`
-	Signature *string `json:"signature"`
+	Signature json.RawMessage `json:"signature"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -119,7 +119,7 @@ func (v *VersionedAttesterSlashing) UnmarshalJSON(input []byte) error {
 	v.Heze = nil
 	v.PQ = nil
 
-	if id.Attestation1 != nil && id.Attestation1.Proof != nil && id.Attestation1.Signature == nil {
+	if id.Attestation1 != nil && bytes.HasPrefix(bytes.TrimSpace(id.Attestation1.Signature), []byte("[")) {
 		v.Version = DataVersionPQ
 		v.PQ = &pq.AttesterSlashing{}
 

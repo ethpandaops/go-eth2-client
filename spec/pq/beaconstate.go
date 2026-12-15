@@ -69,7 +69,8 @@ type BeaconState struct {
 	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_PQ" ssz-index:"45"              ssz-size:"96,32"`
 	ValidatorPreregistrations     []*ValidatorPreregistration         `ssz-index:"48"                                                   ssz-type:"progressive-list"`
 	BuilderPreregistrations       []*BuilderPreregistration           `ssz-index:"49"                                                   ssz-type:"progressive-list"`
-	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex         `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH"             ssz-index:"50"              ssz-size:"96"       ssz-type:"vector,progressive-list,progressive-list"`
+	AttestingSets                 []*AttestingSet                     `dynssz-size:"ATTESTING_SET_EPOCHS"                               ssz-index:"51"              ssz-size:"3"`
+	CoreEntryBalance              phase0.Gwei                         `ssz-index:"52"`
 }
 
 // String returns a string version of the structure.

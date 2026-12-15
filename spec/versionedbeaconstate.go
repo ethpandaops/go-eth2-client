@@ -1448,20 +1448,37 @@ func (v *VersionedBeaconState) BuilderPreregistrations() ([]*pq.BuilderPreregist
 	}
 }
 
-// AggregationCommitteeWindow returns the aggregation committees of each slot in the window.
-func (v *VersionedBeaconState) AggregationCommitteeWindow() ([][][]phase0.ValidatorIndex, error) {
+// AttestingSets returns the attesting sets of the previous, current and next epochs, indexed by epoch modulo ATTESTING_SET_EPOCHS.
+func (v *VersionedBeaconState) AttestingSets() ([]*pq.AttestingSet, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("aggregation committee window not present before pq")
+		return nil, errors.New("attesting sets not present before pq")
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
 		}
 
-		return v.PQ.AggregationCommitteeWindow, nil
+		return v.PQ.AttestingSets, nil
 	default:
 		return nil, errors.New("unknown version")
+	}
+}
+
+// CoreEntryBalance returns the entry budget kept for waiting core entrants.
+func (v *VersionedBeaconState) CoreEntryBalance() (phase0.Gwei, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return 0, errors.New("core entry balance not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq state")
+		}
+
+		return v.PQ.CoreEntryBalance, nil
+	default:
+		return 0, errors.New("unknown version")
 	}
 }
 

@@ -1396,20 +1396,3 @@ func (v *VersionedBeaconBlock) VRFReveal() (pq.VRFProof, error) {
 		return pq.VRFProof{}, errors.New("unknown version")
 	}
 }
-
-// AttestationProof returns the proof of the signatures of the attestations of the beacon block.
-func (v *VersionedBeaconBlock) AttestationProof() ([]byte, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("attestation proof not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
-		}
-
-		return v.PQ.Body.Proof, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}

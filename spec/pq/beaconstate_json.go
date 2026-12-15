@@ -73,7 +73,8 @@ type beaconStateJSON struct {
 	PTCWindow                     [][]string                          `json:"ptc_window"`
 	ValidatorPreregistrations     []*ValidatorPreregistration         `json:"validator_preregistrations"`
 	BuilderPreregistrations       []*BuilderPreregistration           `json:"builder_preregistrations"`
-	AggregationCommitteeWindow    [][][]string                        `json:"aggregation_committee_window"`
+	AttestingSets                 []*AttestingSet                     `json:"attesting_sets"`
+	CoreEntryBalance              string                              `json:"core_entry_balance"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -191,15 +192,9 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		builderPreregistrations = []*BuilderPreregistration{}
 	}
 
-	aggregationCommitteeWindow := make([][][]string, len(b.AggregationCommitteeWindow))
-	for i := range b.AggregationCommitteeWindow {
-		aggregationCommitteeWindow[i] = make([][]string, len(b.AggregationCommitteeWindow[i]))
-		for j := range b.AggregationCommitteeWindow[i] {
-			aggregationCommitteeWindow[i][j] = make([]string, len(b.AggregationCommitteeWindow[i][j]))
-			for k := range b.AggregationCommitteeWindow[i][j] {
-				aggregationCommitteeWindow[i][j][k] = fmt.Sprintf("%d", b.AggregationCommitteeWindow[i][j][k])
-			}
-		}
+	attestingSets := b.AttestingSets
+	if attestingSets == nil {
+		attestingSets = []*AttestingSet{}
 	}
 
 	return json.Marshal(&beaconStateJSON{
@@ -245,7 +240,8 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		PTCWindow:                     pTCWindow,
 		ValidatorPreregistrations:     validatorPreregistrations,
 		BuilderPreregistrations:       builderPreregistrations,
-		AggregationCommitteeWindow:    aggregationCommitteeWindow,
+		AttestingSets:                 attestingSets,
+		CoreEntryBalance:              fmt.Sprintf("%d", b.CoreEntryBalance),
 	})
 }
 
@@ -625,23 +621,19 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 	}
 	b.BuilderPreregistrations = data.BuilderPreregistrations
 
-	if data.AggregationCommitteeWindow == nil {
-		return errors.New("aggregation committee window missing")
+	if data.AttestingSets == nil {
+		return errors.New("attesting sets missing")
 	}
-	b.AggregationCommitteeWindow = make([][][]phase0.ValidatorIndex, len(data.AggregationCommitteeWindow))
-	for i := range data.AggregationCommitteeWindow {
-		b.AggregationCommitteeWindow[i] = make([][]phase0.ValidatorIndex, len(data.AggregationCommitteeWindow[i]))
-		for j := range data.AggregationCommitteeWindow[i] {
-			b.AggregationCommitteeWindow[i][j] = make([]phase0.ValidatorIndex, len(data.AggregationCommitteeWindow[i][j]))
-			for k := range data.AggregationCommitteeWindow[i][j] {
-				value, err := strconv.ParseUint(data.AggregationCommitteeWindow[i][j][k], 10, 64)
-				if err != nil {
-					return errors.Wrap(err, "invalid value for aggregation committee window")
-				}
-				b.AggregationCommitteeWindow[i][j][k] = phase0.ValidatorIndex(value)
-			}
-		}
+	b.AttestingSets = data.AttestingSets
+
+	if data.CoreEntryBalance == "" {
+		return errors.New("core entry balance missing")
 	}
+	coreEntryBalance, err := strconv.ParseUint(data.CoreEntryBalance, 10, 64)
+	if err != nil {
+		return errors.Wrap(err, "invalid value for core entry balance")
+	}
+	b.CoreEntryBalance = phase0.Gwei(coreEntryBalance)
 
 	return nil
 }

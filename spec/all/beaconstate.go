@@ -91,7 +91,8 @@ type BeaconState struct {
 	BuilderPQRegistrations        []*heze.BuilderPQRegistration
 	ValidatorPreregistrations     []*pq.ValidatorPreregistration
 	BuilderPreregistrations       []*pq.BuilderPreregistration
-	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex
+	AttestingSets                 []*pq.AttestingSet
+	CoreEntryBalance              phase0.Gwei
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

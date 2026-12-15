@@ -42,12 +42,12 @@ func TestValidatorPQRegistrationRequest(t *testing.T) {
 	req := &heze.ValidatorPQRegistrationRequest{}
 	copy(req.SourceAddress[:], filledSlice(0x11, 20))
 	copy(req.ValidatorPubkey[:], filledSlice(0x22, 48))
-	copy(req.PQData[:], filledSlice(0x33, 72))
+	copy(req.PQData[:], filledSlice(0x33, 80))
 
 	sszData, err := req.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 140)
-	require.Equal(t, 140, req.SizeSSZ())
+	require.Len(t, sszData, 148)
+	require.Equal(t, 148, req.SizeSSZ())
 
 	var fromSSZ heze.ValidatorPQRegistrationRequest
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -80,13 +80,14 @@ func TestValidatorPQRegistrationRequest(t *testing.T) {
 func TestValidatorPQRegistration(t *testing.T) {
 	reg := &heze.ValidatorPQRegistration{
 		ValidatorIndex: 42,
+		Slot:           9,
 	}
-	copy(reg.PQData[:], filledSlice(0x44, 72))
+	copy(reg.PQData[:], filledSlice(0x44, 80))
 
 	sszData, err := reg.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 80)
-	require.Equal(t, 80, reg.SizeSSZ())
+	require.Len(t, sszData, 96)
+	require.Equal(t, 96, reg.SizeSSZ())
 
 	var fromSSZ heze.ValidatorPQRegistration
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -96,6 +97,7 @@ func TestValidatorPQRegistration(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, string(jsonData), `"validator_index":"42"`)
 	require.Contains(t, string(jsonData), `"pq_data":`)
+	require.Contains(t, string(jsonData), `"slot":"9"`)
 
 	var fromJSON heze.ValidatorPQRegistration
 	require.NoError(t, json.Unmarshal(jsonData, &fromJSON))
@@ -113,12 +115,12 @@ func TestBuilderPQRegistrationRequest(t *testing.T) {
 	req := &heze.BuilderPQRegistrationRequest{}
 	copy(req.SourceAddress[:], filledSlice(0x55, 20))
 	copy(req.BuilderPubkey[:], filledSlice(0x66, 48))
-	copy(req.PQData[:], filledSlice(0x77, 36))
+	copy(req.PQData[:], filledSlice(0x77, 40))
 
 	sszData, err := req.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 104)
-	require.Equal(t, 104, req.SizeSSZ())
+	require.Len(t, sszData, 108)
+	require.Equal(t, 108, req.SizeSSZ())
 
 	var fromSSZ heze.BuilderPQRegistrationRequest
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -143,14 +145,14 @@ func TestBuilderPQRegistrationRequest(t *testing.T) {
 }
 
 func TestBuilderPQRegistration(t *testing.T) {
-	reg := &heze.BuilderPQRegistration{}
+	reg := &heze.BuilderPQRegistration{Slot: 10}
 	copy(reg.BuilderPubkey[:], filledSlice(0x88, 48))
-	copy(reg.PQData[:], filledSlice(0x99, 36))
+	copy(reg.PQData[:], filledSlice(0x99, 40))
 
 	sszData, err := reg.MarshalSSZ()
 	require.NoError(t, err)
-	require.Len(t, sszData, 84)
-	require.Equal(t, 84, reg.SizeSSZ())
+	require.Len(t, sszData, 96)
+	require.Equal(t, 96, reg.SizeSSZ())
 
 	var fromSSZ heze.BuilderPQRegistration
 	require.NoError(t, fromSSZ.UnmarshalSSZ(sszData))
@@ -160,6 +162,7 @@ func TestBuilderPQRegistration(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, string(jsonData), `"builder_pubkey":`)
 	require.Contains(t, string(jsonData), `"pq_data":`)
+	require.Contains(t, string(jsonData), `"slot":"10"`)
 
 	var fromJSON heze.BuilderPQRegistration
 	require.NoError(t, json.Unmarshal(jsonData, &fromJSON))
@@ -184,14 +187,14 @@ func TestExecutionRequestsAndEnvelopeRoundTrip(t *testing.T) {
 			{
 				SourceAddress:   bellatrix.ExecutionAddress{0x01},
 				ValidatorPubkey: phase0.BLSPubKey{0x02},
-				PQData:          [72]byte{0x03},
+				PQData:          [80]byte{0x03},
 			},
 		},
 		BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{
 			{
 				SourceAddress: bellatrix.ExecutionAddress{0x04},
 				BuilderPubkey: phase0.BLSPubKey{0x05},
-				PQData:        [36]byte{0x06},
+				PQData:        [40]byte{0x06},
 			},
 		},
 	}
@@ -258,19 +261,19 @@ func TestEIP8483HashTreeRoots(t *testing.T) {
 	vreq := &heze.ValidatorPQRegistrationRequest{}
 	copy(vreq.SourceAddress[:], filledSlice(0x11, 20))
 	copy(vreq.ValidatorPubkey[:], filledSlice(0x22, 48))
-	copy(vreq.PQData[:], filledSlice(0x33, 72))
+	copy(vreq.PQData[:], filledSlice(0x33, 80))
 
-	vreg := &heze.ValidatorPQRegistration{ValidatorIndex: 42}
-	copy(vreg.PQData[:], filledSlice(0x44, 72))
+	vreg := &heze.ValidatorPQRegistration{ValidatorIndex: 42, Slot: 9}
+	copy(vreg.PQData[:], filledSlice(0x44, 80))
 
 	breq := &heze.BuilderPQRegistrationRequest{}
 	copy(breq.SourceAddress[:], filledSlice(0x55, 20))
 	copy(breq.BuilderPubkey[:], filledSlice(0x66, 48))
-	copy(breq.PQData[:], filledSlice(0x77, 36))
+	copy(breq.PQData[:], filledSlice(0x77, 40))
 
-	breg := &heze.BuilderPQRegistration{}
+	breg := &heze.BuilderPQRegistration{Slot: 10}
 	copy(breg.BuilderPubkey[:], filledSlice(0x88, 48))
-	copy(breg.PQData[:], filledSlice(0x99, 36))
+	copy(breg.PQData[:], filledSlice(0x99, 40))
 
 	emptyReqs := &heze.ExecutionRequests{}
 	popReqs := &heze.ExecutionRequests{
@@ -283,12 +286,12 @@ func TestEIP8483HashTreeRoots(t *testing.T) {
 		hashRoot func() ([32]byte, error)
 		wantHex  string
 	}{
-		{"ValidatorPQRegistrationRequest", vreq.HashTreeRoot, "6c8117d5d4b591807e67524e42ecc440bb8e7693e201f9281972b79e4e8cb895"},
-		{"ValidatorPQRegistration", vreg.HashTreeRoot, "3989e39b43a638659847990616104d857b28fdfd62930ecd54ebe1bf3f557581"},
-		{"BuilderPQRegistrationRequest", breq.HashTreeRoot, "835b7e45f8646ed2dff4d3d4dbdd5e62dfd4b6f5ec4cf772538c41944cd0b765"},
-		{"BuilderPQRegistration", breg.HashTreeRoot, "4e3dd1cd7d0f63b945c5be2c347ba54007ad22da49118b9d70fe324203252afa"},
+		{"ValidatorPQRegistrationRequest", vreq.HashTreeRoot, "84a5fe1d4fedeb82fecc4a91c951f0b57ae6efc5e437a47f27edea69ec7532d2"},
+		{"ValidatorPQRegistration", vreg.HashTreeRoot, "823d51ff06774071a9e9e952b03dc648e33a7f365a92c3b5893954ae43259c6b"},
+		{"BuilderPQRegistrationRequest", breq.HashTreeRoot, "c6b2f3e52d30af9c82772db5d3a8e9ea07cb45224f6e89417ed872f58a97b57b"},
+		{"BuilderPQRegistration", breg.HashTreeRoot, "bd72f6bf47cca4a0c8a01704cc6d6bc67dc5bc14f1e0be62db9335badc5f215a"},
 		{"EmptyExecutionRequests", emptyReqs.HashTreeRoot, "0b80410cfa53bcf5287d3c0fe0a5aed81982300c242b365a7bb2ee5af2a5c661"},
-		{"PopulatedExecutionRequests", popReqs.HashTreeRoot, "2c054948e371294c173828c997638aea8283eba9b1ddd5c4ffd5279873fca12c"},
+		{"PopulatedExecutionRequests", popReqs.HashTreeRoot, "576bc044501de32d993900d495d6c3fdd5318da5fc26d0336830783a1e5f92e1"},
 	}
 
 	for _, tc := range cases {

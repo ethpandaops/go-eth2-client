@@ -96,6 +96,11 @@ func TestVersionedTypesHandleLaterForks(t *testing.T) {
 		spec.VersionedSignedExecutionPayloadEnvelope{},
 	}
 
+	removedIn := map[reflect.Type]spec.DataVersion{
+		reflect.TypeFor[spec.VersionedAggregateAndProof]():       spec.DataVersionPQ,
+		reflect.TypeFor[spec.VersionedSignedAggregateAndProof](): spec.DataVersionPQ,
+	}
+
 	for _, typ := range types {
 		structType := reflect.TypeOf(typ)
 		if _, ok := structType.FieldByName("Gloas"); !ok {
@@ -103,6 +108,10 @@ func TestVersionedTypesHandleLaterForks(t *testing.T) {
 		}
 
 		for _, version := range versionsFrom(spec.DataVersionGloas) {
+			if removed, ok := removedIn[structType]; ok && version >= removed {
+				continue
+			}
+
 			t.Run(structType.Name()+"/"+version.String(), func(t *testing.T) {
 				value := reflect.New(structType)
 				fill(value.Elem(), 8)

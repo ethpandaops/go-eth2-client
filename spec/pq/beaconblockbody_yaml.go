@@ -31,7 +31,6 @@ type beaconBlockBodyYAML struct {
 	Attestations              []*Attestation             `yaml:"attestations"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `yaml:"signed_execution_payload_bid"`
 	ParentExecutionRequests   *ExecutionRequests         `yaml:"parent_execution_requests"`
-	Proof                     string                     `yaml:"proof"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -64,7 +63,6 @@ func (b *BeaconBlockBody) MarshalYAML() ([]byte, error) {
 		Attestations:              attestations,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
-		Proof:                     fmt.Sprintf("0x%x", b.Proof),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

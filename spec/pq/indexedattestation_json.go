@@ -14,11 +14,9 @@
 package pq
 
 import (
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strconv"
-	"strings"
 
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
@@ -28,7 +26,7 @@ import (
 type indexedAttestationJSON struct {
 	AttestingIndices []string                `json:"attesting_indices"`
 	Data             *phase0.AttestationData `json:"data"`
-	Proof            string                  `json:"proof"`
+	Signature        []string                `json:"signature"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -41,7 +39,7 @@ func (a *IndexedAttestation) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&indexedAttestationJSON{
 		AttestingIndices: attestingIndices,
 		Data:             a.Data,
-		Proof:            fmt.Sprintf("0x%x", a.Proof),
+		Signature:        xmssSignaturesToHex(a.Signatures),
 	})
 }
 
@@ -69,14 +67,14 @@ func (a *IndexedAttestation) UnmarshalJSON(input []byte) error {
 	}
 	a.Data = data.Data
 
-	if data.Proof == "" {
-		return errors.New("proof missing")
+	if data.Signature == nil {
+		return errors.New("signature missing")
 	}
-	proof, err := hex.DecodeString(strings.TrimPrefix(data.Proof, "0x"))
+	signatures, err := xmssSignaturesFromHex(data.Signature)
 	if err != nil {
-		return errors.Wrap(err, "invalid value for proof")
+		return errors.Wrap(err, "signature")
 	}
-	a.Proof = proof
+	a.Signatures = signatures
 
 	return nil
 }

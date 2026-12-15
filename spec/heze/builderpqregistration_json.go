@@ -17,6 +17,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/ethpandaops/go-eth2-client/codecs"
@@ -28,6 +29,7 @@ import (
 type builderPQRegistrationJSON struct {
 	BuilderPubkey phase0.BLSPubKey `json:"builder_pubkey"`
 	PQData        string           `json:"pq_data"`
+	Slot          string           `json:"slot"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -35,6 +37,7 @@ func (b *BuilderPQRegistration) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&builderPQRegistrationJSON{
 		BuilderPubkey: b.BuilderPubkey,
 		PQData:        fmt.Sprintf("%#x", b.PQData),
+		Slot:          strconv.FormatUint(uint64(b.Slot), 10),
 	})
 }
 
@@ -68,6 +71,10 @@ func (b *BuilderPQRegistration) UnmarshalJSON(input []byte) error {
 	}
 
 	copy(b.PQData[:], pqData)
+
+	if err := b.Slot.UnmarshalJSON(raw["slot"]); err != nil {
+		return errors.Wrap(err, "slot")
+	}
 
 	return nil
 }
