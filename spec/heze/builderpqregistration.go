@@ -23,7 +23,7 @@ import (
 // BuilderPQRegistration represents a registered builder PQ material entry in the Heze beacon state (EIP-8483).
 type BuilderPQRegistration struct {
 	BuilderPubkey phase0.BLSPubKey
-	PQData        [36]byte
+	PQData        [40]byte
 }
 
 // String returns a string version of the structure.
