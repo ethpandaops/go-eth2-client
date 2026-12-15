@@ -44,10 +44,6 @@ func TestConsensusSpec(t *testing.T) {
 		s    any
 	}{
 		{
-			name: "AggregateAndProof",
-			s:    &pq.AggregateAndProof{},
-		},
-		{
 			name: "Attestation",
 			s:    &pq.Attestation{},
 		},
@@ -58,6 +54,10 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "AttesterSlashing",
 			s:    &pq.AttesterSlashing{},
+		},
+		{
+			name: "AttestingSet",
+			s:    &pq.AttestingSet{},
 		},
 		{
 			name: "BeaconBlock",
@@ -116,10 +116,6 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &electra.ConsolidationRequest{},
 		},
 		{
-			name: "Deposit",
-			s:    &phase0.Deposit{},
-		},
-		{
 			name: "DepositData",
 			s:    &phase0.DepositData{},
 		},
@@ -130,10 +126,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "DepositRequest",
 			s:    &electra.DepositRequest{},
-		},
-		{
-			name: "Eth1Data",
-			s:    &phase0.ETH1Data{},
 		},
 		{
 			name: "ExecutionPayload",
@@ -194,10 +186,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "ProposerSlashing",
 			s:    &pq.ProposerSlashing{},
-		},
-		{
-			name: "SignedAggregateAndProof",
-			s:    &pq.SignedAggregateAndProof{},
 		},
 		{
 			name: "SignedBeaconBlock",
@@ -318,6 +306,10 @@ func TestConsensusSpecLimits(t *testing.T) {
 		{
 			name: "Attestation",
 			s:    &pq.Attestation{},
+		},
+		{
+			name: "AttestingSet",
+			s:    &pq.AttestingSet{},
 		},
 		{
 			name: "BeaconBlockBody",

@@ -1952,23 +1952,6 @@ func (v *VersionedSignedBeaconBlock) VRFReveal() (pq.VRFProof, error) {
 	}
 }
 
-// AttestationProof returns the proof of the signatures of the attestations of the beacon block.
-func (v *VersionedSignedBeaconBlock) AttestationProof() ([]byte, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("attestation proof not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Message == nil || v.PQ.Message.Body == nil {
-			return nil, errors.New("no pq block")
-		}
-
-		return v.PQ.Message.Body.Proof, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
 // XMSSSignature returns the XMSS signature of the beacon block.
 func (v *VersionedSignedBeaconBlock) XMSSSignature() (pq.XMSSSignature, error) {
 	switch v.Version {

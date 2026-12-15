@@ -15,6 +15,7 @@ package pq_test
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"testing"
@@ -37,8 +38,8 @@ func minimalSpecs() map[string]any {
 		"SLOTS_PER_EPOCH":              uint64(8),
 		"MIN_SEED_LOOKAHEAD":           uint64(1),
 		"PTC_SIZE_PQ":                  uint64(8),
-		"MAX_COMMITTEES_PER_SLOT_PQ":   uint64(4),
-		"MAX_STARK_PROOF_SIZE":         uint64(1048576),
+		"MAX_COMMITTEES_PER_SLOT":      uint64(4),
+		"MAX_ATTESTER_SLASHINGS_PQ":    uint64(32),
 	}
 }
 
@@ -58,8 +59,16 @@ func testAttestation() *pq.Attestation {
 			Source: &phase0.Checkpoint{},
 			Target: &phase0.Checkpoint{},
 		},
+		Signatures:    []pq.XMSSSignature{testSignature(5), testSignature(6)},
 		CommitteeBits: bitfield.Bitvector64{0x02},
 	}
+}
+
+func testSignature(value byte) pq.XMSSSignature {
+	var signature pq.XMSSSignature
+	copy(signature[:], filled(value, pq.XMSSSignatureSize))
+
+	return signature
 }
 
 func testExecutionRequests() *pq.ExecutionRequests {
@@ -97,7 +106,7 @@ func TestContainerRoots(t *testing.T) {
 			name:  "Attestation",
 			value: testAttestation(),
 			fresh: func() any { return &pq.Attestation{} },
-			root:  "b466724785ecd3e15d9cc9ba91b5e7ce4403e64d16b7a7d4292f173f0c0ae42c",
+			root:  "7888079b7b36e710e79c241f9e8cb30b01a061c4e323e61a19ce418ec24da6b6",
 		},
 		{
 			name:  "ExecutionRequests",
@@ -110,22 +119,21 @@ func TestContainerRoots(t *testing.T) {
 			value: &pq.IndexedAttestation{
 				AttestingIndices: []uint64{1, 2, 3},
 				Data:             &phase0.AttestationData{Source: &phase0.Checkpoint{}, Target: &phase0.Checkpoint{}},
-				Proof:            filled(5, pq.XMSSSignatureSize),
+				Signatures:       []pq.XMSSSignature{testSignature(5), testSignature(5), testSignature(5)},
 			},
 			fresh: func() any { return &pq.IndexedAttestation{} },
-			root:  "fdf53faba90846b461ff64113f769303bb79a0769143a55dd46025dd5bc86917",
+			root:  "3b00e803053c7dcf1a937ce39d7210c6b8bb8f0ce82891099ba8e69fa70dc31e",
 		},
 		{
-			name: "SignedAggregateAndProof",
-			value: &pq.SignedAggregateAndProof{
-				Message: &pq.AggregateAndProof{
-					AggregatorIndex: 4,
-					Aggregate:       testAttestation(),
-					Proof:           filled(6, 10),
-				},
+			name: "AttestingSet",
+			value: &pq.AttestingSet{
+				Epoch:               7,
+				Core:                []phase0.ValidatorIndex{3, 1, 2},
+				Orbit:               []phase0.ValidatorIndex{4, 9},
+				OrbitCandidateCount: 11,
 			},
-			fresh: func() any { return &pq.SignedAggregateAndProof{} },
-			root:  "92cd0d690be592a4dd3179dc8adaef2d0c8eb02f27a3b2be7c78b480c62761b0",
+			fresh: func() any { return &pq.AttestingSet{} },
+			root:  "c8cbdabf9bfb6fdd4f6dfd19452347bc0b4568b33e11f77924647b9bb9f7a04f",
 		},
 		{
 			name: "SignedExecutionPayloadEnvelope",
@@ -170,5 +178,8 @@ func TestContainerRoots(t *testing.T) {
 
 	encoded, err := ds.MarshalSSZ(testAttestation())
 	require.NoError(t, err)
-	require.Equal(t, "850000000900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020d", hex.EncodeToString(encoded))
+	require.Len(t, encoded, 4666)
+	require.Equal(t, "8900000009000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008a000000020d", hex.EncodeToString(encoded[:138]))
+	encodedHash := sha256.Sum256(encoded)
+	require.Equal(t, "115e1dbaaed9f0545d53322b0a345cbcbe7cb724ccd79dae78127e8a9e202932", hex.EncodeToString(encodedHash[:]))
 }

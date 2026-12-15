@@ -27,6 +27,7 @@ import (
 type validatorPQRegistrationYAML struct {
 	ValidatorIndex phase0.ValidatorIndex `yaml:"validator_index"`
 	PQData         string                `yaml:"pq_data"`
+	Slot           phase0.Slot           `yaml:"slot"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -34,6 +35,7 @@ func (v *ValidatorPQRegistration) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&validatorPQRegistrationYAML{
 		ValidatorIndex: v.ValidatorIndex,
 		PQData:         fmt.Sprintf("%#x", v.PQData),
+		Slot:           v.Slot,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

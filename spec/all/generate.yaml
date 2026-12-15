@@ -109,7 +109,6 @@ types:
       - ../phase0.AggregateAndProof
       - ../electra.AggregateAndProof
       - ../gloas.AggregateAndProof
-      - ../pq.AggregateAndProof
 
   - name: SignedAggregateAndProof
     output: signedaggregateandproof_ssz.go
@@ -118,7 +117,6 @@ types:
       - ../phase0.SignedAggregateAndProof
       - ../electra.SignedAggregateAndProof
       - ../gloas.SignedAggregateAndProof
-      - ../pq.SignedAggregateAndProof
 
   - name: ExecutionPayloadBid
     output: executionpayloadbid_ssz.go

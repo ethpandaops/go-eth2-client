@@ -31,7 +31,6 @@ type beaconBlockBodyJSON struct {
 	Attestations              []*Attestation             `json:"attestations"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `json:"signed_execution_payload_bid"`
 	ParentExecutionRequests   *ExecutionRequests         `json:"parent_execution_requests"`
-	Proof                     string                     `json:"proof"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -64,7 +63,6 @@ func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
 		Attestations:              attestations,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
-		Proof:                     fmt.Sprintf("0x%x", b.Proof),
 	})
 }
 
@@ -128,15 +126,6 @@ func (b *BeaconBlockBody) UnmarshalJSON(input []byte) error {
 		return errors.New("parent execution requests missing")
 	}
 	b.ParentExecutionRequests = data.ParentExecutionRequests
-
-	if data.Proof == "" {
-		return errors.New("proof missing")
-	}
-	proof, err := hex.DecodeString(strings.TrimPrefix(data.Proof, "0x"))
-	if err != nil {
-		return errors.Wrap(err, "invalid value for proof")
-	}
-	b.Proof = proof
 
 	return nil
 }

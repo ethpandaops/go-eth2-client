@@ -24,6 +24,7 @@ import (
 type BuilderPQRegistration struct {
 	BuilderPubkey phase0.BLSPubKey
 	PQData        [40]byte
+	Slot          phase0.Slot
 }
 
 // String returns a string version of the structure.

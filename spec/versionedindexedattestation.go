@@ -241,7 +241,7 @@ func (v *VersionedIndexedAttestation) Signature() (phase0.BLSSignature, error) {
 			return phase0.BLSSignature{}, errors.New("no pq indexed attestation")
 		}
 
-		return phase0.BLSSignature{}, errors.New("PQ indexed attestations carry no signature")
+		return phase0.BLSSignature{}, errors.New("pq indexed attestations carry XMSS signatures")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -315,18 +315,18 @@ func (v *VersionedIndexedAttestation) String() string {
 	}
 }
 
-// Proof returns the proof of the signatures of the indexed attestation.
-func (v *VersionedIndexedAttestation) Proof() ([]byte, error) {
+// XMSSSignatures returns the XMSS signatures of the indexed attestation, one per attesting index.
+func (v *VersionedIndexedAttestation) XMSSSignatures() ([]pq.XMSSSignature, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("attestation proof not present before pq")
+		return nil, errors.New("xmss signatures not present before pq")
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq indexed attestation")
 		}
 
-		return v.PQ.Proof, nil
+		return v.PQ.Signatures, nil
 	default:
 		return nil, errors.New("unknown version")
 	}

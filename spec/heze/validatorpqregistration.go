@@ -24,6 +24,7 @@ import (
 type ValidatorPQRegistration struct {
 	ValidatorIndex phase0.ValidatorIndex
 	PQData         [80]byte
+	Slot           phase0.Slot
 }
 
 // String returns a string version of the structure.

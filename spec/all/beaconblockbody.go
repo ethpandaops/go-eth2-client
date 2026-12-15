@@ -54,7 +54,6 @@ type BeaconBlockBody struct {
 	PayloadAttestations       []*gloas.PayloadAttestation
 	ParentExecutionRequests   *ExecutionRequests
 	VRFReveal                 pq.VRFProof
-	Proof                     []byte
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

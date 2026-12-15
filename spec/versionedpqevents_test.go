@@ -108,8 +108,8 @@ func TestVersionedAttesterSlashingJSON(t *testing.T) {
 		{
 			name: "PQ",
 			input: &pq.AttesterSlashing{
-				Attestation1: &pq.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData(), Proof: []byte{0x01}},
-				Attestation2: &pq.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData()},
+				Attestation1: &pq.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData(), Signatures: []pq.XMSSSignature{{0x01}}},
+				Attestation2: &pq.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData(), Signatures: []pq.XMSSSignature{{0x02}}},
 			},
 			version: spec.DataVersionPQ,
 		},
@@ -132,9 +132,9 @@ func TestVersionedAttesterSlashingJSON(t *testing.T) {
 			require.Equal(t, []uint64{1}, indices)
 
 			if test.version == spec.DataVersionPQ {
-				proof, err := attestation.Proof()
+				signatures, err := attestation.XMSSSignatures()
 				require.NoError(t, err)
-				require.Equal(t, []byte{0x01}, proof)
+				require.Equal(t, []pq.XMSSSignature{{0x01}}, signatures)
 			}
 
 			output, err := json.Marshal(slashing)
@@ -241,9 +241,7 @@ func TestVersionedPQAccessors(t *testing.T) {
 		Version: spec.DataVersionPQ,
 		PQ: &pq.SignedBeaconBlock{
 			Message: &pq.BeaconBlock{
-				Body: &pq.BeaconBlockBody{
-					Proof: []byte{0x01},
-				},
+				Body: &pq.BeaconBlockBody{},
 			},
 			Signature: pq.XMSSSignature{0x02},
 		},
@@ -255,10 +253,6 @@ func TestVersionedPQAccessors(t *testing.T) {
 
 	_, err = block.Deposits()
 	require.ErrorContains(t, err, "no deposits in pq")
-
-	proof, err := block.AttestationProof()
-	require.NoError(t, err)
-	require.Equal(t, []byte{0x01}, proof)
 
 	signature, err := block.XMSSSignature()
 	require.NoError(t, err)

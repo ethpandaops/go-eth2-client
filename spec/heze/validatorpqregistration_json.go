@@ -28,6 +28,7 @@ import (
 type validatorPQRegistrationJSON struct {
 	ValidatorIndex string `json:"validator_index"`
 	PQData         string `json:"pq_data"`
+	Slot           string `json:"slot"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -35,6 +36,7 @@ func (v *ValidatorPQRegistration) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&validatorPQRegistrationJSON{
 		ValidatorIndex: strconv.FormatUint(uint64(v.ValidatorIndex), 10),
 		PQData:         fmt.Sprintf("%#x", v.PQData),
+		Slot:           strconv.FormatUint(uint64(v.Slot), 10),
 	})
 }
 
@@ -68,6 +70,10 @@ func (v *ValidatorPQRegistration) UnmarshalJSON(input []byte) error {
 	}
 
 	copy(v.PQData[:], pqData)
+
+	if err := v.Slot.UnmarshalJSON(raw["slot"]); err != nil {
+		return errors.Wrap(err, "slot")
+	}
 
 	return nil
 }

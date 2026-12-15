@@ -70,7 +70,8 @@ type beaconStateYAML struct {
 	PTCWindow                     [][]uint64                          `yaml:"ptc_window"`
 	ValidatorPreregistrations     []*ValidatorPreregistration         `yaml:"validator_preregistrations"`
 	BuilderPreregistrations       []*BuilderPreregistration           `yaml:"builder_preregistrations"`
-	AggregationCommitteeWindow    [][][]uint64                        `yaml:"aggregation_committee_window"`
+	AttestingSets                 []*AttestingSet                     `yaml:"attesting_sets"`
+	CoreEntryBalance              uint64                              `yaml:"core_entry_balance"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -183,15 +184,9 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		builderPreregistrations = []*BuilderPreregistration{}
 	}
 
-	aggregationCommitteeWindow := make([][][]uint64, len(b.AggregationCommitteeWindow))
-	for i := range b.AggregationCommitteeWindow {
-		aggregationCommitteeWindow[i] = make([][]uint64, len(b.AggregationCommitteeWindow[i]))
-		for j := range b.AggregationCommitteeWindow[i] {
-			aggregationCommitteeWindow[i][j] = make([]uint64, len(b.AggregationCommitteeWindow[i][j]))
-			for k := range b.AggregationCommitteeWindow[i][j] {
-				aggregationCommitteeWindow[i][j][k] = uint64(b.AggregationCommitteeWindow[i][j][k])
-			}
-		}
+	attestingSets := b.AttestingSets
+	if attestingSets == nil {
+		attestingSets = []*AttestingSet{}
 	}
 
 	yamlBytes, err := yaml.MarshalWithOptions(&beaconStateYAML{
@@ -237,7 +232,8 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		PTCWindow:                     pTCWindow,
 		ValidatorPreregistrations:     validatorPreregistrations,
 		BuilderPreregistrations:       builderPreregistrations,
-		AggregationCommitteeWindow:    aggregationCommitteeWindow,
+		AttestingSets:                 attestingSets,
+		CoreEntryBalance:              uint64(b.CoreEntryBalance),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

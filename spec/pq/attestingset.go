@@ -20,15 +20,16 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// AggregateAndProof is the PQ aggregate and proof: the aggregate carries a STARK proof instead of a BLS selection proof.
-type AggregateAndProof struct {
-	AggregatorIndex phase0.ValidatorIndex
-	Aggregate       *Attestation
-	Proof           []byte `dynssz-max:"MAX_STARK_PROOF_SIZE" ssz-max:"1048576"`
+// AttestingSet is the core and orbit of an epoch.
+type AttestingSet struct {
+	Epoch               phase0.Epoch
+	Core                []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"16384" ssz-type:"progressive-list"`
+	Orbit               []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"16384" ssz-type:"progressive-list"`
+	OrbitCandidateCount uint64
 }
 
 // String returns a string version of the structure.
-func (a *AggregateAndProof) String() string {
+func (a *AttestingSet) String() string {
 	data, err := yaml.Marshal(a)
 	if err != nil {
 		return fmt.Sprintf("ERR: %v", err)

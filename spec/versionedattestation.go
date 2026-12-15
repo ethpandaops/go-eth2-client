@@ -423,9 +423,26 @@ func (v *VersionedAttestation) Signature() (phase0.BLSSignature, error) {
 			return phase0.BLSSignature{}, errors.New("no pq attestation")
 		}
 
-		return phase0.BLSSignature{}, errors.New("PQ attestations carry no signature")
+		return phase0.BLSSignature{}, errors.New("pq attestations carry XMSS signatures")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
+	}
+}
+
+// XMSSSignatures returns the XMSS signatures of the attestation, one per attester in validator index order.
+func (v *VersionedAttestation) XMSSSignatures() ([]pq.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("xmss signatures not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq attestation")
+		}
+
+		return v.PQ.Signatures, nil
+	default:
+		return nil, errors.New("unknown version")
 	}
 }
 
