@@ -27,6 +27,8 @@ import (
 type validatorPQRegistrationYAML struct {
 	ValidatorIndex phase0.ValidatorIndex `yaml:"validator_index"`
 	PQData         string                `yaml:"pq_data"`
+	TargetIndex    phase0.ValidatorIndex `yaml:"target_index"`
+	SweepThreshold uint16                `yaml:"sweep_threshold"`
 	Slot           phase0.Slot           `yaml:"slot"`
 }
 
@@ -35,6 +37,8 @@ func (v *ValidatorPQRegistration) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&validatorPQRegistrationYAML{
 		ValidatorIndex: v.ValidatorIndex,
 		PQData:         fmt.Sprintf("%#x", v.PQData),
+		TargetIndex:    v.TargetIndex,
+		SweepThreshold: v.SweepThreshold,
 		Slot:           v.Slot,
 	}, yaml.Flow(true))
 	if err != nil {

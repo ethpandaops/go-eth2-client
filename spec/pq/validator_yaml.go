@@ -24,9 +24,11 @@ import (
 
 // validatorYAML is the spec representation of the struct.
 type validatorYAML struct {
+	Version                    uint8  `yaml:"version"`
 	PublicKey                  string `yaml:"pubkey"`
 	VRFRoot                    string `yaml:"vrf_root"`
-	WithdrawalCredentials      string `yaml:"withdrawal_credentials"`
+	ExecutionAddress           string `yaml:"execution_address"`
+	MaxEffectiveBalance        uint64 `yaml:"max_effective_balance"`
 	EffectiveBalance           uint64 `yaml:"effective_balance"`
 	Slashed                    bool   `yaml:"slashed"`
 	ActivationEligibilityEpoch uint64 `yaml:"activation_eligibility_epoch"`
@@ -38,9 +40,11 @@ type validatorYAML struct {
 // MarshalYAML implements yaml.Marshaler.
 func (v *Validator) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&validatorYAML{
+		Version:                    v.ValidatorVersion,
 		PublicKey:                  fmt.Sprintf("%#x", v.PublicKey),
 		VRFRoot:                    fmt.Sprintf("%#x", v.VRFRoot),
-		WithdrawalCredentials:      fmt.Sprintf("%#x", v.WithdrawalCredentials),
+		ExecutionAddress:           fmt.Sprintf("%#x", v.ExecutionAddress),
+		MaxEffectiveBalance:        uint64(v.MaxEffectiveBalance),
 		EffectiveBalance:           uint64(v.EffectiveBalance),
 		Slashed:                    v.Slashed,
 		ActivationEligibilityEpoch: uint64(v.ActivationEligibilityEpoch),

@@ -20,7 +20,7 @@ func pqMinimalSpecs() map[string]any {
 		"EPOCHS_PER_SLASHINGS_VECTOR":  uint64(64),
 		"SLOTS_PER_EPOCH":              uint64(8),
 		"MIN_SEED_LOOKAHEAD":           uint64(1),
-		"PTC_SIZE_PQ":                  uint64(8),
+		"PTC_SIZE_IZAR":                uint64(8),
 		"MAX_COMMITTEES_PER_SLOT":      uint64(4),
 		"MAX_ATTESTER_SLASHINGS_PQ":    uint64(32),
 	}

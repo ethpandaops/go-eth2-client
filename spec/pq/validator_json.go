@@ -26,9 +26,11 @@ import (
 
 // validatorJSON is the spec representation of the struct.
 type validatorJSON struct {
+	Version                    string `json:"version"`
 	PublicKey                  string `json:"pubkey"`
 	VRFRoot                    string `json:"vrf_root"`
-	WithdrawalCredentials      string `json:"withdrawal_credentials"`
+	ExecutionAddress           string `json:"execution_address"`
+	MaxEffectiveBalance        string `json:"max_effective_balance"`
 	EffectiveBalance           string `json:"effective_balance"`
 	Slashed                    bool   `json:"slashed"`
 	ActivationEligibilityEpoch string `json:"activation_eligibility_epoch"`
@@ -40,9 +42,11 @@ type validatorJSON struct {
 // MarshalJSON implements json.Marshaler.
 func (v *Validator) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&validatorJSON{
+		Version:                    fmt.Sprintf("%d", v.ValidatorVersion),
 		PublicKey:                  fmt.Sprintf("%#x", v.PublicKey),
 		VRFRoot:                    fmt.Sprintf("%#x", v.VRFRoot),
-		WithdrawalCredentials:      fmt.Sprintf("%#x", v.WithdrawalCredentials),
+		ExecutionAddress:           fmt.Sprintf("%#x", v.ExecutionAddress),
+		MaxEffectiveBalance:        fmt.Sprintf("%d", v.MaxEffectiveBalance),
 		EffectiveBalance:           fmt.Sprintf("%d", v.EffectiveBalance),
 		Slashed:                    v.Slashed,
 		ActivationEligibilityEpoch: fmt.Sprintf("%d", v.ActivationEligibilityEpoch),
@@ -58,6 +62,15 @@ func (v *Validator) UnmarshalJSON(input []byte) error {
 	if err := json.Unmarshal(input, &data); err != nil {
 		return errors.Wrap(err, "invalid JSON")
 	}
+
+	if data.Version == "" {
+		return errors.New("version missing")
+	}
+	recordVersion, err := strconv.ParseUint(data.Version, 10, 8)
+	if err != nil {
+		return errors.Wrap(err, "invalid value for version")
+	}
+	v.ValidatorVersion = uint8(recordVersion)
 
 	if data.PublicKey == "" {
 		return errors.New("pubkey missing")
@@ -83,17 +96,26 @@ func (v *Validator) UnmarshalJSON(input []byte) error {
 	}
 	copy(v.VRFRoot[:], vRFRoot)
 
-	if data.WithdrawalCredentials == "" {
-		return errors.New("withdrawal credentials missing")
+	if data.ExecutionAddress == "" {
+		return errors.New("execution address missing")
 	}
-	withdrawalCredentials, err := hex.DecodeString(strings.TrimPrefix(data.WithdrawalCredentials, "0x"))
+	executionAddress, err := hex.DecodeString(strings.TrimPrefix(data.ExecutionAddress, "0x"))
 	if err != nil {
-		return errors.Wrap(err, "invalid value for withdrawal credentials")
+		return errors.Wrap(err, "invalid value for execution address")
 	}
-	if len(withdrawalCredentials) != 32 {
-		return fmt.Errorf("incorrect length %d for withdrawal credentials", len(withdrawalCredentials))
+	if len(executionAddress) != len(v.ExecutionAddress) {
+		return fmt.Errorf("incorrect length %d for execution address", len(executionAddress))
 	}
-	v.WithdrawalCredentials = withdrawalCredentials
+	copy(v.ExecutionAddress[:], executionAddress)
+
+	if data.MaxEffectiveBalance == "" {
+		return errors.New("max effective balance missing")
+	}
+	maxEffectiveBalance, err := strconv.ParseUint(data.MaxEffectiveBalance, 10, 64)
+	if err != nil {
+		return errors.Wrap(err, "invalid value for max effective balance")
+	}
+	v.MaxEffectiveBalance = phase0.Gwei(maxEffectiveBalance)
 
 	if data.EffectiveBalance == "" {
 		return errors.New("effective balance missing")

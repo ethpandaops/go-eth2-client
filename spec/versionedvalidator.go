@@ -253,11 +253,9 @@ func (v *VersionedValidator) WithdrawalCredentials() ([]byte, error) {
 
 		return v.Heze.WithdrawalCredentials, nil
 	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq validator")
-		}
-
-		return v.PQ.WithdrawalCredentials, nil
+		// Izar's record, which PQ keeps, has no withdrawal credentials: an execution
+		// address and a maximum effective balance replace them.
+		return nil, errors.New("pq validator has no withdrawal credentials")
 	default:
 		return nil, errors.New("unknown version")
 	}

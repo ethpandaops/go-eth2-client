@@ -70,10 +70,10 @@ func TestPQValidatorJSON(t *testing.T) {
 		"balance": "32000000000",
 		"status":  "active_ongoing",
 		"validator": &pq.Validator{
-			PublicKey:             pq.XMSSPubKey{0x02},
-			VRFRoot:               pq.VRFRoot{0x03},
-			WithdrawalCredentials: make([]byte, 32),
-			ExitEpoch:             7,
+			PublicKey:           pq.XMSSPubKey{0x02},
+			VRFRoot:             pq.VRFRoot{0x03},
+			MaxEffectiveBalance: 8192000000000,
+			ExitEpoch:           7,
 		},
 	})
 	require.NoError(t, err)

@@ -37,7 +37,7 @@ func minimalSpecs() map[string]any {
 		"EPOCHS_PER_SLASHINGS_VECTOR":  uint64(64),
 		"SLOTS_PER_EPOCH":              uint64(8),
 		"MIN_SEED_LOOKAHEAD":           uint64(1),
-		"PTC_SIZE_PQ":                  uint64(8),
+		"PTC_SIZE_IZAR":                uint64(8),
 		"MAX_COMMITTEES_PER_SLOT":      uint64(4),
 		"MAX_ATTESTER_SLASHINGS_PQ":    uint64(32),
 	}
@@ -76,11 +76,14 @@ func testExecutionRequests() *pq.ExecutionRequests {
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}},
 		VoluntaryExits:           []*pq.VoluntaryExitRequest{{}},
+		SweepThresholds:          []*pq.SetSweepThresholdRequest{{Threshold: 64000000000}},
 		ValidatorPreregistrations: []*pq.ValidatorPreregistrationRequest{{
 			WithdrawalCredentials: filled(9, 32),
 		}},
 	}
 	copy(requests.VoluntaryExits[0].PublicKey[:], filled(7, pq.XMSSPubKeySize))
+	copy(requests.SweepThresholds[0].SourceAddress[:], filled(17, 20))
+	copy(requests.SweepThresholds[0].ValidatorPubkey[:], filled(18, pq.XMSSPubKeySize))
 	copy(requests.ValidatorPreregistrations[0].PublicKey[:], filled(8, pq.XMSSPubKeySize))
 	copy(requests.ValidatorPreregistrations[0].VRFRoot[:], filled(10, pq.VRFRootSize))
 	copy(requests.ValidatorPQRegistrations[0].SourceAddress[:], filled(11, 20))
@@ -112,7 +115,7 @@ func TestContainerRoots(t *testing.T) {
 			name:  "ExecutionRequests",
 			value: testExecutionRequests(),
 			fresh: func() any { return &pq.ExecutionRequests{} },
-			root:  "2bd9ca97d896f2a547ee0d76ff4c723040d25a93c6e0053b30570f43be1666e6",
+			root:  "01bf972b8bc7fdb994c2d19ff5b6266698eea3ac0d1c88914f5566093e33f0cc",
 		},
 		{
 			name: "IndexedAttestation",
@@ -144,7 +147,7 @@ func TestContainerRoots(t *testing.T) {
 				},
 			},
 			fresh: func() any { return &pq.SignedExecutionPayloadEnvelope{} },
-			root:  "1d2362d2c8cf2cf3c7cb17b5cd3f96f017153e3aad5cc6204e37695bad591b2a",
+			root:  "be7260d31ac4da54c69054065f5bcd3b1fd6d6ec0f351b7e8b6a6c90c2928fae",
 		},
 	}
 

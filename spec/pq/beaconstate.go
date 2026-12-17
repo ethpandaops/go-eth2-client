@@ -66,11 +66,11 @@ type BeaconState struct {
 	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal   `ssz-index:"42"                                                   ssz-type:"progressive-list"`
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `ssz-index:"43"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD"                         ssz-index:"44"              ssz-max:"16"        ssz-type:"progressive-list"`
-	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_PQ" ssz-index:"45"              ssz-size:"96,32"`
+	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_IZAR" ssz-index:"45"              ssz-size:"96,32"`
 	ValidatorPreregistrations     []*ValidatorPreregistration         `ssz-index:"48"                                                   ssz-type:"progressive-list"`
 	BuilderPreregistrations       []*BuilderPreregistration           `ssz-index:"49"                                                   ssz-type:"progressive-list"`
-	AttestingSets                 []*AttestingSet                     `dynssz-size:"ATTESTING_SET_EPOCHS"                               ssz-index:"51"              ssz-size:"3"`
-	CoreEntryBalance              phase0.Gwei                         `ssz-index:"52"`
+	AttestingSets                 []*AttestingSet                     `dynssz-size:"ATTESTING_SET_EPOCHS"                               ssz-index:"50"              ssz-size:"3"`
+	CoreEntryBalance              phase0.Gwei                         `ssz-index:"51"`
 }
 
 // String returns a string version of the structure.

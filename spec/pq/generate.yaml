@@ -41,6 +41,8 @@ types:
     output: signedexecutionpayloadenvelope_ssz.go
   - name: SignedProposerPreferences
     output: signedproposerpreferences_ssz.go
+  - name: SetSweepThresholdRequest
+    output: setsweepthresholdrequest_ssz.go
   - name: SingleAttestation
     output: singleattestation_ssz.go
   - name: Validator

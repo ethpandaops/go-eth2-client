@@ -36,6 +36,7 @@ type executionRequestsYAML struct {
 	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `yaml:"validator_preregistrations"`
 	BuilderPreregistrations   []*BuilderPreregistrationRequest       `yaml:"builder_preregistrations"`
 	VoluntaryExits            []*VoluntaryExitRequest                `yaml:"voluntary_exits"`
+	SweepThresholds           []*SetSweepThresholdRequest            `yaml:"sweep_thresholds"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -90,6 +91,11 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		voluntaryExits = []*VoluntaryExitRequest{}
 	}
 
+	sweepThresholds := e.SweepThresholds
+	if sweepThresholds == nil {
+		sweepThresholds = []*SetSweepThresholdRequest{}
+	}
+
 	yamlBytes, err := yaml.MarshalWithOptions(&executionRequestsYAML{
 		Deposits:                  deposits,
 		Withdrawals:               withdrawals,
@@ -101,6 +107,7 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		ValidatorPreregistrations: validatorPreregistrations,
 		BuilderPreregistrations:   builderPreregistrations,
 		VoluntaryExits:            voluntaryExits,
+		SweepThresholds:           sweepThresholds,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

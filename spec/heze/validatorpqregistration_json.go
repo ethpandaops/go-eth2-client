@@ -28,6 +28,8 @@ import (
 type validatorPQRegistrationJSON struct {
 	ValidatorIndex string `json:"validator_index"`
 	PQData         string `json:"pq_data"`
+	TargetIndex    string `json:"target_index"`
+	SweepThreshold string `json:"sweep_threshold"`
 	Slot           string `json:"slot"`
 }
 
@@ -36,6 +38,8 @@ func (v *ValidatorPQRegistration) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&validatorPQRegistrationJSON{
 		ValidatorIndex: strconv.FormatUint(uint64(v.ValidatorIndex), 10),
 		PQData:         fmt.Sprintf("%#x", v.PQData),
+		TargetIndex:    strconv.FormatUint(uint64(v.TargetIndex), 10),
+		SweepThreshold: strconv.FormatUint(uint64(v.SweepThreshold), 10),
 		Slot:           strconv.FormatUint(uint64(v.Slot), 10),
 	})
 }
@@ -71,9 +75,39 @@ func (v *ValidatorPQRegistration) UnmarshalJSON(input []byte) error {
 
 	copy(v.PQData[:], pqData)
 
+	if err := v.TargetIndex.UnmarshalJSON(raw["target_index"]); err != nil {
+		return errors.Wrap(err, "target_index")
+	}
+
+	sweepThreshold, err := unmarshalUint16(raw["sweep_threshold"])
+	if err != nil {
+		return errors.Wrap(err, "sweep_threshold")
+	}
+
+	v.SweepThreshold = sweepThreshold
+
 	if err := v.Slot.UnmarshalJSON(raw["slot"]); err != nil {
 		return errors.Wrap(err, "slot")
 	}
 
 	return nil
+}
+
+// unmarshalUint16 reads a quoted decimal uint16, as the Beacon API writes integers.
+func unmarshalUint16(input []byte) (uint16, error) {
+	var str string
+	if err := json.Unmarshal(input, &str); err != nil {
+		return 0, err
+	}
+
+	if str == "" {
+		return 0, errors.New("missing")
+	}
+
+	value, err := strconv.ParseUint(str, 10, 16)
+	if err != nil {
+		return 0, err
+	}
+
+	return uint16(value), nil
 }

@@ -42,6 +42,7 @@ type ExecutionRequests struct {
 	ValidatorPreregistrations []*pq.ValidatorPreregistrationRequest
 	BuilderPreregistrations   []*pq.BuilderPreregistrationRequest
 	VoluntaryExits            []*pq.VoluntaryExitRequest
+	SweepThresholds           []*pq.SetSweepThresholdRequest
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

@@ -24,6 +24,8 @@ import (
 type ValidatorPQRegistration struct {
 	ValidatorIndex phase0.ValidatorIndex
 	PQData         [80]byte
+	TargetIndex    phase0.ValidatorIndex
+	SweepThreshold uint16
 	Slot           phase0.Slot
 }
 
