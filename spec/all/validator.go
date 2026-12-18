@@ -18,6 +18,7 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec"
+	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -35,9 +36,12 @@ var (
 // Validator is a fork-agnostic validator.
 type Validator struct {
 	Version                    version.DataVersion
+	ValidatorVersion           uint8
 	PublicKey                  PubKey
 	VRFRoot                    pq.VRFRoot
 	WithdrawalCredentials      []byte
+	ExecutionAddress           bellatrix.ExecutionAddress
+	MaxEffectiveBalance        phase0.Gwei
 	EffectiveBalance           phase0.Gwei
 	Slashed                    bool
 	ActivationEligibilityEpoch phase0.Epoch

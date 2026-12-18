@@ -34,6 +34,7 @@ type executionRequestsJSON struct {
 	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `json:"validator_preregistrations"`
 	BuilderPreregistrations   []*BuilderPreregistrationRequest       `json:"builder_preregistrations"`
 	VoluntaryExits            []*VoluntaryExitRequest                `json:"voluntary_exits"`
+	SweepThresholds           []*SetSweepThresholdRequest            `json:"sweep_thresholds"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -88,6 +89,11 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 		voluntaryExits = []*VoluntaryExitRequest{}
 	}
 
+	sweepThresholds := e.SweepThresholds
+	if sweepThresholds == nil {
+		sweepThresholds = []*SetSweepThresholdRequest{}
+	}
+
 	return json.Marshal(&executionRequestsJSON{
 		Deposits:                  deposits,
 		Withdrawals:               withdrawals,
@@ -99,6 +105,7 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 		ValidatorPreregistrations: validatorPreregistrations,
 		BuilderPreregistrations:   builderPreregistrations,
 		VoluntaryExits:            voluntaryExits,
+		SweepThresholds:           sweepThresholds,
 	})
 }
 
@@ -158,6 +165,11 @@ func (e *ExecutionRequests) UnmarshalJSON(input []byte) error {
 		return errors.New("voluntary exits missing")
 	}
 	e.VoluntaryExits = data.VoluntaryExits
+
+	if data.SweepThresholds == nil {
+		return errors.New("sweep thresholds missing")
+	}
+	e.SweepThresholds = data.SweepThresholds
 
 	return nil
 }

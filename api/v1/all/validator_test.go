@@ -31,10 +31,10 @@ func TestValidatorJSON(t *testing.T) {
 		EffectiveBalance:      32000000000,
 	}
 	pqValidator := &pq.Validator{
-		PublicKey:             pq.XMSSPubKey{0x02},
-		VRFRoot:               pq.VRFRoot{0x03},
-		WithdrawalCredentials: make([]byte, 32),
-		EffectiveBalance:      32000000000,
+		PublicKey:           pq.XMSSPubKey{0x02},
+		VRFRoot:             pq.VRFRoot{0x03},
+		MaxEffectiveBalance: 8192000000000,
+		EffectiveBalance:    32000000000,
 	}
 
 	tests := []struct {

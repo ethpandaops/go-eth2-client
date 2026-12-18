@@ -208,6 +208,10 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &pq.SignedProposerPreferences{},
 		},
 		{
+			name: "SetSweepThresholdRequest",
+			s:    &pq.SetSweepThresholdRequest{},
+		},
+		{
 			name: "SingleAttestation",
 			s:    &pq.SingleAttestation{},
 		},

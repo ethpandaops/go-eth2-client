@@ -34,6 +34,7 @@ type ExecutionRequests struct {
 	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `dynssz-max:"MAX_VALIDATOR_PREREGISTRATION_REQUESTS_PER_PAYLOAD" ssz-index:"7"               ssz-max:"64"   ssz-type:"progressive-list"`
 	BuilderPreregistrations   []*BuilderPreregistrationRequest       `dynssz-max:"MAX_BUILDER_PREREGISTRATION_REQUESTS_PER_PAYLOAD"   ssz-index:"8"               ssz-max:"4"    ssz-type:"progressive-list"`
 	VoluntaryExits            []*VoluntaryExitRequest                `dynssz-max:"MAX_VOLUNTARY_EXIT_REQUESTS_PER_PAYLOAD"            ssz-index:"9"               ssz-max:"16"   ssz-type:"progressive-list"`
+	SweepThresholds           []*SetSweepThresholdRequest            `dynssz-max:"MAX_SET_SWEEP_THRESHOLD_REQUESTS_PER_PAYLOAD"       ssz-index:"10"              ssz-max:"16"   ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.

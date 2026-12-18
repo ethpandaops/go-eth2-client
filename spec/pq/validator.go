@@ -16,21 +16,25 @@ package pq
 import (
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
 
-// Validator is the PQ validator record: an XMSS public key and a VRF root in place of the BLS public key.
+// Validator is Izar's validator record, which PQ keeps: an XMSS public key and a VRF root in place of the BLS
+// public key, and an execution address and maximum effective balance in place of the withdrawal credentials.
 type Validator struct {
-	PublicKey                  XMSSPubKey
-	VRFRoot                    VRFRoot
-	WithdrawalCredentials      []byte `ssz-size:"32"`
-	EffectiveBalance           phase0.Gwei
-	Slashed                    bool
-	ActivationEligibilityEpoch phase0.Epoch
-	ActivationEpoch            phase0.Epoch
-	ExitEpoch                  phase0.Epoch
-	WithdrawableEpoch          phase0.Epoch
+	ValidatorVersion           uint8                      `ssz-index:"0"`
+	PublicKey                  XMSSPubKey                 `ssz-index:"1"`
+	VRFRoot                    VRFRoot                    `ssz-index:"2"`
+	ExecutionAddress           bellatrix.ExecutionAddress `ssz-index:"3"`
+	MaxEffectiveBalance        phase0.Gwei                `ssz-index:"4"`
+	EffectiveBalance           phase0.Gwei                `ssz-index:"5"`
+	Slashed                    bool                       `ssz-index:"6"`
+	ActivationEligibilityEpoch phase0.Epoch               `ssz-index:"7"`
+	ActivationEpoch            phase0.Epoch               `ssz-index:"8"`
+	ExitEpoch                  phase0.Epoch               `ssz-index:"9"`
+	WithdrawableEpoch          phase0.Epoch               `ssz-index:"10"`
 }
 
 // String returns a string version of the structure.
