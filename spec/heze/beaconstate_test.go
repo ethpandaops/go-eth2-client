@@ -69,10 +69,10 @@ func populatedHezeBeaconState(mainnetSizes bool) *heze.BeaconState {
 	}
 
 	valPQ := &heze.ValidatorPQRegistration{ValidatorIndex: 42}
-	copy(valPQ.PQData[:], filledSlice(0xaa, 72))
+	copy(valPQ.PQData[:], filledSlice(0xaa, 80))
 
 	bldPQ := &heze.BuilderPQRegistration{BuilderPubkey: phase0.BLSPubKey{0xbb}}
-	copy(bldPQ.PQData[:], filledSlice(0xcc, 36))
+	copy(bldPQ.PQData[:], filledSlice(0xcc, 40))
 
 	return &heze.BeaconState{
 		GenesisTime:           1,

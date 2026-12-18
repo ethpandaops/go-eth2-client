@@ -19,8 +19,8 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -38,7 +38,7 @@ type PayloadAttestationMessage struct {
 	Version        version.DataVersion
 	ValidatorIndex phase0.ValidatorIndex
 	Data           *gloas.PayloadAttestationData
-	Signature      pq.XMSSSignature
+	Signature      izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -48,8 +48,8 @@ func (s *PayloadAttestationMessage) viewType() (any, error) {
 	case version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*gloas.PayloadAttestationMessage)(nil), nil
-	case version.DataVersionPQ:
-		return (*pq.PayloadAttestationMessage)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.PayloadAttestationMessage)(nil), nil
 	default:
 		return nil, fmt.Errorf("PayloadAttestationMessage: unsupported version %d", s.Version)
 	}
@@ -158,8 +158,8 @@ func payloadAttestationMessageVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *gloas.PayloadAttestationMessage:
 		return version.DataVersionGloas, nil
-	case *pq.PayloadAttestationMessage:
-		return version.DataVersionPQ, nil
+	case *izar.PayloadAttestationMessage:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("PayloadAttestationMessage: unsupported view type %T", view)
 	}

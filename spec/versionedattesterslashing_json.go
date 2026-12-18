@@ -19,7 +19,7 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // attesterSlashingIdentificationJSON contains fields that identify the fork of the attester slashing.
@@ -29,7 +29,6 @@ type attesterSlashingIdentificationJSON struct {
 
 // indexedAttestationIdentificationJSON contains fields that identify the fork of the indexed attestation.
 type indexedAttestationIdentificationJSON struct {
-	Proof     *string `json:"proof"`
 	Signature *string `json:"signature"`
 }
 
@@ -90,12 +89,12 @@ func (v *VersionedAttesterSlashing) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Heze)
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq attester slashing")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar attester slashing")
 		}
 
-		return json.Marshal(v.PQ)
+		return json.Marshal(v.Izar)
 	default:
 		return nil, fmt.Errorf("unsupported attester slashing version %s", v.Version)
 	}
@@ -117,13 +116,14 @@ func (v *VersionedAttesterSlashing) UnmarshalJSON(input []byte) error {
 	v.Fulu = nil
 	v.Gloas = nil
 	v.Heze = nil
-	v.PQ = nil
+	v.Izar = nil
 
-	if id.Attestation1 != nil && id.Attestation1.Proof != nil && id.Attestation1.Signature == nil {
-		v.Version = DataVersionPQ
-		v.PQ = &pq.AttesterSlashing{}
+	// Izar indexed attestations carry no signature.
+	if id.Attestation1 != nil && id.Attestation1.Signature == nil {
+		v.Version = DataVersionIzar
+		v.Izar = &izar.AttesterSlashing{}
 
-		return json.Unmarshal(input, v.PQ)
+		return json.Unmarshal(input, v.Izar)
 	}
 
 	v.Version = DataVersionElectra

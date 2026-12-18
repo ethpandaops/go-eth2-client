@@ -50,7 +50,7 @@ func TestConsensusSpec(t *testing.T) {
 		{"fulu", version.DataVersionFulu},
 		{"gloas", version.DataVersionGloas},
 		{"heze", version.DataVersionHeze},
-		{"pq", version.DataVersionPQ},
+		{"izar", version.DataVersionIzar},
 	}
 
 	// Each entry is a single agnostic type tested against every fork that ships

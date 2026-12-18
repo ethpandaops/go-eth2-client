@@ -17,8 +17,8 @@ import (
 	"encoding/json"
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pkg/errors"
 )
 
@@ -37,11 +37,11 @@ func (v *VersionedAttestation) UnmarshalJSON(input []byte) error {
 
 	switch {
 	case id.CommitteeBits != nil && id.Signature == nil:
-		// PQ attestations drop the signature: a separate STARK proof covers them.
-		v.Version = DataVersionPQ
-		v.PQ = &pq.Attestation{}
+		// Izar attestations carry no signature.
+		v.Version = DataVersionIzar
+		v.Izar = &izar.Attestation{}
 
-		return v.PQ.UnmarshalJSON(input)
+		return v.Izar.UnmarshalJSON(input)
 	case id.CommitteeBits != nil:
 		v.Version = DataVersionElectra
 		v.Electra = &electra.Attestation{}

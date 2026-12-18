@@ -20,8 +20,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 )
 
@@ -159,7 +159,7 @@ func TestToViewFromViewNested(t *testing.T) {
 func TestToViewFromViewBeaconBlock(t *testing.T) {
 	src := &all.SignedBeaconBlock{
 		Version:   version.DataVersionPhase0,
-		Signature: pq.XMSSSignature{0xff},
+		Signature: izar.XMSSSignature{0xff},
 		Message: &all.BeaconBlock{
 			Version:       version.DataVersionPhase0,
 			Slot:          42,
@@ -237,8 +237,8 @@ func TestFromViewUnsupportedType(t *testing.T) {
 // ExecutionRequests, SignedExecutionPayloadEnvelope, and SignedBeaconBlock,
 // including version propagation into nested PQ registration containers.
 func TestToViewFromViewHeze(t *testing.T) {
-	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [72]byte{0x0a}}
-	bldReq := &heze.BuilderPQRegistrationRequest{PQData: [36]byte{0x0b}}
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [80]byte{0x0a}}
+	bldReq := &heze.BuilderPQRegistrationRequest{PQData: [40]byte{0x0b}}
 
 	t.Run("ExecutionRequests", func(t *testing.T) {
 		src := &all.ExecutionRequests{
@@ -280,7 +280,7 @@ func TestToViewFromViewHeze(t *testing.T) {
 	t.Run("SignedExecutionPayloadEnvelope", func(t *testing.T) {
 		src := &all.SignedExecutionPayloadEnvelope{
 			Version:   version.DataVersionHeze,
-			Signature: pq.XMSSSignature{0xee},
+			Signature: izar.XMSSSignature{0xee},
 			Message: &all.ExecutionPayloadEnvelope{
 				Version:      version.DataVersionHeze,
 				BuilderIndex: 7,
@@ -327,7 +327,7 @@ func TestToViewFromViewHeze(t *testing.T) {
 	t.Run("SignedBeaconBlock", func(t *testing.T) {
 		src := &all.SignedBeaconBlock{
 			Version:   version.DataVersionHeze,
-			Signature: pq.XMSSSignature{0xdd},
+			Signature: izar.XMSSSignature{0xdd},
 			Message: &all.BeaconBlock{
 				Version:       version.DataVersionHeze,
 				Slot:          100,

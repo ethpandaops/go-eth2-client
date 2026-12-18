@@ -71,7 +71,7 @@ func (e *ExecutionPayload) viewType() (any, error) {
 		return (*deneb.ExecutionPayload)(nil), nil
 	case version.DataVersionGloas,
 		version.DataVersionHeze,
-		version.DataVersionPQ:
+		version.DataVersionIzar:
 		// Heze reuses the Gloas execution-payload schema unchanged.
 		return (*gloas.ExecutionPayload)(nil), nil
 	default:

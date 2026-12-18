@@ -20,15 +20,15 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedPubKey contains a versioned validator public key.
 type VersionedPubKey struct {
 	Version DataVersion
 	BLS     *phase0.BLSPubKey
-	XMSS    *pq.XMSSPubKey
+	XMSS    *izar.XMSSPubKey
 }
 
 // VersionedPubKeyFromBytes returns the versioned public key for the given bytes.
@@ -38,10 +38,10 @@ func VersionedPubKeyFromBytes(data []byte) (VersionedPubKey, error) {
 		key := phase0.BLSPubKey(data)
 
 		return VersionedPubKey{Version: DataVersionPhase0, BLS: &key}, nil
-	case pq.XMSSPubKeySize:
-		key := pq.XMSSPubKey(data)
+	case izar.XMSSPubKeySize:
+		key := izar.XMSSPubKey(data)
 
-		return VersionedPubKey{Version: DataVersionPQ, XMSS: &key}, nil
+		return VersionedPubKey{Version: DataVersionIzar, XMSS: &key}, nil
 	default:
 		return VersionedPubKey{}, fmt.Errorf("incorrect length %d for public key", len(data))
 	}
@@ -74,9 +74,9 @@ func (v *VersionedPubKey) BLSPubKey() (phase0.BLSPubKey, error) {
 }
 
 // XMSSPubKey returns the XMSS public key.
-func (v *VersionedPubKey) XMSSPubKey() (pq.XMSSPubKey, error) {
+func (v *VersionedPubKey) XMSSPubKey() (izar.XMSSPubKey, error) {
 	if v.XMSS == nil {
-		return pq.XMSSPubKey{}, errors.New("no xmss public key")
+		return izar.XMSSPubKey{}, errors.New("no xmss public key")
 	}
 
 	return *v.XMSS, nil

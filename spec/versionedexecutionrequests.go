@@ -19,7 +19,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // VersionedExecutionRequests contains versioned execution layer triggered
@@ -31,12 +31,12 @@ type VersionedExecutionRequests struct {
 	Fulu    *electra.ExecutionRequests
 	Gloas   *gloas.ExecutionRequests
 	Heze    *heze.ExecutionRequests
-	PQ      *pq.ExecutionRequests
+	Izar    *izar.ExecutionRequests
 }
 
 // IsEmpty returns true if no fork-specific execution requests are populated.
 func (v *VersionedExecutionRequests) IsEmpty() bool {
-	return v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil
 }
 
 // Deposits returns the deposit requests.
@@ -68,12 +68,12 @@ func (v *VersionedExecutionRequests) Deposits() ([]*electra.DepositRequest, erro
 		}
 
 		return v.Heze.Deposits, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.Deposits, nil
+		return v.Izar.Deposits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -108,12 +108,12 @@ func (v *VersionedExecutionRequests) Withdrawals() ([]*electra.WithdrawalRequest
 		}
 
 		return v.Heze.Withdrawals, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.Withdrawals, nil
+		return v.Izar.Withdrawals, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -148,12 +148,12 @@ func (v *VersionedExecutionRequests) Consolidations() ([]*electra.ConsolidationR
 		}
 
 		return v.Heze.Consolidations, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.Consolidations, nil
+		return v.Izar.Consolidations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -177,12 +177,12 @@ func (v *VersionedExecutionRequests) BuilderDeposits() ([]*gloas.BuilderDepositR
 		}
 
 		return v.Heze.BuilderDeposits, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.BuilderDeposits, nil
+		return v.Izar.BuilderDeposits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -206,12 +206,12 @@ func (v *VersionedExecutionRequests) BuilderExits() ([]*gloas.BuilderExitRequest
 		}
 
 		return v.Heze.BuilderExits, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.BuilderExits, nil
+		return v.Izar.BuilderExits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -246,63 +246,80 @@ func (v *VersionedExecutionRequests) String() string {
 		}
 
 		return v.Heze.String()
-	case DataVersionPQ:
-		if v.PQ == nil {
+	case DataVersionIzar:
+		if v.Izar == nil {
 			return ""
 		}
 
-		return v.PQ.String()
+		return v.Izar.String()
 	default:
 		return "unknown version"
 	}
 }
 
 // ValidatorPreregistrations returns the validator preregistration requests.
-func (v *VersionedExecutionRequests) ValidatorPreregistrations() ([]*pq.ValidatorPreregistrationRequest, error) {
+func (v *VersionedExecutionRequests) ValidatorPreregistrations() ([]*izar.ValidatorPreregistrationRequest, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("validator preregistration requests not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+		return nil, errors.New("validator preregistration requests not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.ValidatorPreregistrations, nil
+		return v.Izar.ValidatorPreregistrations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
 }
 
 // BuilderPreregistrations returns the builder preregistration requests.
-func (v *VersionedExecutionRequests) BuilderPreregistrations() ([]*pq.BuilderPreregistrationRequest, error) {
+func (v *VersionedExecutionRequests) BuilderPreregistrations() ([]*izar.BuilderPreregistrationRequest, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("builder preregistration requests not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+		return nil, errors.New("builder preregistration requests not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.BuilderPreregistrations, nil
+		return v.Izar.BuilderPreregistrations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
 }
 
 // VoluntaryExits returns the voluntary exit requests.
-func (v *VersionedExecutionRequests) VoluntaryExits() ([]*pq.VoluntaryExitRequest, error) {
+func (v *VersionedExecutionRequests) VoluntaryExits() ([]*izar.VoluntaryExitRequest, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("voluntary exit requests not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+		return nil, errors.New("voluntary exit requests not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.VoluntaryExits, nil
+		return v.Izar.VoluntaryExits, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// SweepThresholds returns the set sweep threshold requests.
+func (v *VersionedExecutionRequests) SweepThresholds() ([]*izar.SetSweepThresholdRequest, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("set sweep threshold requests not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
+		}
+
+		return v.Izar.SweepThresholds, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -320,12 +337,12 @@ func (v *VersionedExecutionRequests) ValidatorPQRegistrations() ([]*heze.Validat
 		}
 
 		return v.Heze.ValidatorPQRegistrations, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.ValidatorPQRegistrations, nil
+		return v.Izar.ValidatorPQRegistrations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -343,12 +360,12 @@ func (v *VersionedExecutionRequests) BuilderPQRegistrations() ([]*heze.BuilderPQ
 		}
 
 		return v.Heze.BuilderPQRegistrations, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution requests")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.PQ.BuilderPQRegistrations, nil
+		return v.Izar.BuilderPQRegistrations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}

@@ -17,8 +17,8 @@ import (
 	"errors"
 
 	"github.com/ethpandaops/go-eth2-client/spec"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 )
 
@@ -31,8 +31,8 @@ func (p *PubKey) ToVersioned(v version.DataVersion) (*spec.VersionedPubKey, erro
 		return nil, errors.New("PubKey: unsupported version")
 	}
 
-	if v == version.DataVersionPQ {
-		key := pq.XMSSPubKey(p[:pq.XMSSPubKeySize])
+	if v == version.DataVersionIzar {
+		key := izar.XMSSPubKey(p[:izar.XMSSPubKeySize])
 
 		return &spec.VersionedPubKey{Version: v, XMSS: &key}, nil
 	}

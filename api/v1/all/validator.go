@@ -22,8 +22,8 @@ import (
 
 	apiv1 "github.com/ethpandaops/go-eth2-client/api/v1"
 	specall "github.com/ethpandaops/go-eth2-client/spec/all"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 )
 
@@ -102,8 +102,8 @@ func (v *Validator) UnmarshalJSON(input []byte) error {
 	}
 
 	validator := &specall.Validator{Version: version.DataVersionPhase0}
-	if len(strings.TrimPrefix(id.PublicKey, "0x")) == 2*pq.XMSSPubKeySize {
-		validator.Version = version.DataVersionPQ
+	if len(strings.TrimPrefix(id.PublicKey, "0x")) == 2*izar.XMSSPubKeySize {
+		validator.Version = version.DataVersionIzar
 	}
 
 	if err := json.Unmarshal(data.Validator, validator); err != nil {

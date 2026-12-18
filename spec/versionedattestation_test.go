@@ -100,9 +100,9 @@ func TestVersionedAttestation_UnmarshalJSON(t *testing.T) {
 		bits      uint64
 	}{
 		{
-			name:      "PQAggregateWithoutSignature",
-			input:     `{"aggregation_bits":"0x0b","data":` + data + `,"committee_bits":"0x0200"}`,
-			version:   spec.DataVersionPQ,
+			name:      "IzarAttestationWithoutSignature",
+			input:     `{"aggregation_bits":"0x0b","data":` + data + `,"committee_bits":"0x0200000000000000"}`,
+			version:   spec.DataVersionIzar,
 			committee: 1,
 			bits:      2,
 		},

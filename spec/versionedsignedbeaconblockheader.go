@@ -17,8 +17,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedSignedBeaconBlockHeader contains a versioned signed beacon block header.
@@ -33,13 +33,13 @@ type VersionedSignedBeaconBlockHeader struct {
 	Fulu      *phase0.SignedBeaconBlockHeader
 	Gloas     *phase0.SignedBeaconBlockHeader
 	Heze      *phase0.SignedBeaconBlockHeader
-	PQ        *pq.SignedBeaconBlockHeader
+	Izar      *izar.SignedBeaconBlockHeader
 }
 
 // IsEmpty returns true if no fork-specific signed beacon block header is populated.
 func (v *VersionedSignedBeaconBlockHeader) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
-		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil
 }
 
 // String returns a string version of the structure.
@@ -99,12 +99,12 @@ func (v *VersionedSignedBeaconBlockHeader) String() string {
 		}
 
 		return v.Heze.String()
-	case DataVersionPQ:
-		if v.PQ == nil {
+	case DataVersionIzar:
+		if v.Izar == nil {
 			return ""
 		}
 
-		return v.PQ.String()
+		return v.Izar.String()
 	default:
 		return "unknown version"
 	}
@@ -167,12 +167,12 @@ func (v *VersionedSignedBeaconBlockHeader) Message() (*phase0.BeaconBlockHeader,
 		}
 
 		return v.Heze.Message, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq signed beacon block header")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar signed beacon block header")
 		}
 
-		return v.PQ.Message, nil
+		return v.Izar.Message, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -235,30 +235,30 @@ func (v *VersionedSignedBeaconBlockHeader) Signature() (phase0.BLSSignature, err
 		}
 
 		return v.Heze.Signature, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no pq signed beacon block header")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.BLSSignature{}, errors.New("no izar signed beacon block header")
 		}
 
-		return phase0.BLSSignature{}, errors.New("pq signed beacon block headers carry an XMSS signature")
+		return phase0.BLSSignature{}, errors.New("izar signed beacon block headers carry an XMSS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
 }
 
 // XMSSSignature returns the XMSS signature of the header.
-func (v *VersionedSignedBeaconBlockHeader) XMSSSignature() (pq.XMSSSignature, error) {
+func (v *VersionedSignedBeaconBlockHeader) XMSSSignature() (izar.XMSSSignature, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return pq.XMSSSignature{}, fmt.Errorf("no xmss signature in %s", v.Version)
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return pq.XMSSSignature{}, errors.New("no pq signed beacon block header")
+		return izar.XMSSSignature{}, fmt.Errorf("no xmss signature in %s", v.Version)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return izar.XMSSSignature{}, errors.New("no izar signed beacon block header")
 		}
 
-		return v.PQ.Signature, nil
+		return v.Izar.Signature, nil
 	default:
-		return pq.XMSSSignature{}, errors.New("unknown version")
+		return izar.XMSSSignature{}, errors.New("unknown version")
 	}
 }

@@ -20,13 +20,13 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
-	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
+	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -727,19 +727,19 @@ func TestVersionedEPBSProposalIsEmpty(t *testing.T) {
 }
 
 // TestVersionedEPBSProposalParentExecutionRequests verifies ParentExecutionRequests
-// extracts the versioned parent execution requests across Gloas, Heze, and PQ
+// extracts the versioned parent execution requests across Gloas, Heze, and Izar
 // from whichever arm execution_payload_included selects.
 func TestVersionedEPBSProposalParentExecutionRequests(t *testing.T) {
-	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [72]byte{0x01}}
+	valReq := &heze.ValidatorPQRegistrationRequest{PQData: [80]byte{0x01}}
 	gloasReqs := &gloas.ExecutionRequests{}
 	hezeReqs := &heze.ExecutionRequests{
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
 	}
-	pqReqs := &pq.ExecutionRequests{}
+	pqReqs := &izar.ExecutionRequests{}
 
 	gloasBlock := &gloas.BeaconBlock{Body: &gloas.BeaconBlockBody{ParentExecutionRequests: gloasReqs}}
 	hezeBlock := &heze.BeaconBlock{Body: &heze.BeaconBlockBody{ParentExecutionRequests: hezeReqs}}
-	pqBlock := &pq.BeaconBlock{Body: &pq.BeaconBlockBody{ParentExecutionRequests: pqReqs}}
+	izarBlock := &izar.BeaconBlock{Body: &izar.BeaconBlockBody{ParentExecutionRequests: pqReqs}}
 
 	tests := []struct {
 		name     string
@@ -782,21 +782,21 @@ func TestVersionedEPBSProposalParentExecutionRequests(t *testing.T) {
 			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionHeze, Heze: hezeReqs},
 		},
 		{
-			name: "PQPayloadExcluded",
+			name: "IzarPayloadExcluded",
 			proposal: &api.VersionedEPBSProposal{
-				Version: spec.DataVersionPQ,
-				PQ:      pqBlock,
+				Version: spec.DataVersionIzar,
+				Izar:    izarBlock,
 			},
-			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionPQ, PQ: pqReqs},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionIzar, Izar: pqReqs},
 		},
 		{
-			name: "PQPayloadIncluded",
+			name: "IzarPayloadIncluded",
 			proposal: &api.VersionedEPBSProposal{
-				Version:                  spec.DataVersionPQ,
+				Version:                  spec.DataVersionIzar,
 				ExecutionPayloadIncluded: true,
-				PQContents:               &apiv1pq.BlockContents{Block: pqBlock},
+				IzarContents:             &apiv1izar.BlockContents{Block: izarBlock},
 			},
-			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionPQ, PQ: pqReqs},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionIzar, Izar: pqReqs},
 		},
 		{
 			name: "HezeNilBody",

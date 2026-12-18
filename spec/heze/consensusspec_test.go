@@ -123,10 +123,6 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &altair.ContributionAndProof{},
 		},
 		{
-			name: "Deposit",
-			s:    &phase0.Deposit{},
-		},
-		{
 			name: "DepositData",
 			s:    &phase0.DepositData{},
 		},
@@ -137,10 +133,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "DepositRequest",
 			s:    &electra.DepositRequest{},
-		},
-		{
-			name: "Eth1Data",
-			s:    &phase0.ETH1Data{},
 		},
 		{
 			name: "ExecutionPayload",

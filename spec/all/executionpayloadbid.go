@@ -49,7 +49,7 @@ type ExecutionPayloadBid struct {
 // descriptor for the active Version.
 func (e *ExecutionPayloadBid) viewType() (any, error) {
 	switch e.Version {
-	case version.DataVersionGloas, version.DataVersionHeze, version.DataVersionPQ:
+	case version.DataVersionGloas, version.DataVersionHeze, version.DataVersionIzar:
 		return (*gloas.ExecutionPayloadBid)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionPayloadBid: unsupported version %d", e.Version)

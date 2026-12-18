@@ -25,7 +25,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // AggregateAttestation fetches the aggregate attestation for the given options.
@@ -189,16 +188,6 @@ func decodeAggregateAttestation(httpResponse *httpResponse) (*spec.VersionedAtte
 		gloasData, gloasMetadata, decodeErr := decodeJSONResponse(bytes.NewReader(httpResponse.body), &gloas.Attestation{})
 		metadata = gloasMetadata
 		data.Heze = gloasData
-
-		if decodeErr != nil {
-			return &spec.VersionedAttestation{}, nil, decodeErr
-		}
-
-		return data, metadata, nil
-	case spec.DataVersionPQ:
-		pqData, pqMetadata, decodeErr := decodeJSONResponse(bytes.NewReader(httpResponse.body), &pq.Attestation{})
-		metadata = pqMetadata
-		data.PQ = pqData
 
 		if decodeErr != nil {
 			return &spec.VersionedAttestation{}, nil, decodeErr

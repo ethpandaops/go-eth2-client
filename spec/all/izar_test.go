@@ -1,0 +1,83 @@
+package all_test
+
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/ethpandaops/go-eth2-client/spec/all"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
+	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/version"
+	dynssz "github.com/pk910/dynamic-ssz"
+	"github.com/stretchr/testify/require"
+)
+
+func izarMinimalSpecs() map[string]any {
+	return map[string]any{
+		"SLOTS_PER_HISTORICAL_ROOT":    uint64(64),
+		"EPOCHS_PER_HISTORICAL_VECTOR": uint64(64),
+		"EPOCHS_PER_SLASHINGS_VECTOR":  uint64(64),
+		"SLOTS_PER_EPOCH":              uint64(8),
+		"MIN_SEED_LOOKAHEAD":           uint64(1),
+		"PTC_SIZE_IZAR":                uint64(8),
+		"MAX_COMMITTEES_PER_SLOT":      uint64(4),
+	}
+}
+
+func TestIzarSignedBeaconBlockView(t *testing.T) {
+	ds := dynssz.NewDynSsz(izarMinimalSpecs())
+
+	block := &izar.SignedBeaconBlock{
+		Message: &izar.BeaconBlock{
+			Slot: 5,
+			Body: &izar.BeaconBlockBody{
+				Attestations: []*izar.Attestation{},
+				ProposerSlashings: []*izar.ProposerSlashing{{
+					SignedHeader1: &izar.SignedBeaconBlockHeader{
+						Message:   &phase0.BeaconBlockHeader{Slot: 3},
+						Signature: izar.XMSSSignature{0x07},
+					},
+					SignedHeader2: &izar.SignedBeaconBlockHeader{
+						Message:   &phase0.BeaconBlockHeader{Slot: 3},
+						Signature: izar.XMSSSignature{0x08},
+					},
+				}},
+			},
+		},
+	}
+	block.Signature[0] = 0x2a
+	block.Message.Body.VRFReveal[0][0] = 0x01
+
+	encoded, err := ds.MarshalSSZ(block)
+	require.NoError(t, err)
+
+	root, err := ds.HashTreeRoot(block.Message)
+	require.NoError(t, err)
+
+	union := &all.SignedBeaconBlock{Version: version.DataVersionIzar}
+	require.NoError(t, ds.UnmarshalSSZ(union, encoded))
+	require.Equal(t, uint32(0x2a), union.Signature.LeafIndex())
+	require.Len(t, union.Message.Body.ProposerSlashings, 1)
+	require.Equal(t, version.DataVersionIzar, union.Message.Body.ProposerSlashings[0].SignedHeader1.Version)
+	require.Equal(t, izar.XMSSSignature{0x08}, union.Message.Body.ProposerSlashings[0].SignedHeader2.Signature)
+
+	t.Logf("block root %x", root)
+
+	unionRoot, err := ds.HashTreeRoot(union.Message)
+	require.NoError(t, err)
+	require.Equal(t, root, unionRoot)
+
+	reencoded, err := ds.MarshalSSZ(union)
+	require.NoError(t, err)
+	require.Equal(t, encoded, reencoded)
+
+	marshaled, err := json.Marshal(union)
+	require.NoError(t, err)
+
+	fromJSON := &izar.SignedBeaconBlock{}
+	require.NoError(t, json.Unmarshal(marshaled, fromJSON))
+
+	jsonRoot, err := ds.HashTreeRoot(fromJSON.Message)
+	require.NoError(t, err)
+	require.Equal(t, root, jsonRoot)
+}

@@ -19,8 +19,8 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -39,7 +39,7 @@ type SingleAttestation struct {
 	CommitteeIndex phase0.CommitteeIndex
 	AttesterIndex  phase0.ValidatorIndex
 	Data           *phase0.AttestationData
-	Signature      pq.XMSSSignature
+	Signature      izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -51,8 +51,8 @@ func (s *SingleAttestation) viewType() (any, error) {
 		version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*electra.SingleAttestation)(nil), nil
-	case version.DataVersionPQ:
-		return (*pq.SingleAttestation)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.SingleAttestation)(nil), nil
 	default:
 		return nil, fmt.Errorf("SingleAttestation: unsupported version %d", s.Version)
 	}
@@ -161,8 +161,8 @@ func singleAttestationVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *electra.SingleAttestation:
 		return version.DataVersionElectra, nil
-	case *pq.SingleAttestation:
-		return version.DataVersionPQ, nil
+	case *izar.SingleAttestation:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SingleAttestation: unsupported view type %T", view)
 	}
