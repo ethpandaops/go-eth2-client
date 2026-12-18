@@ -5,20 +5,20 @@
 package all
 
 import (
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 var _ = sszutils.Annotate[*phase0.SignedBeaconBlockHeader](`ssz-static:"true" ssz-minsize:"208"`)
-var _ = sszutils.Annotate[*pq.SignedBeaconBlockHeader](`ssz-static:"true" ssz-minsize:"2376"`)
+var _ = sszutils.Annotate[*izar.SignedBeaconBlockHeader](`ssz-static:"true" ssz-minsize:"2376"`)
 
 // MarshalSSZDynView returns the function that marshals the *SignedBeaconBlockHeader as the given view, or nil for a view it does not serve.
 func (t *SignedBeaconBlockHeader) MarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
 	switch view.(type) {
 	case *phase0.SignedBeaconBlockHeader:
 		return t.marshalSSZView_SignedBeaconBlockHeader
-	case *pq.SignedBeaconBlockHeader:
+	case *izar.SignedBeaconBlockHeader:
 		return t.marshalSSZView_SignedBeaconBlockHeader_0
 	}
 	return nil
@@ -69,7 +69,7 @@ func (t *SignedBeaconBlockHeader) UnmarshalSSZDynView(view any) func(ds sszutils
 	switch view.(type) {
 	case *phase0.SignedBeaconBlockHeader:
 		return t.unmarshalSSZView_SignedBeaconBlockHeader
-	case *pq.SignedBeaconBlockHeader:
+	case *izar.SignedBeaconBlockHeader:
 		return t.unmarshalSSZView_SignedBeaconBlockHeader_0
 	}
 	return nil
@@ -128,7 +128,7 @@ func (t *SignedBeaconBlockHeader) SizeSSZDynView(view any) func(ds sszutils.Dyna
 	switch view.(type) {
 	case *phase0.SignedBeaconBlockHeader:
 		return t.sizeSSZView_SignedBeaconBlockHeader
-	case *pq.SignedBeaconBlockHeader:
+	case *izar.SignedBeaconBlockHeader:
 		return t.sizeSSZView_SignedBeaconBlockHeader_0
 	}
 	return nil
@@ -167,7 +167,7 @@ func (t *SignedBeaconBlockHeader) HashTreeRootWithDynView(view any) func(ds sszu
 	switch view.(type) {
 	case *phase0.SignedBeaconBlockHeader:
 		return t.hashTreeRootView_SignedBeaconBlockHeader
-	case *pq.SignedBeaconBlockHeader:
+	case *izar.SignedBeaconBlockHeader:
 		return t.hashTreeRootView_SignedBeaconBlockHeader_0
 	}
 	return nil

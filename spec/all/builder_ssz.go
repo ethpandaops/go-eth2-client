@@ -8,20 +8,20 @@ import (
 	"encoding/binary"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 var _ = sszutils.Annotate[*gloas.Builder](`ssz-static:"true" ssz-minsize:"93"`)
-var _ = sszutils.Annotate[*pq.Builder](`ssz-static:"true" ssz-minsize:"85"`)
+var _ = sszutils.Annotate[*izar.Builder](`ssz-static:"true" ssz-minsize:"85"`)
 
 // MarshalSSZDynView returns the function that marshals the *Builder as the given view, or nil for a view it does not serve.
 func (t *Builder) MarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
 	switch view.(type) {
 	case *gloas.Builder:
 		return t.marshalSSZView_Builder
-	case *pq.Builder:
+	case *izar.Builder:
 		return t.marshalSSZView_Builder_0
 	}
 	return nil
@@ -84,7 +84,7 @@ func (t *Builder) UnmarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, b
 	switch view.(type) {
 	case *gloas.Builder:
 		return t.unmarshalSSZView_Builder
-	case *pq.Builder:
+	case *izar.Builder:
 		return t.unmarshalSSZView_Builder_0
 	}
 	return nil
@@ -165,7 +165,7 @@ func (t *Builder) SizeSSZDynView(view any) func(ds sszutils.DynamicSpecs) int {
 	switch view.(type) {
 	case *gloas.Builder:
 		return t.sizeSSZView_Builder
-	case *pq.Builder:
+	case *izar.Builder:
 		return t.sizeSSZView_Builder_0
 	}
 	return nil
@@ -212,7 +212,7 @@ func (t *Builder) HashTreeRootWithDynView(view any) func(ds sszutils.DynamicSpec
 	switch view.(type) {
 	case *gloas.Builder:
 		return t.hashTreeRootView_Builder
-	case *pq.Builder:
+	case *izar.Builder:
 		return t.hashTreeRootView_Builder_0
 	}
 	return nil

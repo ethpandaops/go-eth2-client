@@ -8,20 +8,20 @@ import (
 	"encoding/binary"
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 var _ = sszutils.Annotate[*electra.SingleAttestation](`ssz-static:"true" ssz-minsize:"240"`)
-var _ = sszutils.Annotate[*pq.SingleAttestation](`ssz-static:"true" ssz-minsize:"2408"`)
+var _ = sszutils.Annotate[*izar.SingleAttestation](`ssz-static:"true" ssz-minsize:"2408"`)
 
 // MarshalSSZDynView returns the function that marshals the *SingleAttestation as the given view, or nil for a view it does not serve.
 func (t *SingleAttestation) MarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
 	switch view.(type) {
 	case *electra.SingleAttestation:
 		return t.marshalSSZView_SingleAttestation
-	case *pq.SingleAttestation:
+	case *izar.SingleAttestation:
 		return t.marshalSSZView_SingleAttestation_0
 	}
 	return nil
@@ -84,7 +84,7 @@ func (t *SingleAttestation) UnmarshalSSZDynView(view any) func(ds sszutils.Dynam
 	switch view.(type) {
 	case *electra.SingleAttestation:
 		return t.unmarshalSSZView_SingleAttestation
-	case *pq.SingleAttestation:
+	case *izar.SingleAttestation:
 		return t.unmarshalSSZView_SingleAttestation_0
 	}
 	return nil
@@ -159,7 +159,7 @@ func (t *SingleAttestation) SizeSSZDynView(view any) func(ds sszutils.DynamicSpe
 	switch view.(type) {
 	case *electra.SingleAttestation:
 		return t.sizeSSZView_SingleAttestation
-	case *pq.SingleAttestation:
+	case *izar.SingleAttestation:
 		return t.sizeSSZView_SingleAttestation_0
 	}
 	return nil
@@ -202,7 +202,7 @@ func (t *SingleAttestation) HashTreeRootWithDynView(view any) func(ds sszutils.D
 	switch view.(type) {
 	case *electra.SingleAttestation:
 		return t.hashTreeRootView_SingleAttestation
-	case *pq.SingleAttestation:
+	case *izar.SingleAttestation:
 		return t.hashTreeRootView_SingleAttestation_0
 	}
 	return nil

@@ -19,7 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/stretchr/testify/require"
 )
 
@@ -66,27 +66,27 @@ func TestVersionedSignedExecutionPayloadBidJSON(t *testing.T) {
 		require.NotNil(t, bid.Gloas)
 	})
 
-	t.Run("PQ", func(t *testing.T) {
-		pqBid, err := json.Marshal(&pq.SignedExecutionPayloadBid{
+	t.Run("Izar", func(t *testing.T) {
+		izarBid, err := json.Marshal(&izar.SignedExecutionPayloadBid{
 			Message:   &gloas.ExecutionPayloadBid{Slot: 7},
-			Signature: pq.XMSSSignature{0x01},
+			Signature: izar.XMSSSignature{0x01},
 		})
 		require.NoError(t, err)
 
 		var wrapped spec.VersionedSignedExecutionPayloadBid
-		require.NoError(t, json.Unmarshal(wrap("pq", pqBid), &wrapped))
-		require.Equal(t, spec.DataVersionPQ, wrapped.Version)
+		require.NoError(t, json.Unmarshal(wrap("izar", izarBid), &wrapped))
+		require.Equal(t, spec.DataVersionIzar, wrapped.Version)
 		require.Nil(t, wrapped.Gloas)
-		require.Equal(t, pq.XMSSSignature{0x01}, wrapped.PQ.Signature)
+		require.Equal(t, izar.XMSSSignature{0x01}, wrapped.Izar.Signature)
 
 		output, err := json.Marshal(&wrapped)
 		require.NoError(t, err)
-		require.JSONEq(t, string(wrap("pq", pqBid)), string(output))
+		require.JSONEq(t, string(wrap("izar", izarBid)), string(output))
 
 		var bare spec.VersionedSignedExecutionPayloadBid
-		require.NoError(t, json.Unmarshal(pqBid, &bare))
-		require.Equal(t, spec.DataVersionPQ, bare.Version)
-		require.NotNil(t, bare.PQ)
+		require.NoError(t, json.Unmarshal(izarBid, &bare))
+		require.Equal(t, spec.DataVersionIzar, bare.Version)
+		require.NotNil(t, bare.Izar)
 	})
 
 	t.Run("ReusedValueDropsOtherFork", func(t *testing.T) {

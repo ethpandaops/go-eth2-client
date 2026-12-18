@@ -19,8 +19,8 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedBuilder contains a versioned builder.
@@ -28,12 +28,12 @@ type VersionedBuilder struct {
 	Version DataVersion
 	Gloas   *gloas.Builder
 	Heze    *gloas.Builder
-	PQ      *pq.Builder
+	Izar    *izar.Builder
 }
 
 // IsEmpty returns true if no fork-specific builder is populated.
 func (v *VersionedBuilder) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil
 }
 
 // String returns a string version of the structure.
@@ -54,12 +54,12 @@ func (v *VersionedBuilder) String() string {
 		}
 
 		return v.Heze.String()
-	case DataVersionPQ:
-		if v.PQ == nil {
+	case DataVersionIzar:
+		if v.Izar == nil {
 			return ""
 		}
 
-		return v.PQ.String()
+		return v.Izar.String()
 	default:
 		return "unknown version"
 	}
@@ -83,12 +83,12 @@ func (v *VersionedBuilder) PublicKey() (*VersionedPubKey, error) {
 		}
 
 		return &VersionedPubKey{Version: DataVersionHeze, BLS: &v.Heze.PublicKey}, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq builder")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar builder")
 		}
 
-		return &VersionedPubKey{Version: DataVersionPQ, XMSS: &v.PQ.PublicKey}, nil
+		return &VersionedPubKey{Version: DataVersionIzar, XMSS: &v.Izar.PublicKey}, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -112,12 +112,12 @@ func (v *VersionedBuilder) BuilderVersion() (uint8, error) {
 		}
 
 		return v.Heze.BuilderVersion, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq builder")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar builder")
 		}
 
-		return v.PQ.BuilderVersion, nil
+		return v.Izar.BuilderVersion, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -141,12 +141,12 @@ func (v *VersionedBuilder) ExecutionAddress() (bellatrix.ExecutionAddress, error
 		}
 
 		return v.Heze.ExecutionAddress, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return bellatrix.ExecutionAddress{}, errors.New("no pq builder")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return bellatrix.ExecutionAddress{}, errors.New("no izar builder")
 		}
 
-		return v.PQ.ExecutionAddress, nil
+		return v.Izar.ExecutionAddress, nil
 	default:
 		return bellatrix.ExecutionAddress{}, errors.New("unknown version")
 	}
@@ -170,12 +170,12 @@ func (v *VersionedBuilder) Balance() (phase0.Gwei, error) {
 		}
 
 		return v.Heze.Balance, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq builder")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar builder")
 		}
 
-		return v.PQ.Balance, nil
+		return v.Izar.Balance, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -199,12 +199,12 @@ func (v *VersionedBuilder) DepositEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Heze.DepositEpoch, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq builder")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar builder")
 		}
 
-		return v.PQ.DepositEpoch, nil
+		return v.Izar.DepositEpoch, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -228,12 +228,12 @@ func (v *VersionedBuilder) WithdrawableEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Heze.WithdrawableEpoch, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq builder")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar builder")
 		}
 
-		return v.PQ.WithdrawableEpoch, nil
+		return v.Izar.WithdrawableEpoch, nil
 	default:
 		return 0, errors.New("unknown version")
 	}

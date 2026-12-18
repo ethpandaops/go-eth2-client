@@ -20,14 +20,14 @@ import (
 	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
-	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
+	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/holiman/uint256"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -229,25 +229,25 @@ func TestSignedExecutionPayloadEnvelopeContentsSSZWireCompat(t *testing.T) {
 	}
 }
 
-func TestSignedExecutionPayloadEnvelopeContentsPQViewRoundtrip(t *testing.T) {
+func TestSignedExecutionPayloadEnvelopeContentsIzarViewRoundtrip(t *testing.T) {
 	envelope := testGloasSignedExecutionPayloadEnvelope()
-	view := &apiv1pq.SignedExecutionPayloadEnvelopeContents{
-		SignedExecutionPayloadEnvelope: &pq.SignedExecutionPayloadEnvelope{
-			Message: &pq.ExecutionPayloadEnvelope{
+	view := &apiv1izar.SignedExecutionPayloadEnvelopeContents{
+		SignedExecutionPayloadEnvelope: &izar.SignedExecutionPayloadEnvelope{
+			Message: &izar.ExecutionPayloadEnvelope{
 				Payload: envelope.Message.Payload,
-				ExecutionRequests: &pq.ExecutionRequests{
-					VoluntaryExits: []*pq.VoluntaryExitRequest{{PublicKey: pq.XMSSPubKey{0x01}}},
+				ExecutionRequests: &izar.ExecutionRequests{
+					VoluntaryExits: []*izar.VoluntaryExitRequest{{PublicKey: izar.XMSSPubKey{0x01}}},
 				},
 				BuilderIndex:    envelope.Message.BuilderIndex,
 				BeaconBlockRoot: envelope.Message.BeaconBlockRoot,
 			},
-			Signature: pq.XMSSSignature{0x02},
+			Signature: izar.XMSSSignature{0x02},
 		},
 	}
 
 	agnostic := &apiv1all.SignedExecutionPayloadEnvelopeContents{}
 	require.NoError(t, agnostic.FromView(view))
-	require.Equal(t, version.DataVersionPQ, agnostic.Version)
+	require.Equal(t, version.DataVersionIzar, agnostic.Version)
 
 	roundTripped, err := agnostic.ToView()
 	require.NoError(t, err)
@@ -255,7 +255,7 @@ func TestSignedExecutionPayloadEnvelopeContentsPQViewRoundtrip(t *testing.T) {
 	expected, err := view.MarshalSSZ()
 	require.NoError(t, err)
 
-	encoded, err := roundTripped.(*apiv1pq.SignedExecutionPayloadEnvelopeContents).MarshalSSZ()
+	encoded, err := roundTripped.(*apiv1izar.SignedExecutionPayloadEnvelopeContents).MarshalSSZ()
 	require.NoError(t, err)
 	require.Equal(t, expected, encoded)
 

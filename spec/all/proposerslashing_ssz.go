@@ -5,20 +5,20 @@
 package all
 
 import (
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 var _ = sszutils.Annotate[*phase0.ProposerSlashing](`ssz-static:"true" ssz-minsize:"416"`)
-var _ = sszutils.Annotate[*pq.ProposerSlashing](`ssz-static:"true" ssz-minsize:"4752"`)
+var _ = sszutils.Annotate[*izar.ProposerSlashing](`ssz-static:"true" ssz-minsize:"4752"`)
 
 // MarshalSSZDynView returns the function that marshals the *ProposerSlashing as the given view, or nil for a view it does not serve.
 func (t *ProposerSlashing) MarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
 	switch view.(type) {
 	case *phase0.ProposerSlashing:
 		return t.marshalSSZView_ProposerSlashing
-	case *pq.ProposerSlashing:
+	case *izar.ProposerSlashing:
 		return t.marshalSSZView_ProposerSlashing_0
 	}
 	return nil
@@ -68,7 +68,7 @@ func (t *ProposerSlashing) marshalSSZView_ProposerSlashing_0(ds sszutils.Dynamic
 		if t == nil {
 			t = new(SignedBeaconBlockHeader)
 		}
-		if viewFn := t.MarshalSSZDynView((*pq.SignedBeaconBlockHeader)(nil)); viewFn != nil {
+		if viewFn := t.MarshalSSZDynView((*izar.SignedBeaconBlockHeader)(nil)); viewFn != nil {
 			if dst, err = viewFn(ds, dst); err != nil {
 				return nil, err
 			}
@@ -81,7 +81,7 @@ func (t *ProposerSlashing) marshalSSZView_ProposerSlashing_0(ds sszutils.Dynamic
 		if t == nil {
 			t = new(SignedBeaconBlockHeader)
 		}
-		if viewFn := t.MarshalSSZDynView((*pq.SignedBeaconBlockHeader)(nil)); viewFn != nil {
+		if viewFn := t.MarshalSSZDynView((*izar.SignedBeaconBlockHeader)(nil)); viewFn != nil {
 			if dst, err = viewFn(ds, dst); err != nil {
 				return nil, err
 			}
@@ -97,7 +97,7 @@ func (t *ProposerSlashing) UnmarshalSSZDynView(view any) func(ds sszutils.Dynami
 	switch view.(type) {
 	case *phase0.ProposerSlashing:
 		return t.unmarshalSSZView_ProposerSlashing
-	case *pq.ProposerSlashing:
+	case *izar.ProposerSlashing:
 		return t.unmarshalSSZView_ProposerSlashing_0
 	}
 	return nil
@@ -153,7 +153,7 @@ func (t *ProposerSlashing) unmarshalSSZView_ProposerSlashing_0(ds sszutils.Dynam
 		if t.SignedHeader1 == nil {
 			t.SignedHeader1 = new(SignedBeaconBlockHeader)
 		}
-		if viewFn := t.SignedHeader1.UnmarshalSSZDynView((*pq.SignedBeaconBlockHeader)(nil)); viewFn != nil {
+		if viewFn := t.SignedHeader1.UnmarshalSSZDynView((*izar.SignedBeaconBlockHeader)(nil)); viewFn != nil {
 			if err = viewFn(ds, buf); err != nil {
 				return err
 			}
@@ -166,7 +166,7 @@ func (t *ProposerSlashing) unmarshalSSZView_ProposerSlashing_0(ds sszutils.Dynam
 		if t.SignedHeader2 == nil {
 			t.SignedHeader2 = new(SignedBeaconBlockHeader)
 		}
-		if viewFn := t.SignedHeader2.UnmarshalSSZDynView((*pq.SignedBeaconBlockHeader)(nil)); viewFn != nil {
+		if viewFn := t.SignedHeader2.UnmarshalSSZDynView((*izar.SignedBeaconBlockHeader)(nil)); viewFn != nil {
 			if err = viewFn(ds, buf); err != nil {
 				return err
 			}
@@ -182,7 +182,7 @@ func (t *ProposerSlashing) SizeSSZDynView(view any) func(ds sszutils.DynamicSpec
 	switch view.(type) {
 	case *phase0.ProposerSlashing:
 		return t.sizeSSZView_ProposerSlashing
-	case *pq.ProposerSlashing:
+	case *izar.ProposerSlashing:
 		return t.sizeSSZView_ProposerSlashing_0
 	}
 	return nil
@@ -221,7 +221,7 @@ func (t *ProposerSlashing) HashTreeRootWithDynView(view any) func(ds sszutils.Dy
 	switch view.(type) {
 	case *phase0.ProposerSlashing:
 		return t.hashTreeRootView_ProposerSlashing
-	case *pq.ProposerSlashing:
+	case *izar.ProposerSlashing:
 		return t.hashTreeRootView_ProposerSlashing_0
 	}
 	return nil
@@ -272,7 +272,7 @@ func (t *ProposerSlashing) hashTreeRootView_ProposerSlashing_0(ds sszutils.Dynam
 		if t == nil {
 			t = new(SignedBeaconBlockHeader)
 		}
-		if viewFn := t.HashTreeRootWithDynView((*pq.SignedBeaconBlockHeader)(nil)); viewFn != nil {
+		if viewFn := t.HashTreeRootWithDynView((*izar.SignedBeaconBlockHeader)(nil)); viewFn != nil {
 			if err := viewFn(ds, hh); err != nil {
 				return err
 			}
@@ -285,7 +285,7 @@ func (t *ProposerSlashing) hashTreeRootView_ProposerSlashing_0(ds sszutils.Dynam
 		if t == nil {
 			t = new(SignedBeaconBlockHeader)
 		}
-		if viewFn := t.HashTreeRootWithDynView((*pq.SignedBeaconBlockHeader)(nil)); viewFn != nil {
+		if viewFn := t.HashTreeRootWithDynView((*izar.SignedBeaconBlockHeader)(nil)); viewFn != nil {
 			if err := viewFn(ds, hh); err != nil {
 				return err
 			}

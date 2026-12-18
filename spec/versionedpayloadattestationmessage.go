@@ -18,8 +18,8 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedPayloadAttestationMessage contains a versioned payload attestation
@@ -31,12 +31,12 @@ type VersionedPayloadAttestationMessage struct {
 	Version DataVersion
 	Gloas   *gloas.PayloadAttestationMessage
 	Heze    *gloas.PayloadAttestationMessage
-	PQ      *pq.PayloadAttestationMessage
+	Izar    *izar.PayloadAttestationMessage
 }
 
 // IsEmpty returns true if no fork-specific message is populated.
 func (v *VersionedPayloadAttestationMessage) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil
 }
 
 // String returns a string version of the structure.
@@ -57,12 +57,12 @@ func (v *VersionedPayloadAttestationMessage) String() string {
 		}
 
 		return v.Heze.String()
-	case DataVersionPQ:
-		if v.PQ == nil {
+	case DataVersionIzar:
+		if v.Izar == nil {
 			return ""
 		}
 
-		return v.PQ.String()
+		return v.Izar.String()
 	default:
 		return "unknown version"
 	}
@@ -70,12 +70,12 @@ func (v *VersionedPayloadAttestationMessage) String() string {
 
 // ValidatorIndex returns the index of the attesting validator.
 func (v *VersionedPayloadAttestationMessage) ValidatorIndex() (phase0.ValidatorIndex, error) {
-	if v.Version == DataVersionPQ {
-		if v.PQ == nil {
-			return 0, errors.New("no pq payload attestation message")
+	if v.Version == DataVersionIzar {
+		if v.Izar == nil {
+			return 0, errors.New("no izar payload attestation message")
 		}
 
-		return v.PQ.ValidatorIndex, nil
+		return v.Izar.ValidatorIndex, nil
 	}
 
 	message, err := v.message()
@@ -88,12 +88,12 @@ func (v *VersionedPayloadAttestationMessage) ValidatorIndex() (phase0.ValidatorI
 
 // Data returns the data being attested to.
 func (v *VersionedPayloadAttestationMessage) Data() (*gloas.PayloadAttestationData, error) {
-	if v.Version == DataVersionPQ {
-		if v.PQ == nil || v.PQ.Data == nil {
-			return nil, errors.New("no pq payload attestation data")
+	if v.Version == DataVersionIzar {
+		if v.Izar == nil || v.Izar.Data == nil {
+			return nil, errors.New("no izar payload attestation data")
 		}
 
-		return v.PQ.Data, nil
+		return v.Izar.Data, nil
 	}
 
 	message, err := v.message()
@@ -110,12 +110,12 @@ func (v *VersionedPayloadAttestationMessage) Data() (*gloas.PayloadAttestationDa
 
 // Signature returns the signature of the message.
 func (v *VersionedPayloadAttestationMessage) Signature() (phase0.BLSSignature, error) {
-	if v.Version == DataVersionPQ {
-		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no pq payload attestation message")
+	if v.Version == DataVersionIzar {
+		if v.Izar == nil {
+			return phase0.BLSSignature{}, errors.New("no izar payload attestation message")
 		}
 
-		return phase0.BLSSignature{}, errors.New("PQ payload attestation messages carry no BLS signature")
+		return phase0.BLSSignature{}, errors.New("izar payload attestation messages carry no BLS signature")
 	}
 
 	message, err := v.message()
@@ -146,26 +146,26 @@ func (v *VersionedPayloadAttestationMessage) message() (*gloas.PayloadAttestatio
 		}
 
 		return v.Heze, nil
-	case DataVersionPQ:
-		return nil, errors.New("pq payload attestation messages are not gloas containers")
+	case DataVersionIzar:
+		return nil, errors.New("izar payload attestation messages are not gloas containers")
 	default:
 		return nil, errors.New("unknown version")
 	}
 }
 
 // XMSSSignature returns the XMSS signature of the message.
-func (v *VersionedPayloadAttestationMessage) XMSSSignature() (pq.XMSSSignature, error) {
+func (v *VersionedPayloadAttestationMessage) XMSSSignature() (izar.XMSSSignature, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return pq.XMSSSignature{}, errors.New("xmss signature not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return pq.XMSSSignature{}, errors.New("no pq payload attestation message")
+		return izar.XMSSSignature{}, errors.New("xmss signature not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return izar.XMSSSignature{}, errors.New("no izar payload attestation message")
 		}
 
-		return v.PQ.Signature, nil
+		return v.Izar.Signature, nil
 	default:
-		return pq.XMSSSignature{}, errors.New("unknown version")
+		return izar.XMSSSignature{}, errors.New("unknown version")
 	}
 }

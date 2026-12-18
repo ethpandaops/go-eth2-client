@@ -18,8 +18,8 @@ import (
 	"testing"
 
 	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/stretchr/testify/require"
 )
@@ -30,22 +30,22 @@ func TestValidatorJSON(t *testing.T) {
 		WithdrawalCredentials: make([]byte, 32),
 		EffectiveBalance:      32000000000,
 	}
-	pqValidator := &pq.Validator{
-		PublicKey:             pq.XMSSPubKey{0x02},
-		VRFRoot:               pq.VRFRoot{0x03},
-		WithdrawalCredentials: make([]byte, 32),
-		EffectiveBalance:      32000000000,
+	izarValidator := &izar.Validator{
+		PublicKey:           izar.XMSSPubKey{0x02},
+		VRFRoot:             izar.VRFRoot{0x03},
+		MaxEffectiveBalance: 8192000000000,
+		EffectiveBalance:    32000000000,
 	}
 
 	tests := []struct {
 		name      string
 		validator any
 		version   version.DataVersion
-		vrfRoot   pq.VRFRoot
+		vrfRoot   izar.VRFRoot
 		keyPrefix byte
 	}{
 		{name: "Phase0", validator: blsValidator, version: version.DataVersionPhase0, keyPrefix: 0x01},
-		{name: "PQ", validator: pqValidator, version: version.DataVersionPQ, vrfRoot: pq.VRFRoot{0x03}, keyPrefix: 0x02},
+		{name: "Izar", validator: izarValidator, version: version.DataVersionIzar, vrfRoot: izar.VRFRoot{0x03}, keyPrefix: 0x02},
 	}
 
 	for _, test := range tests {

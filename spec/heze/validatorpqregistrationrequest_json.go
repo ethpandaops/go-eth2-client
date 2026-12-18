@@ -17,6 +17,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/ethpandaops/go-eth2-client/codecs"
@@ -30,6 +31,7 @@ type validatorPQRegistrationRequestJSON struct {
 	SourceAddress   bellatrix.ExecutionAddress `json:"source_address"`
 	ValidatorPubkey phase0.BLSPubKey           `json:"validator_pubkey"`
 	PQData          string                     `json:"pq_data"`
+	SweepThreshold  string                     `json:"sweep_threshold"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -38,6 +40,7 @@ func (v *ValidatorPQRegistrationRequest) MarshalJSON() ([]byte, error) {
 		SourceAddress:   v.SourceAddress,
 		ValidatorPubkey: v.ValidatorPubkey,
 		PQData:          fmt.Sprintf("%#x", v.PQData),
+		SweepThreshold:  strconv.FormatUint(uint64(v.SweepThreshold), 10),
 	})
 }
 
@@ -75,6 +78,13 @@ func (v *ValidatorPQRegistrationRequest) UnmarshalJSON(input []byte) error {
 	}
 
 	copy(v.PQData[:], pqData)
+
+	sweepThreshold, err := unmarshalUint16(raw["sweep_threshold"])
+	if err != nil {
+		return errors.Wrap(err, "sweep_threshold")
+	}
+
+	v.SweepThreshold = sweepThreshold
 
 	return nil
 }

@@ -6,19 +6,19 @@ package all
 
 import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 var _ = sszutils.Annotate[*gloas.SignedProposerPreferences](`ssz-static:"true" ssz-minsize:"172"`)
-var _ = sszutils.Annotate[*pq.SignedProposerPreferences](`ssz-static:"true" ssz-minsize:"2340"`)
+var _ = sszutils.Annotate[*izar.SignedProposerPreferences](`ssz-static:"true" ssz-minsize:"2340"`)
 
 // MarshalSSZDynView returns the function that marshals the *SignedProposerPreferences as the given view, or nil for a view it does not serve.
 func (t *SignedProposerPreferences) MarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
 	switch view.(type) {
 	case *gloas.SignedProposerPreferences:
 		return t.marshalSSZView_SignedProposerPreferences
-	case *pq.SignedProposerPreferences:
+	case *izar.SignedProposerPreferences:
 		return t.marshalSSZView_SignedProposerPreferences_0
 	}
 	return nil
@@ -69,7 +69,7 @@ func (t *SignedProposerPreferences) UnmarshalSSZDynView(view any) func(ds sszuti
 	switch view.(type) {
 	case *gloas.SignedProposerPreferences:
 		return t.unmarshalSSZView_SignedProposerPreferences
-	case *pq.SignedProposerPreferences:
+	case *izar.SignedProposerPreferences:
 		return t.unmarshalSSZView_SignedProposerPreferences_0
 	}
 	return nil
@@ -128,7 +128,7 @@ func (t *SignedProposerPreferences) SizeSSZDynView(view any) func(ds sszutils.Dy
 	switch view.(type) {
 	case *gloas.SignedProposerPreferences:
 		return t.sizeSSZView_SignedProposerPreferences
-	case *pq.SignedProposerPreferences:
+	case *izar.SignedProposerPreferences:
 		return t.sizeSSZView_SignedProposerPreferences_0
 	}
 	return nil
@@ -167,7 +167,7 @@ func (t *SignedProposerPreferences) HashTreeRootWithDynView(view any) func(ds ss
 	switch view.(type) {
 	case *gloas.SignedProposerPreferences:
 		return t.hashTreeRootView_SignedProposerPreferences
-	case *pq.SignedProposerPreferences:
+	case *izar.SignedProposerPreferences:
 		return t.hashTreeRootView_SignedProposerPreferences_0
 	}
 	return nil

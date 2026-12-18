@@ -18,8 +18,9 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec"
+	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -35,9 +36,12 @@ var (
 // Validator is a fork-agnostic validator.
 type Validator struct {
 	Version                    version.DataVersion
+	ValidatorVersion           uint8
 	PublicKey                  PubKey
-	VRFRoot                    pq.VRFRoot
+	VRFRoot                    izar.VRFRoot
 	WithdrawalCredentials      []byte
+	ExecutionAddress           bellatrix.ExecutionAddress
+	MaxEffectiveBalance        phase0.Gwei
 	EffectiveBalance           phase0.Gwei
 	Slashed                    bool
 	ActivationEligibilityEpoch phase0.Epoch
@@ -60,8 +64,8 @@ func (s *Validator) viewType() (any, error) {
 		version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*phase0.Validator)(nil), nil
-	case version.DataVersionPQ:
-		return (*pq.Validator)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.Validator)(nil), nil
 	default:
 		return nil, fmt.Errorf("Validator: unsupported version %d", s.Version)
 	}
@@ -170,8 +174,8 @@ func validatorVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *phase0.Validator:
 		return version.DataVersionPhase0, nil
-	case *pq.Validator:
-		return version.DataVersionPQ, nil
+	case *izar.Validator:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("Validator: unsupported view type %T", view)
 	}

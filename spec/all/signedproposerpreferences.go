@@ -19,7 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -36,7 +36,7 @@ var (
 type SignedProposerPreferences struct {
 	Version   version.DataVersion
 	Message   *gloas.ProposerPreferences
-	Signature pq.XMSSSignature
+	Signature izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -46,8 +46,8 @@ func (s *SignedProposerPreferences) viewType() (any, error) {
 	case version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*gloas.SignedProposerPreferences)(nil), nil
-	case version.DataVersionPQ:
-		return (*pq.SignedProposerPreferences)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.SignedProposerPreferences)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedProposerPreferences: unsupported version %d", s.Version)
 	}
@@ -156,8 +156,8 @@ func signedProposerPreferencesVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *gloas.SignedProposerPreferences:
 		return version.DataVersionGloas, nil
-	case *pq.SignedProposerPreferences:
-		return version.DataVersionPQ, nil
+	case *izar.SignedProposerPreferences:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedProposerPreferences: unsupported view type %T", view)
 	}

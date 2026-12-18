@@ -26,6 +26,7 @@ type ValidatorPQRegistrationRequest struct {
 	SourceAddress   bellatrix.ExecutionAddress
 	ValidatorPubkey phase0.BLSPubKey
 	PQData          [80]byte
+	SweepThreshold  uint16
 }
 
 // String returns a string version of the structure.

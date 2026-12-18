@@ -59,12 +59,12 @@ func (s *Service) SubmitExecutionPayloadBid(ctx context.Context,
 		}
 
 		bid = versioned.Heze
-	case spec.DataVersionPQ:
-		if versioned.PQ == nil {
-			return errors.Join(errors.New("no pq bid supplied"), client.ErrInvalidOptions)
+	case spec.DataVersionIzar:
+		if versioned.Izar == nil {
+			return errors.Join(errors.New("no izar bid supplied"), client.ErrInvalidOptions)
 		}
 
-		bid = versioned.PQ
+		bid = versioned.Izar
 	default:
 		return errors.Join(
 			fmt.Errorf("unsupported bid version %s", versioned.Version),

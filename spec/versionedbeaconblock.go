@@ -23,8 +23,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedBeaconBlock contains a versioned beacon block.
@@ -39,13 +39,13 @@ type VersionedBeaconBlock struct {
 	Fulu      *electra.BeaconBlock
 	Gloas     *gloas.BeaconBlock
 	Heze      *heze.BeaconBlock
-	PQ        *pq.BeaconBlock
+	Izar      *izar.BeaconBlock
 }
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedBeaconBlock) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil &&
-		v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+		v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil
 }
 
 // Slot returns the slot of the beacon block.
@@ -105,12 +105,12 @@ func (v *VersionedBeaconBlock) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Heze.Slot, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar block")
 		}
 
-		return v.PQ.Slot, nil
+		return v.Izar.Slot, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -209,15 +209,15 @@ func (v *VersionedBeaconBlock) RandaoReveal() (phase0.BLSSignature, error) {
 		}
 
 		return v.Heze.Body.RANDAOReveal, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.BLSSignature{}, errors.New("no izar block")
 		}
-		if v.PQ.Body == nil {
-			return phase0.BLSSignature{}, errors.New("no pq block body")
+		if v.Izar.Body == nil {
+			return phase0.BLSSignature{}, errors.New("no izar block body")
 		}
 
-		return phase0.BLSSignature{}, errors.New("PQ blocks carry a VRF proof as RANDAO reveal")
+		return phase0.BLSSignature{}, errors.New("izar blocks carry a VRF proof as RANDAO reveal")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -316,15 +316,15 @@ func (v *VersionedBeaconBlock) Graffiti() ([32]byte, error) {
 		}
 
 		return v.Heze.Body.Graffiti, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return [32]byte{}, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return [32]byte{}, errors.New("no izar block")
 		}
-		if v.PQ.Body == nil {
-			return [32]byte{}, errors.New("no pq block body")
+		if v.Izar.Body == nil {
+			return [32]byte{}, errors.New("no izar block body")
 		}
 
-		return v.PQ.Body.Graffiti, nil
+		return v.Izar.Body.Graffiti, nil
 	default:
 		return [32]byte{}, errors.New("unknown version")
 	}
@@ -387,12 +387,12 @@ func (v *VersionedBeaconBlock) ProposerIndex() (phase0.ValidatorIndex, error) {
 		}
 
 		return v.Heze.ProposerIndex, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar block")
 		}
 
-		return v.PQ.ProposerIndex, nil
+		return v.Izar.ProposerIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -455,12 +455,12 @@ func (v *VersionedBeaconBlock) Root() (phase0.Root, error) {
 		}
 
 		return v.Heze.HashTreeRoot()
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar block")
 		}
 
-		return v.PQ.HashTreeRoot()
+		return v.Izar.HashTreeRoot()
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -559,15 +559,15 @@ func (v *VersionedBeaconBlock) BodyRoot() (phase0.Root, error) {
 		}
 
 		return v.Heze.Body.HashTreeRoot()
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar block")
 		}
-		if v.PQ.Body == nil {
-			return phase0.Root{}, errors.New("no pq block body")
+		if v.Izar.Body == nil {
+			return phase0.Root{}, errors.New("no izar block body")
 		}
 
-		return v.PQ.Body.HashTreeRoot()
+		return v.Izar.Body.HashTreeRoot()
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -630,12 +630,12 @@ func (v *VersionedBeaconBlock) ParentRoot() (phase0.Root, error) {
 		}
 
 		return v.Heze.ParentRoot, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar block")
 		}
 
-		return v.PQ.ParentRoot, nil
+		return v.Izar.ParentRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -698,12 +698,12 @@ func (v *VersionedBeaconBlock) StateRoot() (phase0.Root, error) {
 		}
 
 		return v.Heze.StateRoot, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar block")
 		}
 
-		return v.PQ.StateRoot, nil
+		return v.Izar.StateRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -840,16 +840,16 @@ func (v *VersionedBeaconBlock) Attestations() ([]VersionedAttestation, error) {
 		}
 
 		return versionedAttestations, nil
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Body == nil {
+			return nil, errors.New("no izar block")
 		}
 
-		versionedAttestations := make([]VersionedAttestation, len(v.PQ.Body.Attestations))
-		for i, attestation := range v.PQ.Body.Attestations {
+		versionedAttestations := make([]VersionedAttestation, len(v.Izar.Body.Attestations))
+		for i, attestation := range v.Izar.Body.Attestations {
 			versionedAttestations[i] = VersionedAttestation{
-				Version: DataVersionPQ,
-				PQ:      attestation,
+				Version: DataVersionIzar,
+				Izar:    attestation,
 			}
 		}
 
@@ -990,16 +990,16 @@ func (v *VersionedBeaconBlock) AttesterSlashings() ([]VersionedAttesterSlashing,
 		}
 
 		return versionedAttesterSlashings, nil
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Body == nil {
+			return nil, errors.New("no izar block")
 		}
 
-		versionedAttesterSlashings := make([]VersionedAttesterSlashing, len(v.PQ.Body.AttesterSlashings))
-		for i, attesterSlashing := range v.PQ.Body.AttesterSlashings {
+		versionedAttesterSlashings := make([]VersionedAttesterSlashing, len(v.Izar.Body.AttesterSlashings))
+		for i, attesterSlashing := range v.Izar.Body.AttesterSlashings {
 			versionedAttesterSlashings[i] = VersionedAttesterSlashing{
-				Version: DataVersionPQ,
-				PQ:      attesterSlashing,
+				Version: DataVersionIzar,
+				Izar:    attesterSlashing,
 			}
 		}
 
@@ -1140,16 +1140,16 @@ func (v *VersionedBeaconBlock) ProposerSlashings() ([]VersionedProposerSlashing,
 		}
 
 		return versionedProposerSlashings, nil
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Body == nil {
+			return nil, errors.New("no izar block")
 		}
 
-		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.PQ.Body.ProposerSlashings))
-		for i, proposerSlashing := range v.PQ.Body.ProposerSlashings {
+		versionedProposerSlashings := make([]VersionedProposerSlashing, len(v.Izar.Body.ProposerSlashings))
+		for i, proposerSlashing := range v.Izar.Body.ProposerSlashings {
 			versionedProposerSlashings[i] = VersionedProposerSlashing{
-				Version: DataVersionPQ,
-				PQ:      proposerSlashing,
+				Version: DataVersionIzar,
+				Izar:    proposerSlashing,
 			}
 		}
 
@@ -1194,14 +1194,14 @@ func (v *VersionedBeaconBlock) SignedExecutionPayloadBid() (*VersionedSignedExec
 			Version: DataVersionHeze,
 			Heze:    v.Heze.Body.SignedExecutionPayloadBid,
 		}, nil
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Body == nil {
+			return nil, errors.New("no izar block")
 		}
 
 		return &VersionedSignedExecutionPayloadBid{
-			Version: DataVersionPQ,
-			PQ:      v.PQ.Body.SignedExecutionPayloadBid,
+			Version: DataVersionIzar,
+			Izar:    v.Izar.Body.SignedExecutionPayloadBid,
 		}, nil
 
 	default:
@@ -1244,14 +1244,14 @@ func (v *VersionedBeaconBlock) ParentExecutionRequests() (*VersionedExecutionReq
 			Version: DataVersionHeze,
 			Heze:    v.Heze.Body.ParentExecutionRequests,
 		}, nil
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Body == nil {
+			return nil, errors.New("no izar block")
 		}
 
 		return &VersionedExecutionRequests{
-			Version: DataVersionPQ,
-			PQ:      v.PQ.Body.ParentExecutionRequests,
+			Version: DataVersionIzar,
+			Izar:    v.Izar.Body.ParentExecutionRequests,
 		}, nil
 	default:
 		return nil, errors.New("unknown version")
@@ -1303,8 +1303,8 @@ func (v *VersionedBeaconBlock) ExecutionPayload() (*VersionedExecutionPayload, e
 		return nil, errors.New("no execution payload in gloas")
 	case DataVersionHeze:
 		return nil, errors.New("no execution payload in heze")
-	case DataVersionPQ:
-		return nil, errors.New("no execution payload in pq")
+	case DataVersionIzar:
+		return nil, errors.New("no execution payload in izar")
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1369,47 +1369,30 @@ func (v *VersionedBeaconBlock) String() string {
 		}
 
 		return v.Heze.String()
-	case DataVersionPQ:
-		if v.PQ == nil {
+	case DataVersionIzar:
+		if v.Izar == nil {
 			return ""
 		}
 
-		return v.PQ.String()
+		return v.Izar.String()
 	default:
 		return "unknown version"
 	}
 }
 
 // VRFReveal returns the VRF proof that takes the place of the RANDAO reveal.
-func (v *VersionedBeaconBlock) VRFReveal() (pq.VRFProof, error) {
+func (v *VersionedBeaconBlock) VRFReveal() (izar.VRFProof, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return pq.VRFProof{}, errors.New("vrf reveal not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return pq.VRFProof{}, errors.New("no pq block")
+		return izar.VRFProof{}, errors.New("vrf reveal not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Body == nil {
+			return izar.VRFProof{}, errors.New("no izar block")
 		}
 
-		return v.PQ.Body.VRFReveal, nil
+		return v.Izar.Body.VRFReveal, nil
 	default:
-		return pq.VRFProof{}, errors.New("unknown version")
-	}
-}
-
-// AttestationProof returns the proof of the signatures of the attestations of the beacon block.
-func (v *VersionedBeaconBlock) AttestationProof() ([]byte, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("attestation proof not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil || v.PQ.Body == nil {
-			return nil, errors.New("no pq block")
-		}
-
-		return v.PQ.Body.Proof, nil
-	default:
-		return nil, errors.New("unknown version")
+		return izar.VRFProof{}, errors.New("unknown version")
 	}
 }

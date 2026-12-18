@@ -8,20 +8,20 @@ import (
 	"encoding/binary"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 var _ = sszutils.Annotate[*gloas.PayloadAttestationMessage](`ssz-static:"true" ssz-minsize:"146"`)
-var _ = sszutils.Annotate[*pq.PayloadAttestationMessage](`ssz-static:"true" ssz-minsize:"2314"`)
+var _ = sszutils.Annotate[*izar.PayloadAttestationMessage](`ssz-static:"true" ssz-minsize:"2314"`)
 
 // MarshalSSZDynView returns the function that marshals the *PayloadAttestationMessage as the given view, or nil for a view it does not serve.
 func (t *PayloadAttestationMessage) MarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
 	switch view.(type) {
 	case *gloas.PayloadAttestationMessage:
 		return t.marshalSSZView_PayloadAttestationMessage
-	case *pq.PayloadAttestationMessage:
+	case *izar.PayloadAttestationMessage:
 		return t.marshalSSZView_PayloadAttestationMessage_0
 	}
 	return nil
@@ -78,7 +78,7 @@ func (t *PayloadAttestationMessage) UnmarshalSSZDynView(view any) func(ds sszuti
 	switch view.(type) {
 	case *gloas.PayloadAttestationMessage:
 		return t.unmarshalSSZView_PayloadAttestationMessage
-	case *pq.PayloadAttestationMessage:
+	case *izar.PayloadAttestationMessage:
 		return t.unmarshalSSZView_PayloadAttestationMessage_0
 	}
 	return nil
@@ -145,7 +145,7 @@ func (t *PayloadAttestationMessage) SizeSSZDynView(view any) func(ds sszutils.Dy
 	switch view.(type) {
 	case *gloas.PayloadAttestationMessage:
 		return t.sizeSSZView_PayloadAttestationMessage
-	case *pq.PayloadAttestationMessage:
+	case *izar.PayloadAttestationMessage:
 		return t.sizeSSZView_PayloadAttestationMessage_0
 	}
 	return nil
@@ -186,7 +186,7 @@ func (t *PayloadAttestationMessage) HashTreeRootWithDynView(view any) func(ds ss
 	switch view.(type) {
 	case *gloas.PayloadAttestationMessage:
 		return t.hashTreeRootView_PayloadAttestationMessage
-	case *pq.PayloadAttestationMessage:
+	case *izar.PayloadAttestationMessage:
 		return t.hashTreeRootView_PayloadAttestationMessage_0
 	}
 	return nil

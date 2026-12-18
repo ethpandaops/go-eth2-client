@@ -21,8 +21,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 )
 
@@ -107,7 +107,7 @@ func TestToVersionedFromVersionedAttestation(t *testing.T) {
 func TestToVersionedFromVersionedSignedBeaconBlock(t *testing.T) {
 	src := &all.SignedBeaconBlock{
 		Version:   version.DataVersionFulu,
-		Signature: pq.XMSSSignature{0xff},
+		Signature: izar.XMSSSignature{0xff},
 		Message: &all.BeaconBlock{
 			Version:       version.DataVersionFulu,
 			Slot:          42,

@@ -19,7 +19,7 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // singleAttestationIdentificationJSON contains fields that identify the fork of the single attestation.
@@ -54,12 +54,12 @@ func (v *VersionedSingleAttestation) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Heze)
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq single attestation")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar single attestation")
 		}
 
-		return json.Marshal(v.PQ)
+		return json.Marshal(v.Izar)
 	default:
 		return nil, fmt.Errorf("unsupported single attestation version %s", v.Version)
 	}
@@ -76,13 +76,13 @@ func (v *VersionedSingleAttestation) UnmarshalJSON(input []byte) error {
 	v.Fulu = nil
 	v.Gloas = nil
 	v.Heze = nil
-	v.PQ = nil
+	v.Izar = nil
 
 	if isXMSSSignatureJSON(id.Signature) {
-		v.Version = DataVersionPQ
-		v.PQ = &pq.SingleAttestation{}
+		v.Version = DataVersionIzar
+		v.Izar = &izar.SingleAttestation{}
 
-		return json.Unmarshal(input, v.PQ)
+		return json.Unmarshal(input, v.Izar)
 	}
 
 	v.Version = DataVersionElectra

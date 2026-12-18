@@ -19,8 +19,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/holiman/uint256"
 	"github.com/stretchr/testify/require"
 )
@@ -151,10 +151,10 @@ func TestVersionedHezeContainers(t *testing.T) {
 	}
 }
 
-func TestVersionedPayloadAttestationDataPQ(t *testing.T) {
+func TestVersionedPayloadAttestationDataIzar(t *testing.T) {
 	data := &gloas.PayloadAttestationData{Slot: 7}
 
-	populated := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionPQ, PQ: data}
+	populated := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionIzar, Izar: data}
 	require.False(t, populated.IsEmpty())
 	require.Equal(t, data.String(), populated.String())
 
@@ -162,9 +162,9 @@ func TestVersionedPayloadAttestationDataPQ(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, phase0.Slot(7), slot)
 
-	misplaced := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionPQ, Gloas: data}
+	misplaced := &spec.VersionedPayloadAttestationData{Version: spec.DataVersionIzar, Gloas: data}
 	_, err = misplaced.Slot()
-	require.ErrorContains(t, err, "no pq payload attestation data")
+	require.ErrorContains(t, err, "no izar payload attestation data")
 }
 
 func TestVersionedHezePQRegistrations(t *testing.T) {
@@ -223,11 +223,11 @@ func TestVersionedParentExecutionRequests(t *testing.T) {
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
 	}
 	gloasReqs := &gloas.ExecutionRequests{}
-	pqReqs := &pq.ExecutionRequests{}
+	pqReqs := &izar.ExecutionRequests{}
 
 	hezeBlock := &heze.BeaconBlock{Body: &heze.BeaconBlockBody{ParentExecutionRequests: hezeReqs}}
 	gloasBlock := &gloas.BeaconBlock{Body: &gloas.BeaconBlockBody{ParentExecutionRequests: gloasReqs}}
-	pqBlock := &pq.BeaconBlock{Body: &pq.BeaconBlockBody{ParentExecutionRequests: pqReqs}}
+	izarBlock := &izar.BeaconBlock{Body: &izar.BeaconBlockBody{ParentExecutionRequests: pqReqs}}
 
 	tests := []struct {
 		name   string
@@ -261,13 +261,13 @@ func TestVersionedParentExecutionRequests(t *testing.T) {
 			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionHeze, Heze: hezeReqs},
 		},
 		{
-			name:  "PQ",
-			block: &spec.VersionedBeaconBlock{Version: spec.DataVersionPQ, PQ: pqBlock},
+			name:  "Izar",
+			block: &spec.VersionedBeaconBlock{Version: spec.DataVersionIzar, Izar: izarBlock},
 			signed: &spec.VersionedSignedBeaconBlock{
-				Version: spec.DataVersionPQ,
-				PQ:      &pq.SignedBeaconBlock{Message: pqBlock},
+				Version: spec.DataVersionIzar,
+				Izar:    &izar.SignedBeaconBlock{Message: izarBlock},
 			},
-			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionPQ, PQ: pqReqs},
+			want: &spec.VersionedExecutionRequests{Version: spec.DataVersionIzar, Izar: pqReqs},
 		},
 		{
 			name:   "HezeMissing",

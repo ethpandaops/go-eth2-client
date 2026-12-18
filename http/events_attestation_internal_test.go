@@ -19,8 +19,8 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/internal/eventtopic"
 	"github.com/ethpandaops/go-eth2-client/spec"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/require"
 )
 
@@ -77,7 +77,7 @@ func TestSingleAttestationEventDecode(t *testing.T) {
 		version spec.DataVersion
 	}{
 		{name: "Electra", input: single(96), version: spec.DataVersionElectra},
-		{name: "PQ", input: single(pq.XMSSSignatureSize), version: spec.DataVersionPQ},
+		{name: "Izar", input: single(izar.XMSSSignatureSize), version: spec.DataVersionIzar},
 		{name: "WrongSignatureLength", input: single(100), err: true},
 	}
 
@@ -105,7 +105,7 @@ func TestSingleAttestationEventDecode(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, phase0.Slot(4070), data.Slot)
 
-			if tt.version == spec.DataVersionPQ {
+			if tt.version == spec.DataVersionIzar {
 				signature, err := attestation.XMSSSignature()
 				require.NoError(t, err)
 				require.False(t, signature.IsZero())

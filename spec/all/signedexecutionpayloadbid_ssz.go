@@ -9,19 +9,19 @@ import (
 	"math"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 var _ = sszutils.Annotate[*gloas.SignedExecutionPayloadBid](`ssz-static:"false" ssz-minsize:"100"`)
-var _ = sszutils.Annotate[*pq.SignedExecutionPayloadBid](`ssz-static:"false" ssz-minsize:"2268"`)
+var _ = sszutils.Annotate[*izar.SignedExecutionPayloadBid](`ssz-static:"false" ssz-minsize:"2268"`)
 
 // MarshalSSZDynView returns the function that marshals the *SignedExecutionPayloadBid as the given view, or nil for a view it does not serve.
 func (t *SignedExecutionPayloadBid) MarshalSSZDynView(view any) func(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadBid:
 		return t.marshalSSZView_SignedExecutionPayloadBid
-	case *pq.SignedExecutionPayloadBid:
+	case *izar.SignedExecutionPayloadBid:
 		return t.marshalSSZView_SignedExecutionPayloadBid_0
 	}
 	return nil
@@ -96,7 +96,7 @@ func (t *SignedExecutionPayloadBid) UnmarshalSSZDynView(view any) func(ds sszuti
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadBid:
 		return t.unmarshalSSZView_SignedExecutionPayloadBid
-	case *pq.SignedExecutionPayloadBid:
+	case *izar.SignedExecutionPayloadBid:
 		return t.unmarshalSSZView_SignedExecutionPayloadBid_0
 	}
 	return nil
@@ -167,7 +167,7 @@ func (t *SignedExecutionPayloadBid) SizeSSZDynView(view any) func(ds sszutils.Dy
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadBid:
 		return t.sizeSSZView_SignedExecutionPayloadBid
-	case *pq.SignedExecutionPayloadBid:
+	case *izar.SignedExecutionPayloadBid:
 		return t.sizeSSZView_SignedExecutionPayloadBid_0
 	}
 	return nil
@@ -224,7 +224,7 @@ func (t *SignedExecutionPayloadBid) HashTreeRootWithDynView(view any) func(ds ss
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadBid:
 		return t.hashTreeRootView_SignedExecutionPayloadBid
-	case *pq.SignedExecutionPayloadBid:
+	case *izar.SignedExecutionPayloadBid:
 		return t.hashTreeRootView_SignedExecutionPayloadBid_0
 	}
 	return nil
