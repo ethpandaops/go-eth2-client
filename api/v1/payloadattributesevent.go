@@ -479,7 +479,7 @@ func (e *PayloadAttributesEvent) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to marshal payload attributes v3")
 		}
-	case spec.DataVersionGloas, spec.DataVersionHeze, spec.DataVersionIzar:
+	case spec.DataVersionGloas, spec.DataVersionHeze, spec.DataVersionIzar, spec.DataVersionPQ:
 		if e.Data.V4 == nil {
 			return nil, errors.New("no payload attributes v4 data")
 		}
@@ -685,7 +685,7 @@ func (e *PayloadAttributesEvent) unpack(data *payloadAttributesEventJSON) error 
 		}
 
 		e.Data.V3 = &payloadAttributes
-	case spec.DataVersionGloas, spec.DataVersionHeze, spec.DataVersionIzar:
+	case spec.DataVersionGloas, spec.DataVersionHeze, spec.DataVersionIzar, spec.DataVersionPQ:
 		var payloadAttributes PayloadAttributesV4
 
 		err = json.Unmarshal(data.Data.PayloadAttributes, &payloadAttributes)

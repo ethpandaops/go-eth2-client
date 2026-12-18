@@ -76,6 +76,10 @@ func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context
 		versioned.Izar, metadata, err = decodeSignedExecutionPayloadEnvelope[izar.SignedExecutionPayloadEnvelope](
 			ctx, s, httpResponse,
 		)
+	case spec.DataVersionPQ:
+		versioned.PQ, metadata, err = decodeSignedExecutionPayloadEnvelope[izar.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
 	default:
 		return nil, fmt.Errorf("execution payload envelope not available for block version %s",
 			httpResponse.consensusVersion)
@@ -171,7 +175,7 @@ func (s *Service) fetchSignedExecutionPayloadEnvelope(ctx context.Context,
 	}
 
 	if httpResponse.consensusVersion != spec.DataVersionGloas && httpResponse.consensusVersion != spec.DataVersionHeze &&
-		httpResponse.consensusVersion != spec.DataVersionIzar {
+		httpResponse.consensusVersion != spec.DataVersionIzar && httpResponse.consensusVersion != spec.DataVersionPQ {
 		return nil, fmt.Errorf("execution payload envelope not available for block version %s", httpResponse.consensusVersion)
 	}
 

@@ -14,18 +14,20 @@
 package spec
 
 import (
+	"bytes"
 	"encoding/json"
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pkg/errors"
 )
 
 // attestationIdentificationJSON contains fields that allow us to identify the attestation variant.
 type attestationIdentificationJSON struct {
-	CommitteeBits *string `json:"committee_bits"`
-	Signature     *string `json:"signature"`
+	CommitteeBits *string         `json:"committee_bits"`
+	Signature     json.RawMessage `json:"signature"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
@@ -36,7 +38,13 @@ func (v *VersionedAttestation) UnmarshalJSON(input []byte) error {
 	}
 
 	switch {
-	case id.CommitteeBits != nil && id.Signature == nil:
+	case id.CommitteeBits != nil && bytes.HasPrefix(bytes.TrimSpace(id.Signature), []byte("[")):
+		// PQ attestations carry one XMSS signature per attester.
+		v.Version = DataVersionPQ
+		v.PQ = &pq.Attestation{}
+
+		return v.PQ.UnmarshalJSON(input)
+	case id.CommitteeBits != nil && len(id.Signature) == 0:
 		// Izar attestations carry no signature.
 		v.Version = DataVersionIzar
 		v.Izar = &izar.Attestation{}

@@ -72,6 +72,8 @@ func versionFieldName(v version.DataVersion) (string, error) {
 		return "Heze", nil
 	case version.DataVersionIzar:
 		return "Izar", nil
+	case version.DataVersionPQ:
+		return "Izar", nil
 	default:
 		return "", fmt.Errorf("unsupported version %d", v)
 	}

@@ -23,6 +23,7 @@ import (
 	"github.com/OffchainLabs/go-bitfield"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/stretchr/testify/assert"
 )
@@ -107,6 +108,13 @@ func TestVersionedAttestation_UnmarshalJSON(t *testing.T) {
 			bits:      2,
 		},
 		{
+			name:      "PQAttestationWithSignatureList",
+			input:     `{"aggregation_bits":"0x0b","data":` + data + `,"signature":["0x` + strings.Repeat("01", izar.XMSSSignatureSize) + `","0x` + strings.Repeat("02", izar.XMSSSignatureSize) + `"],"committee_bits":"0x0200000000000000"}`,
+			version:   spec.DataVersionPQ,
+			committee: 1,
+			bits:      2,
+		},
+		{
 			name:      "ElectraAggregateWithSignature",
 			input:     `{"aggregation_bits":"0x0b","data":` + data + `,"signature":"0x` + strings.Repeat("00", 96) + `","committee_bits":"0x0400000000000000"}`,
 			version:   spec.DataVersionElectra,
@@ -132,6 +140,17 @@ func TestVersionedAttestation_UnmarshalJSON(t *testing.T) {
 			attestationData, err := attestation.Data()
 			require.NoError(t, err)
 			require.Equal(t, phase0.Slot(4070), attestationData.Slot)
+
+			signatures, err := attestation.XMSSSignatures()
+			if test.version != spec.DataVersionPQ {
+				require.Error(t, err)
+
+				return
+			}
+
+			require.NoError(t, err)
+			require.Len(t, signatures, 2)
+			require.Equal(t, byte(0x02), signatures[1][0])
 		})
 	}
 }

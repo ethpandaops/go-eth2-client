@@ -117,6 +117,10 @@ func unversionAttesterSlashing(slashing *spec.VersionedAttesterSlashing) (any, e
 		if slashing.Izar != nil {
 			unversionedSlashing = slashing.Izar
 		}
+	case spec.DataVersionPQ:
+		if slashing.PQ != nil {
+			unversionedSlashing = slashing.PQ
+		}
 	default:
 		return nil, errors.Join(errors.New("unhandled attester slashing version"), client.ErrInvalidOptions)
 	}

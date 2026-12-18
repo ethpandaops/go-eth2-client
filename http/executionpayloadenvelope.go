@@ -139,6 +139,8 @@ func (s *Service) executionPayloadEnvelopeFromResponse(ctx context.Context,
 		data.Heze, metadata, err = decodeExecutionPayloadEnvelope[heze.ExecutionPayloadEnvelope](ctx, s, res)
 	case spec.DataVersionIzar:
 		data.Izar, metadata, err = decodeExecutionPayloadEnvelope[izar.ExecutionPayloadEnvelope](ctx, s, res)
+	case spec.DataVersionPQ:
+		data.PQ, metadata, err = decodeExecutionPayloadEnvelope[izar.ExecutionPayloadEnvelope](ctx, s, res)
 	default:
 		return nil, fmt.Errorf("execution payload envelope not available for version %s", res.consensusVersion)
 	}

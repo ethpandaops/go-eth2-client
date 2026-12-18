@@ -1,0 +1,21 @@
+package: .
+legacy: true
+without-dynamic-expressions: true
+
+types:
+  - name: Attestation
+    output: attestation_ssz.go
+  - name: AttestingSet
+    output: attestingset_ssz.go
+  - name: AttesterSlashing
+    output: attesterslashing_ssz.go
+  - name: BeaconBlock
+    output: beaconblock_ssz.go
+  - name: BeaconBlockBody
+    output: beaconblockbody_ssz.go
+  - name: BeaconState
+    output: beaconstate_ssz.go
+  - name: IndexedAttestation
+    output: indexedattestation_ssz.go
+  - name: SignedBeaconBlock
+    output: signedbeaconblock_ssz.go

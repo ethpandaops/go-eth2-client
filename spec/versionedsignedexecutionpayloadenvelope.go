@@ -31,11 +31,12 @@ type VersionedSignedExecutionPayloadEnvelope struct {
 	Gloas   *gloas.SignedExecutionPayloadEnvelope
 	Heze    *heze.SignedExecutionPayloadEnvelope
 	Izar    *izar.SignedExecutionPayloadEnvelope
+	PQ      *izar.SignedExecutionPayloadEnvelope
 }
 
 // IsEmpty returns true if no fork-specific envelope is populated.
 func (v *VersionedSignedExecutionPayloadEnvelope) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.Izar == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -62,6 +63,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}
@@ -111,6 +118,15 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Message() (*VersionedExecution
 			Version: DataVersionIzar,
 			Izar:    v.Izar.Message,
 		}, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return nil, errors.New("no pq signed execution payload envelope")
+		}
+
+		return &VersionedExecutionPayloadEnvelope{
+			Version: DataVersionPQ,
+			PQ:      v.PQ.Message,
+		}, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -151,6 +167,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Payload() (*gloas.ExecutionPay
 		}
 
 		return v.Izar.Message.Payload, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return nil, errors.New("no pq signed execution payload envelope")
+		}
+
+		return v.PQ.Message.Payload, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -200,6 +222,15 @@ func (v *VersionedSignedExecutionPayloadEnvelope) ExecutionRequests() (*Versione
 			Version: DataVersionIzar,
 			Izar:    v.Izar.Message.ExecutionRequests,
 		}, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return nil, errors.New("no pq signed execution payload envelope")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionPQ,
+			PQ:      v.PQ.Message.ExecutionRequests,
+		}, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -240,6 +271,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) BuilderIndex() (gloas.BuilderI
 		}
 
 		return v.Izar.Message.BuilderIndex, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return 0, errors.New("no pq signed execution payload envelope")
+		}
+
+		return v.PQ.Message.BuilderIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -280,6 +317,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) BeaconBlockRoot() (phase0.Root
 		}
 
 		return v.Izar.Message.BeaconBlockRoot, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return phase0.Root{}, errors.New("no pq signed execution payload envelope")
+		}
+
+		return v.PQ.Message.BeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -320,6 +363,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) ParentBeaconBlockRoot() (phase
 		}
 
 		return v.Izar.Message.ParentBeaconBlockRoot, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return phase0.Root{}, errors.New("no pq signed execution payload envelope")
+		}
+
+		return v.PQ.Message.ParentBeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -356,6 +405,8 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Signature() (phase0.BLSSignatu
 		return v.Heze.Signature, nil
 	case DataVersionIzar:
 		return phase0.BLSSignature{}, errors.New("izar execution payload envelopes carry an XMSS signature")
+	case DataVersionPQ:
+		return phase0.BLSSignature{}, errors.New("pq execution payload envelopes carry an XMSS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -373,6 +424,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) XMSSSignature() (izar.XMSSSign
 		}
 
 		return v.Izar.Signature, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return izar.XMSSSignature{}, errors.New("no pq signed execution payload envelope")
+		}
+
+		return v.PQ.Signature, nil
 	default:
 		return izar.XMSSSignature{}, errors.New("unknown version")
 	}

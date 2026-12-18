@@ -33,12 +33,13 @@ type VersionedProposerSlashing struct {
 	Gloas     *phase0.ProposerSlashing
 	Heze      *phase0.ProposerSlashing
 	Izar      *izar.ProposerSlashing
+	PQ        *izar.ProposerSlashing
 }
 
 // IsEmpty returns true if no fork-specific proposer slashing is populated.
 func (v *VersionedProposerSlashing) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
-		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil
+		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -104,6 +105,12 @@ func (v *VersionedProposerSlashing) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}
@@ -202,6 +209,15 @@ func (v *VersionedProposerSlashing) SignedHeader1() (*VersionedSignedBeaconBlock
 			Version: DataVersionIzar,
 			Izar:    v.Izar.SignedHeader1,
 		}, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq proposer slashing")
+		}
+
+		return &VersionedSignedBeaconBlockHeader{
+			Version: DataVersionPQ,
+			PQ:      v.PQ.SignedHeader1,
+		}, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -299,6 +315,15 @@ func (v *VersionedProposerSlashing) SignedHeader2() (*VersionedSignedBeaconBlock
 		return &VersionedSignedBeaconBlockHeader{
 			Version: DataVersionIzar,
 			Izar:    v.Izar.SignedHeader2,
+		}, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq proposer slashing")
+		}
+
+		return &VersionedSignedBeaconBlockHeader{
+			Version: DataVersionPQ,
+			PQ:      v.PQ.SignedHeader2,
 		}, nil
 	default:
 		return nil, errors.New("unknown version")

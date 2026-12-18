@@ -171,6 +171,8 @@ func createUnversionedProposerPreferences(preferences []*spec.VersionedSignedPro
 			blsPreferences = append(blsPreferences, preference.Heze)
 		case spec.DataVersionIzar:
 			izarPreferences = append(izarPreferences, preference.Izar)
+		case spec.DataVersionPQ:
+			izarPreferences = append(izarPreferences, preference.PQ)
 		default:
 			return nil, spec.DataVersionUnknown, errors.Join(
 				fmt.Errorf("unsupported proposer preferences version %s", preference.Version),
@@ -179,7 +181,7 @@ func createUnversionedProposerPreferences(preferences []*spec.VersionedSignedPro
 		}
 	}
 
-	if version == spec.DataVersionIzar {
+	if version == spec.DataVersionIzar || version == spec.DataVersionPQ {
 		return izarPreferences, version, nil
 	}
 

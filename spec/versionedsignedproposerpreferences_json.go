@@ -57,6 +57,12 @@ func (v *VersionedSignedProposerPreferences) MarshalJSON() ([]byte, error) {
 		}
 
 		data = v.Izar
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq signed proposer preferences")
+		}
+
+		data = v.PQ
 	default:
 		return nil, fmt.Errorf("unsupported signed proposer preferences version %s", v.Version)
 	}
@@ -108,6 +114,7 @@ func (v *VersionedSignedProposerPreferences) UnmarshalJSON(input []byte) error {
 	v.Gloas = nil
 	v.Heze = nil
 	v.Izar = nil
+	v.PQ = nil
 
 	switch version {
 	case DataVersionGloas:
@@ -122,6 +129,10 @@ func (v *VersionedSignedProposerPreferences) UnmarshalJSON(input []byte) error {
 		v.Izar = &izar.SignedProposerPreferences{}
 
 		return json.Unmarshal(data, v.Izar)
+	case DataVersionPQ:
+		v.PQ = &izar.SignedProposerPreferences{}
+
+		return json.Unmarshal(data, v.PQ)
 	default:
 		return fmt.Errorf("unsupported signed proposer preferences version %s", version)
 	}

@@ -90,6 +90,12 @@ func (v *VersionedSignedBeaconBlockHeader) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Izar)
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq signed beacon block header")
+		}
+
+		return json.Marshal(v.PQ)
 	default:
 		return nil, fmt.Errorf("unsupported signed beacon block header version %s", v.Version)
 	}
@@ -112,6 +118,7 @@ func (v *VersionedSignedBeaconBlockHeader) UnmarshalJSON(input []byte) error {
 	v.Gloas = nil
 	v.Heze = nil
 	v.Izar = nil
+	v.PQ = nil
 
 	if isXMSSSignatureJSON(id.Signature) {
 		v.Version = DataVersionIzar

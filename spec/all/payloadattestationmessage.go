@@ -50,6 +50,8 @@ func (s *PayloadAttestationMessage) viewType() (any, error) {
 		return (*gloas.PayloadAttestationMessage)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.PayloadAttestationMessage)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.PayloadAttestationMessage)(nil), nil
 	default:
 		return nil, fmt.Errorf("PayloadAttestationMessage: unsupported version %d", s.Version)
 	}

@@ -53,6 +53,8 @@ func (s *SingleAttestation) viewType() (any, error) {
 		return (*electra.SingleAttestation)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.SingleAttestation)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.SingleAttestation)(nil), nil
 	default:
 		return nil, fmt.Errorf("SingleAttestation: unsupported version %d", s.Version)
 	}

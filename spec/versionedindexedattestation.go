@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedIndexedAttestation contains a versioned indexed attestation.
@@ -35,12 +36,14 @@ type VersionedIndexedAttestation struct {
 	Gloas     *gloas.IndexedAttestation
 	Heze      *gloas.IndexedAttestation
 	Izar      *izar.IndexedAttestation
+	PQ        *pq.IndexedAttestation
 }
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedIndexedAttestation) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil &&
-		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil
+		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil &&
+		v.Izar == nil && v.PQ == nil
 }
 
 // AttestingIndices returns the attesting indices of the indexed attestation.
@@ -106,6 +109,12 @@ func (v *VersionedIndexedAttestation) AttestingIndices() ([]uint64, error) {
 		}
 
 		return v.Izar.AttestingIndices, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq indexed attestation")
+		}
+
+		return v.PQ.AttestingIndices, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -174,6 +183,12 @@ func (v *VersionedIndexedAttestation) Data() (*phase0.AttestationData, error) {
 		}
 
 		return v.Izar.Data, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq indexed attestation")
+		}
+
+		return v.PQ.Data, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -242,6 +257,12 @@ func (v *VersionedIndexedAttestation) Signature() (phase0.BLSSignature, error) {
 		}
 
 		return phase0.BLSSignature{}, errors.New("izar indexed attestations carry no signature")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return phase0.BLSSignature{}, errors.New("no pq indexed attestation")
+		}
+
+		return phase0.BLSSignature{}, errors.New("pq indexed attestations carry XMSS signatures")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -310,7 +331,30 @@ func (v *VersionedIndexedAttestation) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
+	}
+}
+
+// XMSSSignatures returns the XMSS signatures of the indexed attestation, one per attesting index.
+func (v *VersionedIndexedAttestation) XMSSSignatures() ([]izar.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze, DataVersionIzar:
+		return nil, errors.New("xmss signatures not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq indexed attestation")
+		}
+
+		return v.PQ.Signatures, nil
+	default:
+		return nil, errors.New("unknown version")
 	}
 }

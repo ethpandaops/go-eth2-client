@@ -29,11 +29,12 @@ type VersionedSignedExecutionPayloadBid struct {
 	Gloas   *gloas.SignedExecutionPayloadBid
 	Heze    *gloas.SignedExecutionPayloadBid
 	Izar    *izar.SignedExecutionPayloadBid
+	PQ      *izar.SignedExecutionPayloadBid
 }
 
 // IsEmpty returns true if no fork-specific bid is populated.
 func (v *VersionedSignedExecutionPayloadBid) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.Izar == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -60,6 +61,12 @@ func (v *VersionedSignedExecutionPayloadBid) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}
@@ -100,6 +107,12 @@ func (v *VersionedSignedExecutionPayloadBid) ParentBlockHash() (phase0.Hash32, e
 		}
 
 		return v.Izar.Message.ParentBlockHash, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return phase0.Hash32{}, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.ParentBlockHash, nil
 	default:
 		return phase0.Hash32{}, errors.New("unknown version")
 	}
@@ -140,6 +153,12 @@ func (v *VersionedSignedExecutionPayloadBid) ParentBlockRoot() (phase0.Root, err
 		}
 
 		return v.Izar.Message.ParentBlockRoot, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return phase0.Root{}, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.ParentBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -180,6 +199,12 @@ func (v *VersionedSignedExecutionPayloadBid) BlockHash() (phase0.Hash32, error) 
 		}
 
 		return v.Izar.Message.BlockHash, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return phase0.Hash32{}, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.BlockHash, nil
 	default:
 		return phase0.Hash32{}, errors.New("unknown version")
 	}
@@ -220,6 +245,12 @@ func (v *VersionedSignedExecutionPayloadBid) FeeRecipient() (bellatrix.Execution
 		}
 
 		return v.Izar.Message.FeeRecipient, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return bellatrix.ExecutionAddress{}, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.FeeRecipient, nil
 	default:
 		return bellatrix.ExecutionAddress{}, errors.New("unknown version")
 	}
@@ -260,6 +291,12 @@ func (v *VersionedSignedExecutionPayloadBid) GasLimit() (uint64, error) {
 		}
 
 		return v.Izar.Message.GasLimit, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return 0, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.GasLimit, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -300,6 +337,12 @@ func (v *VersionedSignedExecutionPayloadBid) BuilderIndex() (gloas.BuilderIndex,
 		}
 
 		return v.Izar.Message.BuilderIndex, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return 0, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.BuilderIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -340,6 +383,12 @@ func (v *VersionedSignedExecutionPayloadBid) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Izar.Message.Slot, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return 0, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.Slot, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -380,6 +429,12 @@ func (v *VersionedSignedExecutionPayloadBid) Value() (phase0.Gwei, error) {
 		}
 
 		return v.Izar.Message.Value, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return 0, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.Value, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -420,6 +475,12 @@ func (v *VersionedSignedExecutionPayloadBid) ExecutionPayment() (phase0.Gwei, er
 		}
 
 		return v.Izar.Message.ExecutionPayment, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return 0, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.ExecutionPayment, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -460,6 +521,12 @@ func (v *VersionedSignedExecutionPayloadBid) BlobKZGCommitments() ([]deneb.KZGCo
 		}
 
 		return v.Izar.Message.BlobKZGCommitments, nil
+	case DataVersionPQ:
+		if v.PQ == nil || v.PQ.Message == nil {
+			return nil, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Message.BlobKZGCommitments, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -500,6 +567,12 @@ func (v *VersionedSignedExecutionPayloadBid) Signature() (phase0.BLSSignature, e
 		}
 
 		return phase0.BLSSignature{}, errors.New("izar bids carry no BLS signature")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return phase0.BLSSignature{}, errors.New("no pq execution payload bid")
+		}
+
+		return phase0.BLSSignature{}, errors.New("pq bids carry no BLS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -517,6 +590,12 @@ func (v *VersionedSignedExecutionPayloadBid) XMSSSignature() (izar.XMSSSignature
 		}
 
 		return v.Izar.Signature, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return izar.XMSSSignature{}, errors.New("no pq execution payload bid")
+		}
+
+		return v.PQ.Signature, nil
 	default:
 		return izar.XMSSSignature{}, errors.New("unknown version")
 	}

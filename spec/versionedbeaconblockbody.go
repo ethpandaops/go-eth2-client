@@ -23,6 +23,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedBeaconBlockBody contains a versioned beacon block body.
@@ -38,6 +39,7 @@ type VersionedBeaconBlockBody struct {
 	Gloas     *gloas.BeaconBlockBody
 	Heze      *heze.BeaconBlockBody
 	Izar      *izar.BeaconBlockBody
+	PQ        *pq.BeaconBlockBody
 }
 
 // String returns a string version of the structure.
@@ -103,6 +105,12 @@ func (v *VersionedBeaconBlockBody) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}

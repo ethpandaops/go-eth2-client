@@ -31,7 +31,7 @@ func (p *PubKey) ToVersioned(v version.DataVersion) (*spec.VersionedPubKey, erro
 		return nil, errors.New("PubKey: unsupported version")
 	}
 
-	if v == version.DataVersionIzar {
+	if v >= version.DataVersionIzar {
 		key := izar.XMSSPubKey(p[:izar.XMSSPubKeySize])
 
 		return &spec.VersionedPubKey{Version: v, XMSS: &key}, nil

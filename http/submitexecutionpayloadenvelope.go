@@ -97,6 +97,16 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 			KZGProofs:                      kzgProofs,
 			Blobs:                          blobs,
 		}
+	case spec.DataVersionPQ:
+		if versioned.PQ == nil {
+			return errors.Join(errors.New("no pq envelope supplied"), client.ErrInvalidOptions)
+		}
+
+		contents = &apiv1izar.SignedExecutionPayloadEnvelopeContents{
+			SignedExecutionPayloadEnvelope: versioned.PQ,
+			KZGProofs:                      kzgProofs,
+			Blobs:                          blobs,
+		}
 	default:
 		return errors.Join(
 			fmt.Errorf("unsupported envelope version %s", versioned.Version),

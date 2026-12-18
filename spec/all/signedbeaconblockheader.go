@@ -55,6 +55,8 @@ func (s *SignedBeaconBlockHeader) viewType() (any, error) {
 		return (*phase0.SignedBeaconBlockHeader)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.SignedBeaconBlockHeader)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.SignedBeaconBlockHeader)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedBeaconBlockHeader: unsupported version %d", s.Version)
 	}

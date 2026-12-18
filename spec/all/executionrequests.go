@@ -58,6 +58,8 @@ func (e *ExecutionRequests) viewType() (any, error) {
 		return (*heze.ExecutionRequests)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.ExecutionRequests)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.ExecutionRequests)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionRequests: unsupported version %d", e.Version)
 	}

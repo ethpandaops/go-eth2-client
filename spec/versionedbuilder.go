@@ -29,11 +29,12 @@ type VersionedBuilder struct {
 	Gloas   *gloas.Builder
 	Heze    *gloas.Builder
 	Izar    *izar.Builder
+	PQ      *izar.Builder
 }
 
 // IsEmpty returns true if no fork-specific builder is populated.
 func (v *VersionedBuilder) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.Izar == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -60,6 +61,12 @@ func (v *VersionedBuilder) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}
@@ -89,6 +96,12 @@ func (v *VersionedBuilder) PublicKey() (*VersionedPubKey, error) {
 		}
 
 		return &VersionedPubKey{Version: DataVersionIzar, XMSS: &v.Izar.PublicKey}, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq builder")
+		}
+
+		return &VersionedPubKey{Version: DataVersionPQ, XMSS: &v.PQ.PublicKey}, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -118,6 +131,12 @@ func (v *VersionedBuilder) BuilderVersion() (uint8, error) {
 		}
 
 		return v.Izar.BuilderVersion, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq builder")
+		}
+
+		return v.PQ.BuilderVersion, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -147,6 +166,12 @@ func (v *VersionedBuilder) ExecutionAddress() (bellatrix.ExecutionAddress, error
 		}
 
 		return v.Izar.ExecutionAddress, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return bellatrix.ExecutionAddress{}, errors.New("no pq builder")
+		}
+
+		return v.PQ.ExecutionAddress, nil
 	default:
 		return bellatrix.ExecutionAddress{}, errors.New("unknown version")
 	}
@@ -176,6 +201,12 @@ func (v *VersionedBuilder) Balance() (phase0.Gwei, error) {
 		}
 
 		return v.Izar.Balance, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq builder")
+		}
+
+		return v.PQ.Balance, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -205,6 +236,12 @@ func (v *VersionedBuilder) DepositEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Izar.DepositEpoch, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq builder")
+		}
+
+		return v.PQ.DepositEpoch, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -234,6 +271,12 @@ func (v *VersionedBuilder) WithdrawableEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Izar.WithdrawableEpoch, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq builder")
+		}
+
+		return v.PQ.WithdrawableEpoch, nil
 	default:
 		return 0, errors.New("unknown version")
 	}

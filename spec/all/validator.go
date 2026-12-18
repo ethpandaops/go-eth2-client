@@ -66,6 +66,8 @@ func (s *Validator) viewType() (any, error) {
 		return (*phase0.Validator)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.Validator)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.Validator)(nil), nil
 	default:
 		return nil, fmt.Errorf("Validator: unsupported version %d", s.Version)
 	}

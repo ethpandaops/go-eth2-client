@@ -15,6 +15,7 @@ types:
       - ../gloas.BeaconState
       - ../heze.BeaconState
       - ../izar.BeaconState
+      - ../pq.BeaconState
 
   - name: BeaconBlockBody
     output: beaconblockbody_ssz.go
@@ -29,6 +30,7 @@ types:
       - ../gloas.BeaconBlockBody
       - ../heze.BeaconBlockBody
       - ../izar.BeaconBlockBody
+      - ../pq.BeaconBlockBody
 
   - name: BeaconBlock
     output: beaconblock_ssz.go
@@ -43,6 +45,7 @@ types:
       - ../gloas.BeaconBlock
       - ../heze.BeaconBlock
       - ../izar.BeaconBlock
+      - ../pq.BeaconBlock
 
   - name: SignedBeaconBlock
     output: signedbeaconblock_ssz.go
@@ -57,6 +60,7 @@ types:
       - ../gloas.SignedBeaconBlock
       - ../heze.SignedBeaconBlock
       - ../izar.SignedBeaconBlock
+      - ../pq.SignedBeaconBlock
 
   - name: ExecutionPayload
     output: executionpayload_ssz.go
@@ -83,6 +87,7 @@ types:
       - ../electra.Attestation
       - ../gloas.Attestation
       - ../izar.Attestation
+      - ../pq.Attestation
 
   - name: AttesterSlashing
     output: attesterslashing_ssz.go
@@ -92,6 +97,7 @@ types:
       - ../electra.AttesterSlashing
       - ../gloas.AttesterSlashing
       - ../izar.AttesterSlashing
+      - ../pq.AttesterSlashing
 
   - name: IndexedAttestation
     output: indexedattestation_ssz.go
@@ -101,6 +107,7 @@ types:
       - ../electra.IndexedAttestation
       - ../gloas.IndexedAttestation
       - ../izar.IndexedAttestation
+      - ../pq.IndexedAttestation
 
   - name: AggregateAndProof
     output: aggregateandproof_ssz.go
