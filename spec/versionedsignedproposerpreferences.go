@@ -18,8 +18,8 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedSignedProposerPreferences contains a versioned signed proposer preferences.
@@ -27,12 +27,13 @@ type VersionedSignedProposerPreferences struct {
 	Version DataVersion
 	Gloas   *gloas.SignedProposerPreferences
 	Heze    *gloas.SignedProposerPreferences
-	PQ      *pq.SignedProposerPreferences
+	Izar    *izar.SignedProposerPreferences
+	PQ      *izar.SignedProposerPreferences
 }
 
 // IsEmpty returns true if no fork-specific signed proposer preferences is populated.
 func (v *VersionedSignedProposerPreferences) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -53,6 +54,12 @@ func (v *VersionedSignedProposerPreferences) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -82,6 +89,12 @@ func (v *VersionedSignedProposerPreferences) Message() (*gloas.ProposerPreferenc
 		}
 
 		return v.Heze.Message, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar signed proposer preferences")
+		}
+
+		return v.Izar.Message, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq signed proposer preferences")
@@ -111,6 +124,12 @@ func (v *VersionedSignedProposerPreferences) Signature() (phase0.BLSSignature, e
 		}
 
 		return v.Heze.Signature, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.BLSSignature{}, errors.New("no izar signed proposer preferences")
+		}
+
+		return phase0.BLSSignature{}, errors.New("izar signed proposer preferences carry an XMSS signature")
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return phase0.BLSSignature{}, errors.New("no pq signed proposer preferences")
@@ -123,20 +142,26 @@ func (v *VersionedSignedProposerPreferences) Signature() (phase0.BLSSignature, e
 }
 
 // XMSSSignature returns the XMSS signature of the proposer preferences.
-func (v *VersionedSignedProposerPreferences) XMSSSignature() (pq.XMSSSignature, error) {
+func (v *VersionedSignedProposerPreferences) XMSSSignature() (izar.XMSSSignature, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu:
-		return pq.XMSSSignature{}, fmt.Errorf("no signed proposer preferences in %s", v.Version)
+		return izar.XMSSSignature{}, fmt.Errorf("no signed proposer preferences in %s", v.Version)
 	case DataVersionGloas, DataVersionHeze:
-		return pq.XMSSSignature{}, fmt.Errorf("no xmss signature in %s", v.Version)
+		return izar.XMSSSignature{}, fmt.Errorf("no xmss signature in %s", v.Version)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return izar.XMSSSignature{}, errors.New("no izar signed proposer preferences")
+		}
+
+		return v.Izar.Signature, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return pq.XMSSSignature{}, errors.New("no pq signed proposer preferences")
+			return izar.XMSSSignature{}, errors.New("no pq signed proposer preferences")
 		}
 
 		return v.PQ.Signature, nil
 	default:
-		return pq.XMSSSignature{}, errors.New("unknown version")
+		return izar.XMSSSignature{}, errors.New("unknown version")
 	}
 }

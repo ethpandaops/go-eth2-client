@@ -20,15 +20,15 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 // ExecutionPayloadEnvelope is a fork-agnostic execution payload envelope
-// (EIP-7732 and later), dispatching across gloas, heze, and pq views.
+// (EIP-7732 and later), dispatching across gloas, heze, and izar views.
 type ExecutionPayloadEnvelope struct {
 	Version               version.DataVersion
 	Payload               *ExecutionPayload
@@ -46,8 +46,10 @@ func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
 		return (*gloas.ExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionHeze:
 		return (*heze.ExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.ExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionPQ:
-		return (*pq.ExecutionPayloadEnvelope)(nil), nil
+		return (*izar.ExecutionPayloadEnvelope)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionPayloadEnvelope: unsupported version %d", e.Version)
 	}
@@ -167,8 +169,8 @@ func executionPayloadEnvelopeVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.ExecutionPayloadEnvelope:
 		return version.DataVersionHeze, nil
-	case *pq.ExecutionPayloadEnvelope:
-		return version.DataVersionPQ, nil
+	case *izar.ExecutionPayloadEnvelope:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("ExecutionPayloadEnvelope: unsupported view type %T", view)
 	}

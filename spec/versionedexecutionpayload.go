@@ -34,13 +34,15 @@ type VersionedExecutionPayload struct {
 	Fulu      *deneb.ExecutionPayload
 	Gloas     *gloas.ExecutionPayload
 	Heze      *gloas.ExecutionPayload
+	Izar      *gloas.ExecutionPayload
 	PQ        *gloas.ExecutionPayload
 }
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedExecutionPayload) IsEmpty() bool {
 	return v.Version < DataVersionBellatrix || (v.Bellatrix == nil &&
-		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil)
+		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil &&
+		v.Izar == nil && v.PQ == nil)
 }
 
 // ParentHash returns the parent hash of the execution payload.
@@ -92,6 +94,12 @@ func (v *VersionedExecutionPayload) ParentHash() (phase0.Hash32, error) {
 		}
 
 		return v.Heze.ParentHash, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Hash32{}, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.ParentHash, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return phase0.Hash32{}, errors.New("no pq execution payload")
@@ -152,6 +160,12 @@ func (v *VersionedExecutionPayload) FeeRecipient() (bellatrix.ExecutionAddress, 
 		}
 
 		return v.Heze.FeeRecipient, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return bellatrix.ExecutionAddress{}, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.FeeRecipient, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return bellatrix.ExecutionAddress{}, errors.New("no pq execution payload")
@@ -212,6 +226,12 @@ func (v *VersionedExecutionPayload) StateRoot() (phase0.Root, error) {
 		}
 
 		return v.Heze.StateRoot, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.StateRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return phase0.Root{}, errors.New("no pq execution payload")
@@ -272,6 +292,12 @@ func (v *VersionedExecutionPayload) ReceiptsRoot() (phase0.Root, error) {
 		}
 
 		return v.Heze.ReceiptsRoot, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.ReceiptsRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return phase0.Root{}, errors.New("no pq execution payload")
@@ -332,6 +358,12 @@ func (v *VersionedExecutionPayload) LogsBloom() ([256]byte, error) {
 		}
 
 		return v.Heze.LogsBloom, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return [256]byte{}, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.LogsBloom, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return [256]byte{}, errors.New("no pq execution payload")
@@ -392,6 +424,12 @@ func (v *VersionedExecutionPayload) PrevRandao() ([32]byte, error) {
 		}
 
 		return v.Heze.PrevRandao, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return [32]byte{}, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.PrevRandao, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return [32]byte{}, errors.New("no pq execution payload")
@@ -452,6 +490,12 @@ func (v *VersionedExecutionPayload) BlockNumber() (uint64, error) {
 		}
 
 		return v.Heze.BlockNumber, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.BlockNumber, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq execution payload")
@@ -512,6 +556,12 @@ func (v *VersionedExecutionPayload) GasLimit() (uint64, error) {
 		}
 
 		return v.Heze.GasLimit, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.GasLimit, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq execution payload")
@@ -572,6 +622,12 @@ func (v *VersionedExecutionPayload) GasUsed() (uint64, error) {
 		}
 
 		return v.Heze.GasUsed, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.GasUsed, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq execution payload")
@@ -632,6 +688,12 @@ func (v *VersionedExecutionPayload) Timestamp() (uint64, error) {
 		}
 
 		return v.Heze.Timestamp, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.Timestamp, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq execution payload")
@@ -692,6 +754,12 @@ func (v *VersionedExecutionPayload) ExtraData() ([]byte, error) {
 		}
 
 		return v.Heze.ExtraData, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.ExtraData, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq execution payload")
@@ -764,6 +832,12 @@ func (v *VersionedExecutionPayload) BaseFeePerGas() (*uint256.Int, error) {
 		}
 
 		return v.Heze.BaseFeePerGas, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.BaseFeePerGas, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq execution payload")
@@ -824,6 +898,12 @@ func (v *VersionedExecutionPayload) BlockHash() (phase0.Hash32, error) {
 		}
 
 		return v.Heze.BlockHash, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Hash32{}, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.BlockHash, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return phase0.Hash32{}, errors.New("no pq execution payload")
@@ -884,6 +964,12 @@ func (v *VersionedExecutionPayload) Transactions() ([]bellatrix.Transaction, err
 		}
 
 		return v.Heze.Transactions, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.Transactions, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq execution payload")
@@ -940,6 +1026,12 @@ func (v *VersionedExecutionPayload) Withdrawals() ([]*capella.Withdrawal, error)
 		}
 
 		return v.Heze.Withdrawals, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.Withdrawals, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq execution payload")
@@ -992,6 +1084,12 @@ func (v *VersionedExecutionPayload) BlobGasUsed() (uint64, error) {
 		}
 
 		return v.Heze.BlobGasUsed, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.BlobGasUsed, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq execution payload")
@@ -1044,6 +1142,12 @@ func (v *VersionedExecutionPayload) ExcessBlobGas() (uint64, error) {
 		}
 
 		return v.Heze.ExcessBlobGas, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar execution payload")
+		}
+
+		return v.Izar.ExcessBlobGas, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq execution payload")
@@ -1104,6 +1208,12 @@ func (v *VersionedExecutionPayload) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""

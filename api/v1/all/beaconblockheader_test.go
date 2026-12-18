@@ -18,8 +18,8 @@ import (
 	"testing"
 
 	apiv1all "github.com/ethpandaops/go-eth2-client/api/v1/all"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/stretchr/testify/require"
 )
@@ -38,9 +38,9 @@ func TestBeaconBlockHeaderJSON(t *testing.T) {
 			version: version.DataVersionPhase0,
 		},
 		{
-			name:    "PQ",
-			header:  &pq.SignedBeaconBlockHeader{Message: message, Signature: pq.XMSSSignature{0x01}},
-			version: version.DataVersionPQ,
+			name:    "Izar",
+			header:  &izar.SignedBeaconBlockHeader{Message: message, Signature: izar.XMSSSignature{0x01}},
+			version: version.DataVersionIzar,
 		},
 	}
 

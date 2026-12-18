@@ -19,7 +19,7 @@ import (
 
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
-	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
+	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
 	specall "github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -47,8 +47,10 @@ func (s *SignedExecutionPayloadEnvelopeContents) viewType() (any, error) {
 		return (*apiv1gloas.SignedExecutionPayloadEnvelopeContents)(nil), nil
 	case version.DataVersionHeze:
 		return (*apiv1heze.SignedExecutionPayloadEnvelopeContents)(nil), nil
+	case version.DataVersionIzar:
+		return (*apiv1izar.SignedExecutionPayloadEnvelopeContents)(nil), nil
 	case version.DataVersionPQ:
-		return (*apiv1pq.SignedExecutionPayloadEnvelopeContents)(nil), nil
+		return (*apiv1izar.SignedExecutionPayloadEnvelopeContents)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedExecutionPayloadEnvelopeContents: unsupported version %d", s.Version)
 	}
@@ -164,8 +166,8 @@ func signedExecutionPayloadEnvelopeContentsVersion(view any) (version.DataVersio
 		return version.DataVersionGloas, nil
 	case *apiv1heze.SignedExecutionPayloadEnvelopeContents:
 		return version.DataVersionHeze, nil
-	case *apiv1pq.SignedExecutionPayloadEnvelopeContents:
-		return version.DataVersionPQ, nil
+	case *apiv1izar.SignedExecutionPayloadEnvelopeContents:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown,
 			fmt.Errorf("SignedExecutionPayloadEnvelopeContents: unsupported view type %T", view)

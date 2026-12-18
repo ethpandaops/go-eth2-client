@@ -15,6 +15,7 @@ package pq
 
 import (
 	"fmt"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 
 	"github.com/goccy/go-yaml"
 )
@@ -22,7 +23,7 @@ import (
 // SignedBeaconBlock is the PQ signed beacon block, signed with XMSS.
 type SignedBeaconBlock struct {
 	Message   *BeaconBlock
-	Signature XMSSSignature
+	Signature izar.XMSSSignature
 }
 
 // String returns a string version of the structure.

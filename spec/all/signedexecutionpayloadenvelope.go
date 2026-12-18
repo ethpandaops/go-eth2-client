@@ -20,18 +20,18 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
 
 // SignedExecutionPayloadEnvelope is a fork-agnostic signed execution payload
-// envelope (EIP-7732 and later), dispatching across gloas, heze, and pq views.
+// envelope (EIP-7732 and later), dispatching across gloas, heze, and izar views.
 type SignedExecutionPayloadEnvelope struct {
 	Version   version.DataVersion
 	Message   *ExecutionPayloadEnvelope
-	Signature pq.XMSSSignature
+	Signature izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -42,8 +42,10 @@ func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
 		return (*gloas.SignedExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionHeze:
 		return (*heze.SignedExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.SignedExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionPQ:
-		return (*pq.SignedExecutionPayloadEnvelope)(nil), nil
+		return (*izar.SignedExecutionPayloadEnvelope)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedExecutionPayloadEnvelope: unsupported version %d", s.Version)
 	}
@@ -158,8 +160,8 @@ func signedExecutionPayloadEnvelopeVersion(view any) (version.DataVersion, error
 		return version.DataVersionGloas, nil
 	case *heze.SignedExecutionPayloadEnvelope:
 		return version.DataVersionHeze, nil
-	case *pq.SignedExecutionPayloadEnvelope:
-		return version.DataVersionPQ, nil
+	case *izar.SignedExecutionPayloadEnvelope:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedExecutionPayloadEnvelope: unsupported view type %T", view)
 	}

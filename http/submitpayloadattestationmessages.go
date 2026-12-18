@@ -120,6 +120,13 @@ func createUnversionedPayloadAttestationMessages(messages []*spec.VersionedPaylo
 			}
 
 			unversioned = append(unversioned, messages[i].Heze)
+		case spec.DataVersionIzar:
+			if messages[i].Izar == nil {
+				return nil, spec.DataVersionUnknown,
+					errors.Join(errors.New("no izar payload attestation message supplied"), client.ErrInvalidOptions)
+			}
+
+			unversioned = append(unversioned, messages[i].Izar)
 		case spec.DataVersionPQ:
 			if messages[i].PQ == nil {
 				return nil, spec.DataVersionUnknown,

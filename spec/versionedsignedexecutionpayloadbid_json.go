@@ -20,7 +20,7 @@ import (
 	"strings"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // versionedSignedExecutionPayloadBidJSON is the spec representation of the struct.
@@ -36,7 +36,7 @@ type bidIdentificationJSON struct {
 
 // isXMSSSignatureJSON reports whether a hex-encoded signature is an XMSS signature.
 func isXMSSSignatureJSON(signature string) bool {
-	return len(strings.TrimPrefix(signature, "0x")) == 2*pq.XMSSSignatureSize
+	return len(strings.TrimPrefix(signature, "0x")) == 2*izar.XMSSSignatureSize
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -56,6 +56,12 @@ func (v *VersionedSignedExecutionPayloadBid) MarshalJSON() ([]byte, error) {
 		}
 
 		data = v.Heze
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar bid")
+		}
+
+		data = v.Izar
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq bid")
@@ -96,7 +102,7 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 		}
 
 		if isXMSSSignatureJSON(id.Signature) {
-			version = DataVersionPQ
+			version = DataVersionIzar
 		} else {
 			version = DataVersionGloas
 		}
@@ -111,6 +117,7 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 	v.Version = version
 	v.Gloas = nil
 	v.Heze = nil
+	v.Izar = nil
 	v.PQ = nil
 
 	switch version {
@@ -122,8 +129,12 @@ func (v *VersionedSignedExecutionPayloadBid) UnmarshalJSON(input []byte) error {
 		v.Heze = &gloas.SignedExecutionPayloadBid{}
 
 		return json.Unmarshal(data, v.Heze)
+	case DataVersionIzar:
+		v.Izar = &izar.SignedExecutionPayloadBid{}
+
+		return json.Unmarshal(data, v.Izar)
 	case DataVersionPQ:
-		v.PQ = &pq.SignedExecutionPayloadBid{}
+		v.PQ = &izar.SignedExecutionPayloadBid{}
 
 		return json.Unmarshal(data, v.PQ)
 	default:

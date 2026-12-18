@@ -160,6 +160,11 @@ func (s *Service) createUnversionedAttestations(attestations []*spec.VersionedAt
 			}
 
 			unversionedAttestations = append(unversionedAttestations, singleAttestation)
+		case spec.DataVersionIzar:
+			return nil, errors.Join(
+				errors.New("izar attestations are submitted as single attestations"),
+				client.ErrInvalidOptions,
+			)
 		case spec.DataVersionPQ:
 			return nil, errors.Join(
 				errors.New("pq attestations are submitted as single attestations"),
@@ -225,6 +230,13 @@ func createUnversionedSingleAttestations(attestations []*spec.VersionedSingleAtt
 			}
 
 			unversioned = append(unversioned, attestations[i].Heze)
+		case spec.DataVersionIzar:
+			if attestations[i].Izar == nil {
+				return nil, spec.DataVersionUnknown,
+					errors.Join(errors.New("nil izar single attestation supplied"), client.ErrInvalidOptions)
+			}
+
+			unversioned = append(unversioned, attestations[i].Izar)
 		case spec.DataVersionPQ:
 			if attestations[i].PQ == nil {
 				return nil, spec.DataVersionUnknown,

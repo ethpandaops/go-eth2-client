@@ -49,7 +49,9 @@ const (
 	DataVersionGloas = spec.DataVersionGloas
 	// DataVersionHeze is data applicable for the Heze release of the beacon chain.
 	DataVersionHeze = spec.DataVersionHeze
-	// DataVersionPQ is data applicable for the post-quantum fork of the beacon chain.
+	// DataVersionIzar is data applicable for the Izar release of the beacon chain.
+	DataVersionIzar = spec.DataVersionIzar
+	// DataVersionPQ is data applicable for the post-quantum (pq-orbit) fork of the beacon chain, built on Izar.
 	DataVersionPQ = spec.DataVersionPQ
 
 	// BuilderVersionV1 is applicable for the V1 release of the builder spec.

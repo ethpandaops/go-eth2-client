@@ -18,8 +18,8 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -36,7 +36,7 @@ var (
 type SignedBeaconBlockHeader struct {
 	Version   version.DataVersion
 	Message   *phase0.BeaconBlockHeader
-	Signature pq.XMSSSignature
+	Signature izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -53,8 +53,10 @@ func (s *SignedBeaconBlockHeader) viewType() (any, error) {
 		version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*phase0.SignedBeaconBlockHeader)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.SignedBeaconBlockHeader)(nil), nil
 	case version.DataVersionPQ:
-		return (*pq.SignedBeaconBlockHeader)(nil), nil
+		return (*izar.SignedBeaconBlockHeader)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedBeaconBlockHeader: unsupported version %d", s.Version)
 	}
@@ -163,8 +165,8 @@ func signedBeaconBlockHeaderVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *phase0.SignedBeaconBlockHeader:
 		return version.DataVersionPhase0, nil
-	case *pq.SignedBeaconBlockHeader:
-		return version.DataVersionPQ, nil
+	case *izar.SignedBeaconBlockHeader:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedBeaconBlockHeader: unsupported view type %T", view)
 	}

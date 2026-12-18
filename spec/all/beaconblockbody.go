@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -53,8 +54,7 @@ type BeaconBlockBody struct {
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid
 	PayloadAttestations       []*gloas.PayloadAttestation
 	ParentExecutionRequests   *ExecutionRequests
-	VRFReveal                 pq.VRFProof
-	Proof                     []byte
+	VRFReveal                 izar.VRFProof
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -79,6 +79,8 @@ func (b *BeaconBlockBody) viewType() (any, error) {
 		return (*gloas.BeaconBlockBody)(nil), nil
 	case version.DataVersionHeze:
 		return (*heze.BeaconBlockBody)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.BeaconBlockBody)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.BeaconBlockBody)(nil), nil
 	default:
@@ -241,6 +243,8 @@ func beaconBlockBodyVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.BeaconBlockBody:
 		return version.DataVersionHeze, nil
+	case *izar.BeaconBlockBody:
+		return version.DataVersionIzar, nil
 	case *pq.BeaconBlockBody:
 		return version.DataVersionPQ, nil
 	default:

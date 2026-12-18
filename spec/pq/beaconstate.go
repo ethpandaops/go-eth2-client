@@ -21,6 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
@@ -35,7 +36,7 @@ type BeaconState struct {
 	BlockRoots                    []phase0.Root                       `dynssz-size:"SLOTS_PER_HISTORICAL_ROOT,32"                       ssz-index:"5"               ssz-size:"8192,32"`
 	StateRoots                    []phase0.Root                       `dynssz-size:"SLOTS_PER_HISTORICAL_ROOT,32"                       ssz-index:"6"               ssz-size:"8192,32"`
 	HistoricalRoots               []phase0.Root                       `ssz-index:"7"                                                    ssz-max:"16777216"          ssz-size:"?,32"`
-	Validators                    []*Validator                        `ssz-index:"11"                                                   ssz-type:"progressive-list"`
+	Validators                    []*izar.Validator                   `ssz-index:"11"                                                     ssz-type:"progressive-list"`
 	Balances                      []phase0.Gwei                       `ssz-index:"12"                                                   ssz-type:"progressive-list"`
 	RANDAOMixes                   []phase0.Root                       `dynssz-size:"EPOCHS_PER_HISTORICAL_VECTOR,32"                    ssz-index:"13"              ssz-size:"65536,32"`
 	Slashings                     []phase0.Gwei                       `dynssz-size:"EPOCHS_PER_SLASHINGS_VECTOR"                        ssz-index:"14"              ssz-size:"8192"`
@@ -59,17 +60,18 @@ type BeaconState struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `ssz-index:"35"                                                   ssz-type:"progressive-list"`
 	PendingConsolidations         []*electra.PendingConsolidation     `ssz-index:"36"                                                   ssz-type:"progressive-list"`
 	ProposerLookahead             []phase0.ValidatorIndex             `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH"             ssz-index:"37"              ssz-size:"64"`
-	Builders                      []*Builder                          `ssz-index:"38"                                                   ssz-type:"progressive-list"`
+	Builders                      []*izar.Builder                     `ssz-index:"38"                                                     ssz-type:"progressive-list"`
 	NextWithdrawalBuilderIndex    gloas.BuilderIndex                  `ssz-index:"39"`
 	ExecutionPayloadAvailability  []uint8                             `dynssz-size:"SLOTS_PER_HISTORICAL_ROOT/8"                        ssz-index:"40"              ssz-size:"1024"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `dynssz-size:"SLOTS_PER_EPOCH*2"                                  ssz-index:"41"              ssz-size:"64"`
 	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal   `ssz-index:"42"                                                   ssz-type:"progressive-list"`
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `ssz-index:"43"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD"                         ssz-index:"44"              ssz-max:"16"        ssz-type:"progressive-list"`
-	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_PQ" ssz-index:"45"              ssz-size:"96,32"`
-	ValidatorPreregistrations     []*ValidatorPreregistration         `ssz-index:"48"                                                   ssz-type:"progressive-list"`
-	BuilderPreregistrations       []*BuilderPreregistration           `ssz-index:"49"                                                   ssz-type:"progressive-list"`
-	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex         `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH"             ssz-index:"50"              ssz-size:"96"       ssz-type:"vector,progressive-list,progressive-list"`
+	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_IZAR" ssz-index:"45"              ssz-size:"96,32"`
+	ValidatorPreregistrations     []*izar.ValidatorPreregistration    `ssz-index:"48"                                                     ssz-type:"progressive-list"`
+	BuilderPreregistrations       []*izar.BuilderPreregistration      `ssz-index:"49"                                                     ssz-type:"progressive-list"`
+	AttestingSets                 []*AttestingSet                     `dynssz-size:"ATTESTING_SET_EPOCHS"                                 ssz-index:"50"              ssz-size:"3"`
+	CoreEntryBalance              phase0.Gwei                         `ssz-index:"51"`
 }
 
 // String returns a string version of the structure.

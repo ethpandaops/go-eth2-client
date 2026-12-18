@@ -70,6 +70,8 @@ func versionFieldName(v version.DataVersion) (string, error) {
 		return "Gloas", nil
 	case version.DataVersionHeze:
 		return "Heze", nil
+	case version.DataVersionIzar:
+		return "Izar", nil
 	case version.DataVersionPQ:
 		return "PQ", nil
 	default:

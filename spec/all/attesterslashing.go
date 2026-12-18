@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -51,6 +52,8 @@ func (a *AttesterSlashing) viewType() (any, error) {
 	case version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*gloas.AttesterSlashing)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.AttesterSlashing)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.AttesterSlashing)(nil), nil
 	default:
@@ -173,6 +176,8 @@ func attesterSlashingVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.AttesterSlashing:
 		return version.DataVersionGloas, nil
+	case *izar.AttesterSlashing:
+		return version.DataVersionIzar, nil
 	case *pq.AttesterSlashing:
 		return version.DataVersionPQ, nil
 	default:

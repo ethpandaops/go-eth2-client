@@ -18,8 +18,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // signedBeaconBlockHeaderIdentificationJSON contains fields that identify the fork of the signed beacon block header.
@@ -84,6 +84,12 @@ func (v *VersionedSignedBeaconBlockHeader) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Heze)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar signed beacon block header")
+		}
+
+		return json.Marshal(v.Izar)
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq signed beacon block header")
@@ -111,13 +117,14 @@ func (v *VersionedSignedBeaconBlockHeader) UnmarshalJSON(input []byte) error {
 	v.Fulu = nil
 	v.Gloas = nil
 	v.Heze = nil
+	v.Izar = nil
 	v.PQ = nil
 
 	if isXMSSSignatureJSON(id.Signature) {
-		v.Version = DataVersionPQ
-		v.PQ = &pq.SignedBeaconBlockHeader{}
+		v.Version = DataVersionIzar
+		v.Izar = &izar.SignedBeaconBlockHeader{}
 
-		return json.Unmarshal(input, v.PQ)
+		return json.Unmarshal(input, v.Izar)
 	}
 
 	v.Version = DataVersionPhase0

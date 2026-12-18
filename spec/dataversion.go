@@ -42,7 +42,9 @@ const (
 	DataVersionGloas
 	// DataVersionHeze is data applicable for the Heze release of the beacon chain.
 	DataVersionHeze
-	// DataVersionPQ is data applicable for the post-quantum fork of the beacon chain.
+	// DataVersionIzar is data applicable for the Izar release of the beacon chain.
+	DataVersionIzar
+	// DataVersionPQ is data applicable for the post-quantum (pq-orbit) fork of the beacon chain, built on Izar.
 	DataVersionPQ
 )
 
@@ -57,6 +59,7 @@ var dataVersionStrings = [...]string{
 	"fulu",
 	"gloas",
 	"heze",
+	"izar",
 	"pq",
 }
 
@@ -70,6 +73,7 @@ var dataVersionMap = map[string]DataVersion{
 	`"fulu"`:      DataVersionFulu,
 	`"gloas"`:     DataVersionGloas,
 	`"heze"`:      DataVersionHeze,
+	`"izar"`:      DataVersionIzar,
 	`"pq"`:        DataVersionPQ,
 }
 

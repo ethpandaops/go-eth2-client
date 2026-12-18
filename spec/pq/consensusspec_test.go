@@ -24,6 +24,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/goccy/go-yaml"
@@ -44,10 +45,6 @@ func TestConsensusSpec(t *testing.T) {
 		s    any
 	}{
 		{
-			name: "AggregateAndProof",
-			s:    &pq.AggregateAndProof{},
-		},
-		{
 			name: "Attestation",
 			s:    &pq.Attestation{},
 		},
@@ -58,6 +55,10 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "AttesterSlashing",
 			s:    &pq.AttesterSlashing{},
+		},
+		{
+			name: "AttestingSet",
+			s:    &pq.AttestingSet{},
 		},
 		{
 			name: "BeaconBlock",
@@ -77,7 +78,7 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "Builder",
-			s:    &pq.Builder{},
+			s:    &izar.Builder{},
 		},
 		{
 			name: "BuilderDepositRequest",
@@ -101,11 +102,11 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "BuilderPreregistration",
-			s:    &pq.BuilderPreregistration{},
+			s:    &izar.BuilderPreregistration{},
 		},
 		{
 			name: "BuilderPreregistrationRequest",
-			s:    &pq.BuilderPreregistrationRequest{},
+			s:    &izar.BuilderPreregistrationRequest{},
 		},
 		{
 			name: "Checkpoint",
@@ -114,10 +115,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "ConsolidationRequest",
 			s:    &electra.ConsolidationRequest{},
-		},
-		{
-			name: "Deposit",
-			s:    &phase0.Deposit{},
 		},
 		{
 			name: "DepositData",
@@ -132,10 +129,6 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &electra.DepositRequest{},
 		},
 		{
-			name: "Eth1Data",
-			s:    &phase0.ETH1Data{},
-		},
-		{
 			name: "ExecutionPayload",
 			s:    &gloas.ExecutionPayload{},
 		},
@@ -145,11 +138,11 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "ExecutionPayloadEnvelope",
-			s:    &pq.ExecutionPayloadEnvelope{},
+			s:    &izar.ExecutionPayloadEnvelope{},
 		},
 		{
 			name: "ExecutionRequests",
-			s:    &pq.ExecutionRequests{},
+			s:    &izar.ExecutionRequests{},
 		},
 		{
 			name: "Fork",
@@ -173,7 +166,7 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "PayloadAttestationMessage",
-			s:    &pq.PayloadAttestationMessage{},
+			s:    &izar.PayloadAttestationMessage{},
 		},
 		{
 			name: "PendingConsolidation",
@@ -193,11 +186,7 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "ProposerSlashing",
-			s:    &pq.ProposerSlashing{},
-		},
-		{
-			name: "SignedAggregateAndProof",
-			s:    &pq.SignedAggregateAndProof{},
+			s:    &izar.ProposerSlashing{},
 		},
 		{
 			name: "SignedBeaconBlock",
@@ -205,27 +194,31 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "SignedBeaconBlockHeader",
-			s:    &pq.SignedBeaconBlockHeader{},
+			s:    &izar.SignedBeaconBlockHeader{},
 		},
 		{
 			name: "SignedExecutionPayloadBid",
-			s:    &pq.SignedExecutionPayloadBid{},
+			s:    &izar.SignedExecutionPayloadBid{},
 		},
 		{
 			name: "SignedExecutionPayloadEnvelope",
-			s:    &pq.SignedExecutionPayloadEnvelope{},
+			s:    &izar.SignedExecutionPayloadEnvelope{},
 		},
 		{
 			name: "SignedProposerPreferences",
-			s:    &pq.SignedProposerPreferences{},
+			s:    &izar.SignedProposerPreferences{},
+		},
+		{
+			name: "SetSweepThresholdRequest",
+			s:    &izar.SetSweepThresholdRequest{},
 		},
 		{
 			name: "SingleAttestation",
-			s:    &pq.SingleAttestation{},
+			s:    &izar.SingleAttestation{},
 		},
 		{
 			name: "Validator",
-			s:    &pq.Validator{},
+			s:    &izar.Validator{},
 		},
 		{
 			name: "ValidatorPQRegistrationRequest",
@@ -233,15 +226,15 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "ValidatorPreregistration",
-			s:    &pq.ValidatorPreregistration{},
+			s:    &izar.ValidatorPreregistration{},
 		},
 		{
 			name: "ValidatorPreregistrationRequest",
-			s:    &pq.ValidatorPreregistrationRequest{},
+			s:    &izar.ValidatorPreregistrationRequest{},
 		},
 		{
 			name: "VoluntaryExitRequest",
-			s:    &pq.VoluntaryExitRequest{},
+			s:    &izar.VoluntaryExitRequest{},
 		},
 		{
 			name: "Withdrawal",
@@ -320,6 +313,10 @@ func TestConsensusSpecLimits(t *testing.T) {
 			s:    &pq.Attestation{},
 		},
 		{
+			name: "AttestingSet",
+			s:    &pq.AttestingSet{},
+		},
+		{
 			name: "BeaconBlockBody",
 			s:    &pq.BeaconBlockBody{},
 		},
@@ -329,7 +326,7 @@ func TestConsensusSpecLimits(t *testing.T) {
 		},
 		{
 			name: "ExecutionRequests",
-			s:    &pq.ExecutionRequests{},
+			s:    &izar.ExecutionRequests{},
 		},
 		{
 			name: "IndexedAttestation",

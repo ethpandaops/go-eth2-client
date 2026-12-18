@@ -17,6 +17,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
@@ -24,14 +25,13 @@ import (
 
 // beaconBlockBodyYAML is the spec representation of the struct.
 type beaconBlockBodyYAML struct {
-	VRFReveal                 []string                   `yaml:"randao_reveal"`
-	Graffiti                  string                     `yaml:"graffiti"`
-	ProposerSlashings         []*ProposerSlashing        `yaml:"proposer_slashings"`
-	AttesterSlashings         []*AttesterSlashing        `yaml:"attester_slashings"`
-	Attestations              []*Attestation             `yaml:"attestations"`
-	SignedExecutionPayloadBid *SignedExecutionPayloadBid `yaml:"signed_execution_payload_bid"`
-	ParentExecutionRequests   *ExecutionRequests         `yaml:"parent_execution_requests"`
-	Proof                     string                     `yaml:"proof"`
+	VRFReveal                 []string                        `yaml:"randao_reveal"`
+	Graffiti                  string                          `yaml:"graffiti"`
+	ProposerSlashings         []*izar.ProposerSlashing        `yaml:"proposer_slashings"`
+	AttesterSlashings         []*AttesterSlashing             `yaml:"attester_slashings"`
+	Attestations              []*Attestation                  `yaml:"attestations"`
+	SignedExecutionPayloadBid *izar.SignedExecutionPayloadBid `yaml:"signed_execution_payload_bid"`
+	ParentExecutionRequests   *izar.ExecutionRequests         `yaml:"parent_execution_requests"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -43,7 +43,7 @@ func (b *BeaconBlockBody) MarshalYAML() ([]byte, error) {
 
 	proposerSlashings := b.ProposerSlashings
 	if proposerSlashings == nil {
-		proposerSlashings = []*ProposerSlashing{}
+		proposerSlashings = []*izar.ProposerSlashing{}
 	}
 
 	attesterSlashings := b.AttesterSlashings
@@ -64,7 +64,6 @@ func (b *BeaconBlockBody) MarshalYAML() ([]byte, error) {
 		Attestations:              attestations,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
-		Proof:                     fmt.Sprintf("0x%x", b.Proof),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

@@ -17,6 +17,7 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/goccy/go-yaml"
 )
@@ -24,7 +25,7 @@ import (
 // BlockContents is the block-production response for a self-built PQ block.
 type BlockContents struct {
 	Block                    *pq.BeaconBlock
-	ExecutionPayloadEnvelope *pq.ExecutionPayloadEnvelope
+	ExecutionPayloadEnvelope *izar.ExecutionPayloadEnvelope
 
 	KZGProofs []deneb.KZGProof `dynssz-max:"FIELD_ELEMENTS_PER_EXT_BLOB*MAX_BLOB_COMMITMENTS_PER_BLOCK" ssz-max:"33554432" ssz-size:"?,48"`
 	Blobs     []deneb.Blob     `dynssz-max:"MAX_BLOB_COMMITMENTS_PER_BLOCK"                             ssz-max:"4096"     ssz-size:"?,131072"`

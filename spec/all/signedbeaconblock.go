@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -36,7 +37,7 @@ import (
 type SignedBeaconBlock struct {
 	Version   version.DataVersion
 	Message   *BeaconBlock
-	Signature pq.XMSSSignature
+	Signature izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -61,6 +62,8 @@ func (s *SignedBeaconBlock) viewType() (any, error) {
 		return (*gloas.SignedBeaconBlock)(nil), nil
 	case version.DataVersionHeze:
 		return (*heze.SignedBeaconBlock)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.SignedBeaconBlock)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.SignedBeaconBlock)(nil), nil
 	default:
@@ -189,6 +192,8 @@ func signedBeaconBlockVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.SignedBeaconBlock:
 		return version.DataVersionHeze, nil
+	case *izar.SignedBeaconBlock:
+		return version.DataVersionIzar, nil
 	case *pq.SignedBeaconBlock:
 		return version.DataVersionPQ, nil
 	default:

@@ -101,6 +101,8 @@ func (s *Service) submitProposalData(ctx context.Context,
 		container = proposal.Gloas
 	case spec.DataVersionHeze:
 		container = proposal.Heze
+	case spec.DataVersionIzar:
+		container = proposal.Izar
 	case spec.DataVersionPQ:
 		container = proposal.PQ
 	default:

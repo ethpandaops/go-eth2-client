@@ -19,19 +19,19 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/pkg/errors"
 )
 
 // beaconBlockBodyJSON is the spec representation of the struct.
 type beaconBlockBodyJSON struct {
-	VRFReveal                 []string                   `json:"randao_reveal"`
-	Graffiti                  string                     `json:"graffiti"`
-	ProposerSlashings         []*ProposerSlashing        `json:"proposer_slashings"`
-	AttesterSlashings         []*AttesterSlashing        `json:"attester_slashings"`
-	Attestations              []*Attestation             `json:"attestations"`
-	SignedExecutionPayloadBid *SignedExecutionPayloadBid `json:"signed_execution_payload_bid"`
-	ParentExecutionRequests   *ExecutionRequests         `json:"parent_execution_requests"`
-	Proof                     string                     `json:"proof"`
+	VRFReveal                 []string                        `json:"randao_reveal"`
+	Graffiti                  string                          `json:"graffiti"`
+	ProposerSlashings         []*izar.ProposerSlashing        `json:"proposer_slashings"`
+	AttesterSlashings         []*AttesterSlashing             `json:"attester_slashings"`
+	Attestations              []*Attestation                  `json:"attestations"`
+	SignedExecutionPayloadBid *izar.SignedExecutionPayloadBid `json:"signed_execution_payload_bid"`
+	ParentExecutionRequests   *izar.ExecutionRequests         `json:"parent_execution_requests"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -43,7 +43,7 @@ func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
 
 	proposerSlashings := b.ProposerSlashings
 	if proposerSlashings == nil {
-		proposerSlashings = []*ProposerSlashing{}
+		proposerSlashings = []*izar.ProposerSlashing{}
 	}
 
 	attesterSlashings := b.AttesterSlashings
@@ -64,7 +64,6 @@ func (b *BeaconBlockBody) MarshalJSON() ([]byte, error) {
 		Attestations:              attestations,
 		SignedExecutionPayloadBid: b.SignedExecutionPayloadBid,
 		ParentExecutionRequests:   b.ParentExecutionRequests,
-		Proof:                     fmt.Sprintf("0x%x", b.Proof),
 	})
 }
 
@@ -86,7 +85,7 @@ func (b *BeaconBlockBody) UnmarshalJSON(input []byte) error {
 		if err != nil {
 			return errors.Wrap(err, "invalid value for randao reveal")
 		}
-		if len(root) != VRFRootSize {
+		if len(root) != izar.VRFRootSize {
 			return fmt.Errorf("incorrect length %d for randao reveal", len(root))
 		}
 		copy(b.VRFReveal[i][:], root)
@@ -128,15 +127,6 @@ func (b *BeaconBlockBody) UnmarshalJSON(input []byte) error {
 		return errors.New("parent execution requests missing")
 	}
 	b.ParentExecutionRequests = data.ParentExecutionRequests
-
-	if data.Proof == "" {
-		return errors.New("proof missing")
-	}
-	proof, err := hex.DecodeString(strings.TrimPrefix(data.Proof, "0x"))
-	if err != nil {
-		return errors.Wrap(err, "invalid value for proof")
-	}
-	b.Proof = proof
 
 	return nil
 }

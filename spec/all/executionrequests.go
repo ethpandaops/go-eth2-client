@@ -21,7 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -39,9 +39,10 @@ type ExecutionRequests struct {
 	BuilderExits              []*gloas.BuilderExitRequest
 	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest
 	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest
-	ValidatorPreregistrations []*pq.ValidatorPreregistrationRequest
-	BuilderPreregistrations   []*pq.BuilderPreregistrationRequest
-	VoluntaryExits            []*pq.VoluntaryExitRequest
+	ValidatorPreregistrations []*izar.ValidatorPreregistrationRequest
+	BuilderPreregistrations   []*izar.BuilderPreregistrationRequest
+	VoluntaryExits            []*izar.VoluntaryExitRequest
+	SweepThresholds           []*izar.SetSweepThresholdRequest
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -55,8 +56,10 @@ func (e *ExecutionRequests) viewType() (any, error) {
 		return (*gloas.ExecutionRequests)(nil), nil
 	case version.DataVersionHeze:
 		return (*heze.ExecutionRequests)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.ExecutionRequests)(nil), nil
 	case version.DataVersionPQ:
-		return (*pq.ExecutionRequests)(nil), nil
+		return (*izar.ExecutionRequests)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionRequests: unsupported version %d", e.Version)
 	}
@@ -170,8 +173,8 @@ func executionRequestsVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.ExecutionRequests:
 		return version.DataVersionHeze, nil
-	case *pq.ExecutionRequests:
-		return version.DataVersionPQ, nil
+	case *izar.ExecutionRequests:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("ExecutionRequests: unsupported view type %T", view)
 	}

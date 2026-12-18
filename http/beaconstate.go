@@ -30,6 +30,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/fulu"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -194,6 +195,17 @@ func (s *Service) beaconStateFromSSZ(ctx context.Context, res *httpResponse) (*a
 		if err != nil {
 			return nil, errors.Join(errors.New("failed to decode heze beacon state"), err)
 		}
+	case spec.DataVersionIzar:
+		response.Data.Izar = &izar.BeaconState{}
+		if s.customSpecSupport {
+			err = dynSSZ.UnmarshalSSZ(response.Data.Izar, res.body)
+		} else {
+			err = response.Data.Izar.UnmarshalSSZ(res.body)
+		}
+
+		if err != nil {
+			return nil, errors.Join(errors.New("failed to decode izar beacon state"), err)
+		}
 	case spec.DataVersionPQ:
 		response.Data.PQ = &pq.BeaconState{}
 		if s.customSpecSupport {
@@ -240,6 +252,8 @@ func (*Service) beaconStateFromJSON(res *httpResponse) (*api.Response[*spec.Vers
 		response.Data.Gloas, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &gloas.BeaconState{})
 	case spec.DataVersionHeze:
 		response.Data.Heze, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &heze.BeaconState{})
+	case spec.DataVersionIzar:
+		response.Data.Izar, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &izar.BeaconState{})
 	case spec.DataVersionPQ:
 		response.Data.PQ, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &pq.BeaconState{})
 	default:

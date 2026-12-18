@@ -15,16 +15,17 @@ package pq
 
 import (
 	"fmt"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
 
-// IndexedAttestation is the PQ indexed attestation, proven by a STARK proof rather than signed.
+// IndexedAttestation is the PQ indexed attestation, with one XMSS signature per attesting index.
 type IndexedAttestation struct {
-	AttestingIndices []uint64                `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT_PQ" ssz-index:"0" ssz-max:"32768"   ssz-type:"progressive-list"`
+	AttestingIndices []uint64                `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"0" ssz-max:"131072" ssz-type:"progressive-list"`
 	Data             *phase0.AttestationData `ssz-index:"1"`
-	Proof            []byte                  `dynssz-max:"MAX_STARK_PROOF_SIZE"                                    ssz-index:"3" ssz-max:"1048576"`
+	Signatures       []izar.XMSSSignature    `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"2" ssz-max:"131072" ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.

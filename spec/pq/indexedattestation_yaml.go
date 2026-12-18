@@ -16,7 +16,6 @@ package pq
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
@@ -27,7 +26,7 @@ import (
 type indexedAttestationYAML struct {
 	AttestingIndices []uint64                `yaml:"attesting_indices"`
 	Data             *phase0.AttestationData `yaml:"data"`
-	Proof            string                  `yaml:"proof"`
+	Signature        []string                `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -35,7 +34,7 @@ func (a *IndexedAttestation) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&indexedAttestationYAML{
 		AttestingIndices: a.AttestingIndices,
 		Data:             a.Data,
-		Proof:            fmt.Sprintf("0x%x", a.Proof),
+		Signature:        xmssSignaturesToHex(a.Signatures),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

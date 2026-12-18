@@ -46,6 +46,7 @@ func TestDataVersionMarshalJSON(t *testing.T) {
 		{name: "Gloas", version: spec.DataVersionGloas, expected: `"gloas"`},
 		// A fork added to the enum but not to the string table lands here.
 		{name: "Heze", version: spec.DataVersionHeze, expected: `"heze"`},
+		{name: "Izar", version: spec.DataVersionIzar, expected: `"izar"`},
 		{name: "PQ", version: spec.DataVersionPQ, expected: `"pq"`},
 		{name: "PastLastVersion", version: spec.DataVersionPQ + 1, expected: `"unknown"`},
 		// A bounds check written against int, not uint64, wraps negative here.

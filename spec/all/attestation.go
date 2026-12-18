@@ -21,6 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
@@ -35,6 +36,7 @@ type Attestation struct {
 	AggregationBits bitfield.Bitlist
 	Data            *phase0.AttestationData
 	Signature       phase0.BLSSignature
+	Signatures      []izar.XMSSSignature
 	CommitteeBits   bitfield.Bitvector64
 }
 
@@ -54,6 +56,8 @@ func (a *Attestation) viewType() (any, error) {
 	case version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*gloas.Attestation)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.Attestation)(nil), nil
 	case version.DataVersionPQ:
 		return (*pq.Attestation)(nil), nil
 	default:
@@ -168,6 +172,8 @@ func attestationVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.Attestation:
 		return version.DataVersionGloas, nil
+	case *izar.Attestation:
+		return version.DataVersionIzar, nil
 	case *pq.Attestation:
 		return version.DataVersionPQ, nil
 	default:

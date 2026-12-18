@@ -20,6 +20,7 @@ import (
 	"github.com/OffchainLabs/go-bitfield"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
@@ -41,13 +42,15 @@ type VersionedAttestation struct {
 	Fulu           *electra.Attestation
 	Gloas          *gloas.Attestation
 	Heze           *gloas.Attestation
+	Izar           *izar.Attestation
 	PQ             *pq.Attestation
 }
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedAttestation) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil &&
-		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil &&
+		v.Izar == nil && v.PQ == nil
 }
 
 // AggregationBits returns the aggregation bits of the attestation.
@@ -107,6 +110,12 @@ func (v *VersionedAttestation) AggregationBits() (bitfield.Bitlist, error) {
 		}
 
 		return v.Heze.AggregationBits, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar attestation")
+		}
+
+		return v.Izar.AggregationBits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq attestation")
@@ -175,6 +184,12 @@ func (v *VersionedAttestation) Data() (*phase0.AttestationData, error) {
 		}
 
 		return v.Heze.Data, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar attestation")
+		}
+
+		return v.Izar.Data, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq attestation")
@@ -215,6 +230,12 @@ func (v *VersionedAttestation) CommitteeBits() (bitfield.Bitvector64, error) {
 		}
 
 		return v.Heze.CommitteeBits, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar attestation")
+		}
+
+		return v.Izar.CommitteeBits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq attestation")
@@ -283,6 +304,12 @@ func (v *VersionedAttestation) CommitteeIndex() (phase0.CommitteeIndex, error) {
 		}
 
 		return v.Heze.CommitteeIndex()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar attestation")
+		}
+
+		return v.Izar.CommitteeIndex()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq attestation")
@@ -350,6 +377,12 @@ func (v *VersionedAttestation) HashTreeRoot() ([32]byte, error) {
 		}
 
 		return v.Heze.HashTreeRoot()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return [32]byte{}, errors.New("no izar attestation")
+		}
+
+		return v.Izar.HashTreeRoot()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return [32]byte{}, errors.New("no pq attestation")
@@ -418,12 +451,18 @@ func (v *VersionedAttestation) Signature() (phase0.BLSSignature, error) {
 		}
 
 		return v.Heze.Signature, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.BLSSignature{}, errors.New("no izar attestation")
+		}
+
+		return phase0.BLSSignature{}, errors.New("izar attestations carry no signature")
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return phase0.BLSSignature{}, errors.New("no pq attestation")
 		}
 
-		return phase0.BLSSignature{}, errors.New("PQ attestations carry no signature")
+		return phase0.BLSSignature{}, errors.New("pq attestations carry XMSS signatures")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -486,6 +525,12 @@ func (v *VersionedAttestation) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -494,5 +539,22 @@ func (v *VersionedAttestation) String() string {
 		return v.PQ.String()
 	default:
 		return "unknown version"
+	}
+}
+
+// XMSSSignatures returns the XMSS signatures of the attestation, one per attester in validator index order.
+func (v *VersionedAttestation) XMSSSignatures() ([]izar.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze, DataVersionIzar:
+		return nil, errors.New("xmss signatures not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq attestation")
+		}
+
+		return v.PQ.Signatures, nil
+	default:
+		return nil, errors.New("unknown version")
 	}
 }

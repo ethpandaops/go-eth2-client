@@ -19,7 +19,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -29,7 +29,7 @@ import (
 type SignedExecutionPayloadBid struct {
 	Version   version.DataVersion
 	Message   *ExecutionPayloadBid
-	Signature pq.XMSSSignature
+	Signature izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -38,8 +38,10 @@ func (s *SignedExecutionPayloadBid) viewType() (any, error) {
 	switch s.Version {
 	case version.DataVersionGloas, version.DataVersionHeze:
 		return (*gloas.SignedExecutionPayloadBid)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.SignedExecutionPayloadBid)(nil), nil
 	case version.DataVersionPQ:
-		return (*pq.SignedExecutionPayloadBid)(nil), nil
+		return (*izar.SignedExecutionPayloadBid)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedExecutionPayloadBid: unsupported version %d", s.Version)
 	}
@@ -152,8 +154,8 @@ func signedExecutionPayloadBidVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadBid:
 		return version.DataVersionGloas, nil
-	case *pq.SignedExecutionPayloadBid:
-		return version.DataVersionPQ, nil
+	case *izar.SignedExecutionPayloadBid:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedExecutionPayloadBid: unsupported view type %T", view)
 	}

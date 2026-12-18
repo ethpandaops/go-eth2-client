@@ -50,6 +50,7 @@ func TestConsensusSpec(t *testing.T) {
 		{"fulu", version.DataVersionFulu},
 		{"gloas", version.DataVersionGloas},
 		{"heze", version.DataVersionHeze},
+		{"izar", version.DataVersionIzar},
 		{"pq", version.DataVersionPQ},
 	}
 

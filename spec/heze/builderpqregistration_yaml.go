@@ -27,6 +27,7 @@ import (
 type builderPQRegistrationYAML struct {
 	BuilderPubkey phase0.BLSPubKey `yaml:"builder_pubkey"`
 	PQData        string           `yaml:"pq_data"`
+	Slot          phase0.Slot      `yaml:"slot"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -34,6 +35,7 @@ func (b *BuilderPQRegistration) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&builderPQRegistrationYAML{
 		BuilderPubkey: b.BuilderPubkey,
 		PQData:        fmt.Sprintf("%#x", b.PQData),
+		Slot:          b.Slot,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

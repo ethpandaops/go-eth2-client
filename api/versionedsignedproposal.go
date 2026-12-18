@@ -28,6 +28,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
@@ -52,6 +53,7 @@ type VersionedSignedProposal struct {
 	FuluBlinded      *apiv1electra.SignedBlindedBeaconBlock
 	Gloas            *gloas.SignedBeaconBlock
 	Heze             *heze.SignedBeaconBlock
+	Izar             *izar.SignedBeaconBlock
 	PQ               *pq.SignedBeaconBlock
 }
 
@@ -125,6 +127,10 @@ func (v *VersionedSignedProposal) AssertPresent() error {
 		if v.Heze == nil {
 			return errors.New("heze proposal not present")
 		}
+	case spec.DataVersionIzar:
+		if v.Izar == nil {
+			return errors.New("izar proposal not present")
+		}
 	case spec.DataVersionPQ:
 		if v.PQ == nil {
 			return errors.New("pq proposal not present")
@@ -182,6 +188,8 @@ func (v *VersionedSignedProposal) Slot() (phase0.Slot, error) {
 		return v.Gloas.Message.Slot, nil
 	case spec.DataVersionHeze:
 		return v.Heze.Message.Slot, nil
+	case spec.DataVersionIzar:
+		return v.Izar.Message.Slot, nil
 	case spec.DataVersionPQ:
 		return v.PQ.Message.Slot, nil
 	default:
@@ -234,6 +242,8 @@ func (v *VersionedSignedProposal) ProposerIndex() (phase0.ValidatorIndex, error)
 		return v.Gloas.Message.ProposerIndex, nil
 	case spec.DataVersionHeze:
 		return v.Heze.Message.ProposerIndex, nil
+	case spec.DataVersionIzar:
+		return v.Izar.Message.ProposerIndex, nil
 	case spec.DataVersionPQ:
 		return v.PQ.Message.ProposerIndex, nil
 	default:
@@ -285,6 +295,8 @@ func (v *VersionedSignedProposal) ExecutionBlockHash() (phase0.Hash32, error) {
 		return v.Gloas.Message.Body.SignedExecutionPayloadBid.Message.BlockHash, nil
 	case spec.DataVersionHeze:
 		return v.Heze.Message.Body.SignedExecutionPayloadBid.Message.BlockHash, nil
+	case spec.DataVersionIzar:
+		return v.Izar.Message.Body.SignedExecutionPayloadBid.Message.BlockHash, nil
 	case spec.DataVersionPQ:
 		return v.PQ.Message.Body.SignedExecutionPayloadBid.Message.BlockHash, nil
 	default:
@@ -389,6 +401,12 @@ func (v *VersionedSignedProposal) String() string {
 		}
 
 		return v.Heze.String()
+	case spec.DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case spec.DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -477,6 +495,10 @@ func (v *VersionedSignedProposal) assertMessagePresent() error {
 	case spec.DataVersionHeze:
 		if v.Heze == nil ||
 			v.Heze.Message == nil {
+			return ErrDataMissing
+		}
+	case spec.DataVersionIzar:
+		if v.Izar == nil || v.Izar.Message == nil {
 			return ErrDataMissing
 		}
 	case spec.DataVersionPQ:
@@ -593,6 +615,14 @@ func (v *VersionedSignedProposal) assertExecutionPayloadPresent() error {
 			v.Heze.Message.Body == nil ||
 			v.Heze.Message.Body.SignedExecutionPayloadBid == nil ||
 			v.Heze.Message.Body.SignedExecutionPayloadBid.Message == nil {
+			return ErrDataMissing
+		}
+	case spec.DataVersionIzar:
+		if v.Izar == nil ||
+			v.Izar.Message == nil ||
+			v.Izar.Message.Body == nil ||
+			v.Izar.Message.Body.SignedExecutionPayloadBid == nil ||
+			v.Izar.Message.Body.SignedExecutionPayloadBid.Message == nil {
 			return ErrDataMissing
 		}
 	case spec.DataVersionPQ:

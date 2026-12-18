@@ -21,6 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
@@ -36,7 +37,7 @@ type beaconStateYAML struct {
 	BlockRoots                    []string                            `yaml:"block_roots"`
 	StateRoots                    []string                            `yaml:"state_roots"`
 	HistoricalRoots               []string                            `yaml:"historical_roots"`
-	Validators                    []*Validator                        `yaml:"validators"`
+	Validators                    []*izar.Validator                   `yaml:"validators"`
 	Balances                      []uint64                            `yaml:"balances"`
 	RANDAOMixes                   []string                            `yaml:"randao_mixes"`
 	Slashings                     []uint64                            `yaml:"slashings"`
@@ -60,7 +61,7 @@ type beaconStateYAML struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `yaml:"pending_partial_withdrawals"`
 	PendingConsolidations         []*electra.PendingConsolidation     `yaml:"pending_consolidations"`
 	ProposerLookahead             []uint64                            `yaml:"proposer_lookahead"`
-	Builders                      []*Builder                          `yaml:"builders"`
+	Builders                      []*izar.Builder                     `yaml:"builders"`
 	NextWithdrawalBuilderIndex    uint64                              `yaml:"next_withdrawal_builder_index"`
 	ExecutionPayloadAvailability  string                              `yaml:"execution_payload_availability"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `yaml:"builder_pending_payments"`
@@ -68,9 +69,10 @@ type beaconStateYAML struct {
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `yaml:"latest_execution_payload_bid"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `yaml:"payload_expected_withdrawals"`
 	PTCWindow                     [][]uint64                          `yaml:"ptc_window"`
-	ValidatorPreregistrations     []*ValidatorPreregistration         `yaml:"validator_preregistrations"`
-	BuilderPreregistrations       []*BuilderPreregistration           `yaml:"builder_preregistrations"`
-	AggregationCommitteeWindow    [][][]uint64                        `yaml:"aggregation_committee_window"`
+	ValidatorPreregistrations     []*izar.ValidatorPreregistration    `yaml:"validator_preregistrations"`
+	BuilderPreregistrations       []*izar.BuilderPreregistration      `yaml:"builder_preregistrations"`
+	AttestingSets                 []*AttestingSet                     `yaml:"attesting_sets"`
+	CoreEntryBalance              uint64                              `yaml:"core_entry_balance"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -92,7 +94,7 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 
 	validators := b.Validators
 	if validators == nil {
-		validators = []*Validator{}
+		validators = []*izar.Validator{}
 	}
 
 	balances := make([]uint64, len(b.Balances))
@@ -147,7 +149,7 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 
 	builders := b.Builders
 	if builders == nil {
-		builders = []*Builder{}
+		builders = []*izar.Builder{}
 	}
 
 	builderPendingPayments := b.BuilderPendingPayments
@@ -175,23 +177,17 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 
 	validatorPreregistrations := b.ValidatorPreregistrations
 	if validatorPreregistrations == nil {
-		validatorPreregistrations = []*ValidatorPreregistration{}
+		validatorPreregistrations = []*izar.ValidatorPreregistration{}
 	}
 
 	builderPreregistrations := b.BuilderPreregistrations
 	if builderPreregistrations == nil {
-		builderPreregistrations = []*BuilderPreregistration{}
+		builderPreregistrations = []*izar.BuilderPreregistration{}
 	}
 
-	aggregationCommitteeWindow := make([][][]uint64, len(b.AggregationCommitteeWindow))
-	for i := range b.AggregationCommitteeWindow {
-		aggregationCommitteeWindow[i] = make([][]uint64, len(b.AggregationCommitteeWindow[i]))
-		for j := range b.AggregationCommitteeWindow[i] {
-			aggregationCommitteeWindow[i][j] = make([]uint64, len(b.AggregationCommitteeWindow[i][j]))
-			for k := range b.AggregationCommitteeWindow[i][j] {
-				aggregationCommitteeWindow[i][j][k] = uint64(b.AggregationCommitteeWindow[i][j][k])
-			}
-		}
+	attestingSets := b.AttestingSets
+	if attestingSets == nil {
+		attestingSets = []*AttestingSet{}
 	}
 
 	yamlBytes, err := yaml.MarshalWithOptions(&beaconStateYAML{
@@ -237,7 +233,8 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		PTCWindow:                     pTCWindow,
 		ValidatorPreregistrations:     validatorPreregistrations,
 		BuilderPreregistrations:       builderPreregistrations,
-		AggregationCommitteeWindow:    aggregationCommitteeWindow,
+		AttestingSets:                 attestingSets,
+		CoreEntryBalance:              uint64(b.CoreEntryBalance),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

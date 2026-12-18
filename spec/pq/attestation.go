@@ -17,16 +17,18 @@ import (
 	"fmt"
 
 	bitfield "github.com/OffchainLabs/go-bitfield"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
 
-// Attestation is the PQ attestation.  It carries no signature: its validity is proven by the block's attestation proof.
+// Attestation is the PQ attestation, with one XMSS signature per attester in validator index order.
 type Attestation struct {
-	AggregationBits bitfield.Bitlist        `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT_PQ" ssz-index:"0" ssz-max:"32768" ssz-type:"progressive-bitlist"`
+	AggregationBits bitfield.Bitlist        `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"0" ssz-max:"131072" ssz-type:"progressive-bitlist"`
 	Data            *phase0.AttestationData `ssz-index:"1"`
-	CommitteeBits   bitfield.Bitvector64    `dynssz-size:"MAX_COMMITTEES_PER_SLOT_PQ/8"                           ssz-index:"3" ssz-size:"2"`
+	Signatures      []izar.XMSSSignature    `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"2" ssz-max:"131072" ssz-type:"progressive-list"`
+	CommitteeBits   bitfield.Bitvector64    `dynssz-size:"MAX_COMMITTEES_PER_SLOT/8"                           ssz-index:"3" ssz-size:"8"`
 }
 
 // String returns a string version of the structure.

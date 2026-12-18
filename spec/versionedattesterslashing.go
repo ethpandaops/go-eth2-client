@@ -18,6 +18,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
@@ -34,13 +35,15 @@ type VersionedAttesterSlashing struct {
 	Fulu      *electra.AttesterSlashing
 	Gloas     *gloas.AttesterSlashing
 	Heze      *gloas.AttesterSlashing
+	Izar      *izar.AttesterSlashing
 	PQ        *pq.AttesterSlashing
 }
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedAttesterSlashing) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil &&
-		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil &&
+		v.Izar == nil && v.PQ == nil
 }
 
 // Attestation1 returns the first indexed attestation.
@@ -142,6 +145,17 @@ func (v *VersionedAttesterSlashing) Attestation1() (*VersionedIndexedAttestation
 		versionedIndexedAttestation := VersionedIndexedAttestation{
 			Version: DataVersionHeze,
 			Heze:    v.Heze.Attestation1,
+		}
+
+		return &versionedIndexedAttestation, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar indexed attestation")
+		}
+
+		versionedIndexedAttestation := VersionedIndexedAttestation{
+			Version: DataVersionIzar,
+			Izar:    v.Izar.Attestation1,
 		}
 
 		return &versionedIndexedAttestation, nil
@@ -263,6 +277,17 @@ func (v *VersionedAttesterSlashing) Attestation2() (*VersionedIndexedAttestation
 		}
 
 		return &versionedIndexedAttestation, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar indexed attestation")
+		}
+
+		versionedIndexedAttestation := VersionedIndexedAttestation{
+			Version: DataVersionIzar,
+			Izar:    v.Izar.Attestation2,
+		}
+
+		return &versionedIndexedAttestation, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq indexed attestation")
@@ -336,6 +361,12 @@ func (v *VersionedAttesterSlashing) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""

@@ -17,8 +17,9 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedValidator contains a versioned validator.
@@ -33,13 +34,14 @@ type VersionedValidator struct {
 	Fulu      *phase0.Validator
 	Gloas     *phase0.Validator
 	Heze      *phase0.Validator
-	PQ        *pq.Validator
+	Izar      *izar.Validator
+	PQ        *izar.Validator
 }
 
 // IsEmpty returns true if no fork-specific validator is populated.
 func (v *VersionedValidator) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
-		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -99,6 +101,12 @@ func (v *VersionedValidator) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -167,6 +175,12 @@ func (v *VersionedValidator) PublicKey() (*VersionedPubKey, error) {
 		}
 
 		return &VersionedPubKey{Version: DataVersionHeze, BLS: &v.Heze.PublicKey}, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar validator")
+		}
+
+		return &VersionedPubKey{Version: DataVersionIzar, XMSS: &v.Izar.PublicKey}, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq validator")
@@ -179,19 +193,94 @@ func (v *VersionedValidator) PublicKey() (*VersionedPubKey, error) {
 }
 
 // VRFRoot returns the VRF root of the validator.
-func (v *VersionedValidator) VRFRoot() (pq.VRFRoot, error) {
+func (v *VersionedValidator) VRFRoot() (izar.VRFRoot, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return pq.VRFRoot{}, fmt.Errorf("no vrf root in %s", v.Version)
+		return izar.VRFRoot{}, fmt.Errorf("no vrf root in %s", v.Version)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return izar.VRFRoot{}, errors.New("no izar validator")
+		}
+
+		return v.Izar.VRFRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return pq.VRFRoot{}, errors.New("no pq validator")
+			return izar.VRFRoot{}, errors.New("no pq validator")
 		}
 
 		return v.PQ.VRFRoot, nil
 	default:
-		return pq.VRFRoot{}, errors.New("unknown version")
+		return izar.VRFRoot{}, errors.New("unknown version")
+	}
+}
+
+// ValidatorVersion returns the version of the validator record.
+func (v *VersionedValidator) ValidatorVersion() (uint8, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
+		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return 0, fmt.Errorf("no validator version in %s", v.Version)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar validator")
+		}
+
+		return v.Izar.ValidatorVersion, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq validator")
+		}
+
+		return v.PQ.ValidatorVersion, nil
+	default:
+		return 0, errors.New("unknown version")
+	}
+}
+
+// ExecutionAddress returns the execution address of the validator.
+func (v *VersionedValidator) ExecutionAddress() (bellatrix.ExecutionAddress, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
+		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return bellatrix.ExecutionAddress{}, fmt.Errorf("no execution address in %s", v.Version)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return bellatrix.ExecutionAddress{}, errors.New("no izar validator")
+		}
+
+		return v.Izar.ExecutionAddress, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return bellatrix.ExecutionAddress{}, errors.New("no pq validator")
+		}
+
+		return v.PQ.ExecutionAddress, nil
+	default:
+		return bellatrix.ExecutionAddress{}, errors.New("unknown version")
+	}
+}
+
+// MaxEffectiveBalance returns the maximum effective balance of the validator.
+func (v *VersionedValidator) MaxEffectiveBalance() (phase0.Gwei, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
+		DataVersionDeneb, DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return 0, fmt.Errorf("no max effective balance in %s", v.Version)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar validator")
+		}
+
+		return v.Izar.MaxEffectiveBalance, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq validator")
+		}
+
+		return v.PQ.MaxEffectiveBalance, nil
+	default:
+		return 0, errors.New("unknown version")
 	}
 }
 
@@ -252,12 +341,14 @@ func (v *VersionedValidator) WithdrawalCredentials() ([]byte, error) {
 		}
 
 		return v.Heze.WithdrawalCredentials, nil
+	case DataVersionIzar:
+		// The Izar record has no withdrawal credentials: an execution address and a
+		// maximum effective balance replace them.
+		return nil, errors.New("izar validator has no withdrawal credentials")
 	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq validator")
-		}
-
-		return v.PQ.WithdrawalCredentials, nil
+		// The Izar record has no withdrawal credentials: an execution address and a
+		// maximum effective balance replace them.
+		return nil, errors.New("pq validator has no withdrawal credentials")
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -320,6 +411,12 @@ func (v *VersionedValidator) EffectiveBalance() (phase0.Gwei, error) {
 		}
 
 		return v.Heze.EffectiveBalance, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar validator")
+		}
+
+		return v.Izar.EffectiveBalance, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq validator")
@@ -388,6 +485,12 @@ func (v *VersionedValidator) Slashed() (bool, error) {
 		}
 
 		return v.Heze.Slashed, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return false, errors.New("no izar validator")
+		}
+
+		return v.Izar.Slashed, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return false, errors.New("no pq validator")
@@ -456,6 +559,12 @@ func (v *VersionedValidator) ActivationEligibilityEpoch() (phase0.Epoch, error) 
 		}
 
 		return v.Heze.ActivationEligibilityEpoch, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar validator")
+		}
+
+		return v.Izar.ActivationEligibilityEpoch, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq validator")
@@ -524,6 +633,12 @@ func (v *VersionedValidator) ActivationEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Heze.ActivationEpoch, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar validator")
+		}
+
+		return v.Izar.ActivationEpoch, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq validator")
@@ -592,6 +707,12 @@ func (v *VersionedValidator) ExitEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Heze.ExitEpoch, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar validator")
+		}
+
+		return v.Izar.ExitEpoch, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq validator")
@@ -660,6 +781,12 @@ func (v *VersionedValidator) WithdrawableEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Heze.WithdrawableEpoch, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar validator")
+		}
+
+		return v.Izar.WithdrawableEpoch, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq validator")

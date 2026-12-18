@@ -18,8 +18,8 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedSignedExecutionPayloadEnvelope contains a versioned signed
@@ -30,12 +30,13 @@ type VersionedSignedExecutionPayloadEnvelope struct {
 	Version DataVersion
 	Gloas   *gloas.SignedExecutionPayloadEnvelope
 	Heze    *heze.SignedExecutionPayloadEnvelope
-	PQ      *pq.SignedExecutionPayloadEnvelope
+	Izar    *izar.SignedExecutionPayloadEnvelope
+	PQ      *izar.SignedExecutionPayloadEnvelope
 }
 
 // IsEmpty returns true if no fork-specific envelope is populated.
 func (v *VersionedSignedExecutionPayloadEnvelope) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -56,6 +57,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -102,6 +109,15 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Message() (*VersionedExecution
 			Version: DataVersionHeze,
 			Heze:    v.Heze.Message,
 		}, nil
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Message == nil {
+			return nil, errors.New("no izar signed execution payload envelope")
+		}
+
+		return &VersionedExecutionPayloadEnvelope{
+			Version: DataVersionIzar,
+			Izar:    v.Izar.Message,
+		}, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
 			return nil, errors.New("no pq signed execution payload envelope")
@@ -145,6 +161,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Payload() (*gloas.ExecutionPay
 		}
 
 		return v.Heze.Message.Payload, nil
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Message == nil {
+			return nil, errors.New("no izar signed execution payload envelope")
+		}
+
+		return v.Izar.Message.Payload, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
 			return nil, errors.New("no pq signed execution payload envelope")
@@ -191,6 +213,15 @@ func (v *VersionedSignedExecutionPayloadEnvelope) ExecutionRequests() (*Versione
 			Version: DataVersionHeze,
 			Heze:    v.Heze.Message.ExecutionRequests,
 		}, nil
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Message == nil {
+			return nil, errors.New("no izar signed execution payload envelope")
+		}
+
+		return &VersionedExecutionRequests{
+			Version: DataVersionIzar,
+			Izar:    v.Izar.Message.ExecutionRequests,
+		}, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
 			return nil, errors.New("no pq signed execution payload envelope")
@@ -234,6 +265,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) BuilderIndex() (gloas.BuilderI
 		}
 
 		return v.Heze.Message.BuilderIndex, nil
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Message == nil {
+			return 0, errors.New("no izar signed execution payload envelope")
+		}
+
+		return v.Izar.Message.BuilderIndex, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
 			return 0, errors.New("no pq signed execution payload envelope")
@@ -274,6 +311,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) BeaconBlockRoot() (phase0.Root
 		}
 
 		return v.Heze.Message.BeaconBlockRoot, nil
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Message == nil {
+			return phase0.Root{}, errors.New("no izar signed execution payload envelope")
+		}
+
+		return v.Izar.Message.BeaconBlockRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
 			return phase0.Root{}, errors.New("no pq signed execution payload envelope")
@@ -314,6 +357,12 @@ func (v *VersionedSignedExecutionPayloadEnvelope) ParentBeaconBlockRoot() (phase
 		}
 
 		return v.Heze.Message.ParentBeaconBlockRoot, nil
+	case DataVersionIzar:
+		if v.Izar == nil || v.Izar.Message == nil {
+			return phase0.Root{}, errors.New("no izar signed execution payload envelope")
+		}
+
+		return v.Izar.Message.ParentBeaconBlockRoot, nil
 	case DataVersionPQ:
 		if v.PQ == nil || v.PQ.Message == nil {
 			return phase0.Root{}, errors.New("no pq signed execution payload envelope")
@@ -354,6 +403,8 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Signature() (phase0.BLSSignatu
 		}
 
 		return v.Heze.Signature, nil
+	case DataVersionIzar:
+		return phase0.BLSSignature{}, errors.New("izar execution payload envelopes carry an XMSS signature")
 	case DataVersionPQ:
 		return phase0.BLSSignature{}, errors.New("pq execution payload envelopes carry an XMSS signature")
 	default:
@@ -362,18 +413,24 @@ func (v *VersionedSignedExecutionPayloadEnvelope) Signature() (phase0.BLSSignatu
 }
 
 // XMSSSignature returns the XMSS signature of the envelope.
-func (v *VersionedSignedExecutionPayloadEnvelope) XMSSSignature() (pq.XMSSSignature, error) {
+func (v *VersionedSignedExecutionPayloadEnvelope) XMSSSignature() (izar.XMSSSignature, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return pq.XMSSSignature{}, errors.New("xmss signature not present before pq")
+		return izar.XMSSSignature{}, errors.New("xmss signature not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return izar.XMSSSignature{}, errors.New("no izar signed execution payload envelope")
+		}
+
+		return v.Izar.Signature, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
-			return pq.XMSSSignature{}, errors.New("no pq signed execution payload envelope")
+			return izar.XMSSSignature{}, errors.New("no pq signed execution payload envelope")
 		}
 
 		return v.PQ.Signature, nil
 	default:
-		return pq.XMSSSignature{}, errors.New("unknown version")
+		return izar.XMSSSignature{}, errors.New("unknown version")
 	}
 }

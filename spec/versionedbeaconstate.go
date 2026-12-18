@@ -24,6 +24,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/fulu"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	proofutil "github.com/ethpandaops/go-eth2-client/util/proof"
@@ -43,13 +44,15 @@ type VersionedBeaconState struct {
 	Fulu      *fulu.BeaconState
 	Gloas     *gloas.BeaconState
 	Heze      *heze.BeaconState
+	Izar      *izar.BeaconState
 	PQ        *pq.BeaconState
 }
 
 // IsEmpty returns true if there is no block.
 func (v *VersionedBeaconState) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil &&
-		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+		v.Capella == nil && v.Deneb == nil && v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil &&
+		v.Izar == nil && v.PQ == nil
 }
 
 // Slot returns the slot of the state.
@@ -109,6 +112,12 @@ func (v *VersionedBeaconState) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Heze.Slot, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.Slot, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -161,6 +170,12 @@ func (v *VersionedBeaconState) NextWithdrawalValidatorIndex() (phase0.ValidatorI
 		}
 
 		return v.Heze.NextWithdrawalValidatorIndex, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.NextWithdrawalValidatorIndex, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -303,6 +318,20 @@ func (v *VersionedBeaconState) Validators() ([]VersionedValidator, error) {
 		}
 
 		return versioned, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		versioned := make([]VersionedValidator, len(v.Izar.Validators))
+		for i, item := range v.Izar.Validators {
+			versioned[i] = VersionedValidator{
+				Version: DataVersionIzar,
+				Izar:    item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -379,6 +408,12 @@ func (v *VersionedBeaconState) ValidatorBalances() ([]phase0.Gwei, error) {
 		}
 
 		return v.Heze.Balances, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.Balances, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -413,7 +448,7 @@ func (v *VersionedBeaconState) DepositRequestsStartIndex() (uint64, error) {
 		}
 
 		return v.Gloas.DepositRequestsStartIndex, nil
-	case DataVersionHeze, DataVersionPQ:
+	case DataVersionHeze, DataVersionIzar, DataVersionPQ:
 		return 0, errors.New("state does not provide deposit requests start index")
 	default:
 		return 0, errors.New("unknown version")
@@ -449,6 +484,12 @@ func (v *VersionedBeaconState) DepositBalanceToConsume() (phase0.Gwei, error) {
 		}
 
 		return v.Heze.DepositBalanceToConsume, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.DepositBalanceToConsume, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -489,6 +530,12 @@ func (v *VersionedBeaconState) ExitBalanceToConsume() (phase0.Gwei, error) {
 		}
 
 		return v.Heze.ExitBalanceToConsume, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.ExitBalanceToConsume, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -529,6 +576,12 @@ func (v *VersionedBeaconState) EarliestExitEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Heze.EarliestExitEpoch, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.EarliestExitEpoch, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -569,6 +622,12 @@ func (v *VersionedBeaconState) ConsolidationBalanceToConsume() (phase0.Gwei, err
 		}
 
 		return v.Heze.ConsolidationBalanceToConsume, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.ConsolidationBalanceToConsume, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -609,6 +668,12 @@ func (v *VersionedBeaconState) EarliestConsolidationEpoch() (phase0.Epoch, error
 		}
 
 		return v.Heze.EarliestConsolidationEpoch, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.EarliestConsolidationEpoch, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -649,6 +714,12 @@ func (v *VersionedBeaconState) PendingDeposits() ([]*electra.PendingDeposit, err
 		}
 
 		return v.Heze.PendingDeposits, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.PendingDeposits, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -689,6 +760,12 @@ func (v *VersionedBeaconState) PendingPartialWithdrawals() ([]*electra.PendingPa
 		}
 
 		return v.Heze.PendingPartialWithdrawals, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.PendingPartialWithdrawals, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -729,6 +806,12 @@ func (v *VersionedBeaconState) PendingConsolidations() ([]*electra.PendingConsol
 		}
 
 		return v.Heze.PendingConsolidations, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.PendingConsolidations, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -774,6 +857,20 @@ func (v *VersionedBeaconState) Builders() ([]VersionedBuilder, error) {
 		}
 
 		return versioned, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		versioned := make([]VersionedBuilder, len(v.Izar.Builders))
+		for i, item := range v.Izar.Builders {
+			versioned[i] = VersionedBuilder{
+				Version: DataVersionIzar,
+				Izar:    item,
+			}
+		}
+
+		return versioned, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -811,6 +908,12 @@ func (v *VersionedBeaconState) ExecutionPayloadAvailability() ([]uint8, error) {
 		}
 
 		return v.Heze.ExecutionPayloadAvailability, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.ExecutionPayloadAvailability, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -924,6 +1027,16 @@ func (v *VersionedBeaconState) ValidatorAtIndex(index phase0.ValidatorIndex) (*V
 		}
 
 		return &VersionedValidator{Version: DataVersionHeze, Heze: v.Heze.Validators[index]}, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		if index >= phase0.ValidatorIndex(len(v.Izar.Validators)) {
+			return nil, errors.New("validator index out of bounds")
+		}
+
+		return &VersionedValidator{Version: DataVersionIzar, Izar: v.Izar.Validators[index]}, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -1017,6 +1130,12 @@ func (v *VersionedBeaconState) GetTree() (*treeproof.Node, error) {
 		}
 
 		return dynssz.GetGlobalDynSsz().GetTree(v.Heze)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return dynssz.GetGlobalDynSsz().GetTree(v.Izar)
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -1085,6 +1204,12 @@ func (v *VersionedBeaconState) HashTreeRoot() (phase0.Hash32, error) {
 		}
 
 		return v.Heze.HashTreeRoot()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Hash32{}, errors.New("no izar state")
+		}
+
+		return v.Izar.HashTreeRoot()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return phase0.Hash32{}, errors.New("no pq state")
@@ -1155,6 +1280,12 @@ func (v *VersionedBeaconState) FieldIndex(name string) (int, error) {
 		}
 
 		return proofutil.FieldIndex(v.Heze, name)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return proofutil.FieldIndex(v.Izar, name)
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -1226,6 +1357,12 @@ func (v *VersionedBeaconState) FieldGeneralizedIndex(name string) (int, error) {
 		}
 
 		return proofutil.FieldGeneralizedIndex(v.Heze, name)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return proofutil.FieldGeneralizedIndex(v.Izar, name)
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return 0, errors.New("no pq state")
@@ -1403,6 +1540,12 @@ func (v *VersionedBeaconState) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -1415,11 +1558,17 @@ func (v *VersionedBeaconState) String() string {
 }
 
 // ValidatorPreregistrations returns the validator preregistrations of the state.
-func (v *VersionedBeaconState) ValidatorPreregistrations() ([]*pq.ValidatorPreregistration, error) {
+func (v *VersionedBeaconState) ValidatorPreregistrations() ([]*izar.ValidatorPreregistration, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("validator preregistrations not present before pq")
+		return nil, errors.New("validator preregistrations not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.ValidatorPreregistrations, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
@@ -1432,34 +1581,23 @@ func (v *VersionedBeaconState) ValidatorPreregistrations() ([]*pq.ValidatorPrere
 }
 
 // BuilderPreregistrations returns the builder preregistrations of the state.
-func (v *VersionedBeaconState) BuilderPreregistrations() ([]*pq.BuilderPreregistration, error) {
+func (v *VersionedBeaconState) BuilderPreregistrations() ([]*izar.BuilderPreregistration, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
 		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("builder preregistrations not present before pq")
+		return nil, errors.New("builder preregistrations not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.BuilderPreregistrations, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq state")
 		}
 
 		return v.PQ.BuilderPreregistrations, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
-// AggregationCommitteeWindow returns the aggregation committees of each slot in the window.
-func (v *VersionedBeaconState) AggregationCommitteeWindow() ([][][]phase0.ValidatorIndex, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("aggregation committee window not present before pq")
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq state")
-		}
-
-		return v.PQ.AggregationCommitteeWindow, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1477,6 +1615,8 @@ func (v *VersionedBeaconState) ValidatorPQRegistrations() ([]*heze.ValidatorPQRe
 		}
 
 		return v.Heze.ValidatorPQRegistrations, nil
+	case DataVersionIzar:
+		return nil, errors.New("validator pq registrations not present in izar")
 	case DataVersionPQ:
 		return nil, errors.New("validator pq registrations not present in pq")
 	default:
@@ -1496,9 +1636,45 @@ func (v *VersionedBeaconState) BuilderPQRegistrations() ([]*heze.BuilderPQRegist
 		}
 
 		return v.Heze.BuilderPQRegistrations, nil
+	case DataVersionIzar:
+		return nil, errors.New("builder pq registrations not present in izar")
 	case DataVersionPQ:
 		return nil, errors.New("builder pq registrations not present in pq")
 	default:
 		return nil, errors.New("unknown version")
+	}
+}
+
+// AttestingSets returns the attesting sets of the previous, current and next epochs, indexed by epoch modulo ATTESTING_SET_EPOCHS.
+func (v *VersionedBeaconState) AttestingSets() ([]*pq.AttestingSet, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze, DataVersionIzar:
+		return nil, errors.New("attesting sets not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq state")
+		}
+
+		return v.PQ.AttestingSets, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// CoreEntryBalance returns the entry budget kept for waiting core entrants.
+func (v *VersionedBeaconState) CoreEntryBalance() (phase0.Gwei, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze, DataVersionIzar:
+		return 0, errors.New("core entry balance not present before pq")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq state")
+		}
+
+		return v.PQ.CoreEntryBalance, nil
+	default:
+		return 0, errors.New("unknown version")
 	}
 }

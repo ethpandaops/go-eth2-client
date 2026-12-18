@@ -26,6 +26,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
@@ -146,6 +147,13 @@ func (*Service) attestationPoolFromJSON(_ context.Context,
 		for i := range decoded {
 			data[i] = &spec.VersionedAttestation{Version: spec.DataVersionHeze, Heze: decoded[i]}
 		}
+	case spec.DataVersionIzar:
+		var decoded []*izar.Attestation
+		decoded, metadata, err = decodeJSONResponse(bytes.NewReader(httpResponse.body), decoded)
+		data = make([]*spec.VersionedAttestation, len(decoded))
+		for i := range decoded {
+			data[i] = &spec.VersionedAttestation{Version: spec.DataVersionIzar, Izar: decoded[i]}
+		}
 	case spec.DataVersionPQ:
 		var decoded []*pq.Attestation
 		decoded, metadata, err = decodeJSONResponse(bytes.NewReader(httpResponse.body), decoded)
@@ -209,6 +217,10 @@ func verifyAttestationPool(opts *api.AttestationPoolOpts, data []*spec.Versioned
 			if err := verifyGloasAttestation(opts, datum.Heze); err != nil {
 				return err
 			}
+		case spec.DataVersionIzar:
+			if err := verifyIzarAttestation(opts, datum.Izar); err != nil {
+				return err
+			}
 		case spec.DataVersionPQ:
 			if err := verifyPQAttestation(opts, datum.PQ); err != nil {
 				return err
@@ -248,6 +260,14 @@ func verifyElectraAttestation(opts *api.AttestationPoolOpts, data *electra.Attes
 }
 
 func verifyGloasAttestation(opts *api.AttestationPoolOpts, data *gloas.Attestation) error {
+	if data == nil {
+		return errors.New("nil attestation in response")
+	}
+
+	return verifyPostElectraAttestation(opts, data.Data, data.CommitteeBits)
+}
+
+func verifyIzarAttestation(opts *api.AttestationPoolOpts, data *izar.Attestation) error {
 	if data == nil {
 		return errors.New("nil attestation in response")
 	}

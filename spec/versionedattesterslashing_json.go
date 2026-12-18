@@ -14,11 +14,13 @@
 package spec
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
@@ -29,8 +31,7 @@ type attesterSlashingIdentificationJSON struct {
 
 // indexedAttestationIdentificationJSON contains fields that identify the fork of the indexed attestation.
 type indexedAttestationIdentificationJSON struct {
-	Proof     *string `json:"proof"`
-	Signature *string `json:"signature"`
+	Signature json.RawMessage `json:"signature"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -90,6 +91,12 @@ func (v *VersionedAttesterSlashing) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Heze)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar attester slashing")
+		}
+
+		return json.Marshal(v.Izar)
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq attester slashing")
@@ -117,13 +124,23 @@ func (v *VersionedAttesterSlashing) UnmarshalJSON(input []byte) error {
 	v.Fulu = nil
 	v.Gloas = nil
 	v.Heze = nil
+	v.Izar = nil
 	v.PQ = nil
 
-	if id.Attestation1 != nil && id.Attestation1.Proof != nil && id.Attestation1.Signature == nil {
+	// PQ indexed attestations carry one XMSS signature per attesting index.
+	if id.Attestation1 != nil && bytes.HasPrefix(bytes.TrimSpace(id.Attestation1.Signature), []byte("[")) {
 		v.Version = DataVersionPQ
 		v.PQ = &pq.AttesterSlashing{}
 
 		return json.Unmarshal(input, v.PQ)
+	}
+
+	// Izar indexed attestations carry no signature.
+	if id.Attestation1 != nil && len(id.Attestation1.Signature) == 0 {
+		v.Version = DataVersionIzar
+		v.Izar = &izar.AttesterSlashing{}
+
+		return json.Unmarshal(input, v.Izar)
 	}
 
 	v.Version = DataVersionElectra

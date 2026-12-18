@@ -25,7 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 type proposerPreferencesList[T interface{ MarshalSSZ() ([]byte, error) }] []T
@@ -140,7 +140,7 @@ func createUnversionedProposerPreferences(preferences []*spec.VersionedSignedPro
 	}
 
 	blsPreferences := make(proposerPreferencesList[*gloas.SignedProposerPreferences], 0, len(preferences))
-	pqPreferences := make(proposerPreferencesList[*pq.SignedProposerPreferences], 0, len(preferences))
+	izarPreferences := make(proposerPreferencesList[*izar.SignedProposerPreferences], 0, len(preferences))
 
 	for _, preference := range preferences {
 		if preference == nil {
@@ -169,8 +169,10 @@ func createUnversionedProposerPreferences(preferences []*spec.VersionedSignedPro
 			blsPreferences = append(blsPreferences, preference.Gloas)
 		case spec.DataVersionHeze:
 			blsPreferences = append(blsPreferences, preference.Heze)
+		case spec.DataVersionIzar:
+			izarPreferences = append(izarPreferences, preference.Izar)
 		case spec.DataVersionPQ:
-			pqPreferences = append(pqPreferences, preference.PQ)
+			izarPreferences = append(izarPreferences, preference.PQ)
 		default:
 			return nil, spec.DataVersionUnknown, errors.Join(
 				fmt.Errorf("unsupported proposer preferences version %s", preference.Version),
@@ -179,8 +181,8 @@ func createUnversionedProposerPreferences(preferences []*spec.VersionedSignedPro
 		}
 	}
 
-	if version == spec.DataVersionPQ {
-		return pqPreferences, version, nil
+	if version == spec.DataVersionIzar || version == spec.DataVersionPQ {
+		return izarPreferences, version, nil
 	}
 
 	return blsPreferences, version, nil

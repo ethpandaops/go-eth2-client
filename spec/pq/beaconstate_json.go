@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/pkg/errors"
 )
@@ -39,7 +40,7 @@ type beaconStateJSON struct {
 	BlockRoots                    []string                            `json:"block_roots"`
 	StateRoots                    []string                            `json:"state_roots"`
 	HistoricalRoots               []string                            `json:"historical_roots"`
-	Validators                    []*Validator                        `json:"validators"`
+	Validators                    []*izar.Validator                   `json:"validators"`
 	Balances                      []string                            `json:"balances"`
 	RANDAOMixes                   []string                            `json:"randao_mixes"`
 	Slashings                     []string                            `json:"slashings"`
@@ -63,7 +64,7 @@ type beaconStateJSON struct {
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `json:"pending_partial_withdrawals"`
 	PendingConsolidations         []*electra.PendingConsolidation     `json:"pending_consolidations"`
 	ProposerLookahead             []string                            `json:"proposer_lookahead"`
-	Builders                      []*Builder                          `json:"builders"`
+	Builders                      []*izar.Builder                     `json:"builders"`
 	NextWithdrawalBuilderIndex    string                              `json:"next_withdrawal_builder_index"`
 	ExecutionPayloadAvailability  string                              `json:"execution_payload_availability"`
 	BuilderPendingPayments        []*gloas.BuilderPendingPayment      `json:"builder_pending_payments"`
@@ -71,9 +72,10 @@ type beaconStateJSON struct {
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `json:"latest_execution_payload_bid"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `json:"payload_expected_withdrawals"`
 	PTCWindow                     [][]string                          `json:"ptc_window"`
-	ValidatorPreregistrations     []*ValidatorPreregistration         `json:"validator_preregistrations"`
-	BuilderPreregistrations       []*BuilderPreregistration           `json:"builder_preregistrations"`
-	AggregationCommitteeWindow    [][][]string                        `json:"aggregation_committee_window"`
+	ValidatorPreregistrations     []*izar.ValidatorPreregistration    `json:"validator_preregistrations"`
+	BuilderPreregistrations       []*izar.BuilderPreregistration      `json:"builder_preregistrations"`
+	AttestingSets                 []*AttestingSet                     `json:"attesting_sets"`
+	CoreEntryBalance              string                              `json:"core_entry_balance"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -95,7 +97,7 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 
 	validators := b.Validators
 	if validators == nil {
-		validators = []*Validator{}
+		validators = []*izar.Validator{}
 	}
 
 	balances := make([]string, len(b.Balances))
@@ -155,7 +157,7 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 
 	builders := b.Builders
 	if builders == nil {
-		builders = []*Builder{}
+		builders = []*izar.Builder{}
 	}
 
 	builderPendingPayments := b.BuilderPendingPayments
@@ -183,23 +185,17 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 
 	validatorPreregistrations := b.ValidatorPreregistrations
 	if validatorPreregistrations == nil {
-		validatorPreregistrations = []*ValidatorPreregistration{}
+		validatorPreregistrations = []*izar.ValidatorPreregistration{}
 	}
 
 	builderPreregistrations := b.BuilderPreregistrations
 	if builderPreregistrations == nil {
-		builderPreregistrations = []*BuilderPreregistration{}
+		builderPreregistrations = []*izar.BuilderPreregistration{}
 	}
 
-	aggregationCommitteeWindow := make([][][]string, len(b.AggregationCommitteeWindow))
-	for i := range b.AggregationCommitteeWindow {
-		aggregationCommitteeWindow[i] = make([][]string, len(b.AggregationCommitteeWindow[i]))
-		for j := range b.AggregationCommitteeWindow[i] {
-			aggregationCommitteeWindow[i][j] = make([]string, len(b.AggregationCommitteeWindow[i][j]))
-			for k := range b.AggregationCommitteeWindow[i][j] {
-				aggregationCommitteeWindow[i][j][k] = fmt.Sprintf("%d", b.AggregationCommitteeWindow[i][j][k])
-			}
-		}
+	attestingSets := b.AttestingSets
+	if attestingSets == nil {
+		attestingSets = []*AttestingSet{}
 	}
 
 	return json.Marshal(&beaconStateJSON{
@@ -245,7 +241,8 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		PTCWindow:                     pTCWindow,
 		ValidatorPreregistrations:     validatorPreregistrations,
 		BuilderPreregistrations:       builderPreregistrations,
-		AggregationCommitteeWindow:    aggregationCommitteeWindow,
+		AttestingSets:                 attestingSets,
+		CoreEntryBalance:              fmt.Sprintf("%d", b.CoreEntryBalance),
 	})
 }
 
@@ -625,23 +622,19 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 	}
 	b.BuilderPreregistrations = data.BuilderPreregistrations
 
-	if data.AggregationCommitteeWindow == nil {
-		return errors.New("aggregation committee window missing")
+	if data.AttestingSets == nil {
+		return errors.New("attesting sets missing")
 	}
-	b.AggregationCommitteeWindow = make([][][]phase0.ValidatorIndex, len(data.AggregationCommitteeWindow))
-	for i := range data.AggregationCommitteeWindow {
-		b.AggregationCommitteeWindow[i] = make([][]phase0.ValidatorIndex, len(data.AggregationCommitteeWindow[i]))
-		for j := range data.AggregationCommitteeWindow[i] {
-			b.AggregationCommitteeWindow[i][j] = make([]phase0.ValidatorIndex, len(data.AggregationCommitteeWindow[i][j]))
-			for k := range data.AggregationCommitteeWindow[i][j] {
-				value, err := strconv.ParseUint(data.AggregationCommitteeWindow[i][j][k], 10, 64)
-				if err != nil {
-					return errors.Wrap(err, "invalid value for aggregation committee window")
-				}
-				b.AggregationCommitteeWindow[i][j][k] = phase0.ValidatorIndex(value)
-			}
-		}
+	b.AttestingSets = data.AttestingSets
+
+	if data.CoreEntryBalance == "" {
+		return errors.New("core entry balance missing")
 	}
+	coreEntryBalance, err := strconv.ParseUint(data.CoreEntryBalance, 10, 64)
+	if err != nil {
+		return errors.Wrap(err, "invalid value for core entry balance")
+	}
+	b.CoreEntryBalance = phase0.Gwei(coreEntryBalance)
 
 	return nil
 }

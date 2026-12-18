@@ -18,8 +18,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // proposerSlashingIdentificationJSON contains fields that identify the fork of the proposer slashing.
@@ -84,6 +84,12 @@ func (v *VersionedProposerSlashing) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Heze)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar proposer slashing")
+		}
+
+		return json.Marshal(v.Izar)
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return nil, errors.New("no pq proposer slashing")
@@ -111,13 +117,14 @@ func (v *VersionedProposerSlashing) UnmarshalJSON(input []byte) error {
 	v.Fulu = nil
 	v.Gloas = nil
 	v.Heze = nil
+	v.Izar = nil
 	v.PQ = nil
 
 	if id.SignedHeader1 != nil && isXMSSSignatureJSON(id.SignedHeader1.Signature) {
-		v.Version = DataVersionPQ
-		v.PQ = &pq.ProposerSlashing{}
+		v.Version = DataVersionIzar
+		v.Izar = &izar.ProposerSlashing{}
 
-		return json.Unmarshal(input, v.PQ)
+		return json.Unmarshal(input, v.Izar)
 	}
 
 	v.Version = DataVersionPhase0

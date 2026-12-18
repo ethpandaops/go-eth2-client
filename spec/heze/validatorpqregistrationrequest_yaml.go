@@ -29,6 +29,7 @@ type validatorPQRegistrationRequestYAML struct {
 	SourceAddress   bellatrix.ExecutionAddress `yaml:"source_address"`
 	ValidatorPubkey phase0.BLSPubKey           `yaml:"validator_pubkey"`
 	PQData          string                     `yaml:"pq_data"`
+	SweepThreshold  uint16                     `yaml:"sweep_threshold"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -37,6 +38,7 @@ func (v *ValidatorPQRegistrationRequest) MarshalYAML() ([]byte, error) {
 		SourceAddress:   v.SourceAddress,
 		ValidatorPubkey: v.ValidatorPubkey,
 		PQData:          fmt.Sprintf("%#x", v.PQData),
+		SweepThreshold:  v.SweepThreshold,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

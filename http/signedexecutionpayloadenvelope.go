@@ -25,7 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	dynssz "github.com/pk910/dynamic-ssz"
 )
 
@@ -62,7 +62,7 @@ func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context
 		err      error
 	)
 
-	// Gloas, Heze, and PQ each carry fork-specific execution requests in their envelope.
+	// Gloas, Heze, and Izar each carry fork-specific execution requests in their envelope.
 	switch httpResponse.consensusVersion {
 	case spec.DataVersionGloas:
 		versioned.Gloas, metadata, err = decodeSignedExecutionPayloadEnvelope[gloas.SignedExecutionPayloadEnvelope](
@@ -72,8 +72,12 @@ func (s *Service) signedExecutionPayloadEnvelopeFromResponse(ctx context.Context
 		versioned.Heze, metadata, err = decodeSignedExecutionPayloadEnvelope[heze.SignedExecutionPayloadEnvelope](
 			ctx, s, httpResponse,
 		)
+	case spec.DataVersionIzar:
+		versioned.Izar, metadata, err = decodeSignedExecutionPayloadEnvelope[izar.SignedExecutionPayloadEnvelope](
+			ctx, s, httpResponse,
+		)
 	case spec.DataVersionPQ:
-		versioned.PQ, metadata, err = decodeSignedExecutionPayloadEnvelope[pq.SignedExecutionPayloadEnvelope](
+		versioned.PQ, metadata, err = decodeSignedExecutionPayloadEnvelope[izar.SignedExecutionPayloadEnvelope](
 			ctx, s, httpResponse,
 		)
 	default:
@@ -171,7 +175,7 @@ func (s *Service) fetchSignedExecutionPayloadEnvelope(ctx context.Context,
 	}
 
 	if httpResponse.consensusVersion != spec.DataVersionGloas && httpResponse.consensusVersion != spec.DataVersionHeze &&
-		httpResponse.consensusVersion != spec.DataVersionPQ {
+		httpResponse.consensusVersion != spec.DataVersionIzar && httpResponse.consensusVersion != spec.DataVersionPQ {
 		return nil, fmt.Errorf("execution payload envelope not available for block version %s", httpResponse.consensusVersion)
 	}
 

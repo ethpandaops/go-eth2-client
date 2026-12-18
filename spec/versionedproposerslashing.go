@@ -16,8 +16,8 @@ package spec
 import (
 	"errors"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedProposerSlashing contains a versioned proposer slashing.
@@ -32,13 +32,14 @@ type VersionedProposerSlashing struct {
 	Fulu      *phase0.ProposerSlashing
 	Gloas     *phase0.ProposerSlashing
 	Heze      *phase0.ProposerSlashing
-	PQ        *pq.ProposerSlashing
+	Izar      *izar.ProposerSlashing
+	PQ        *izar.ProposerSlashing
 }
 
 // IsEmpty returns true if no fork-specific proposer slashing is populated.
 func (v *VersionedProposerSlashing) IsEmpty() bool {
 	return v.Phase0 == nil && v.Altair == nil && v.Bellatrix == nil && v.Capella == nil && v.Deneb == nil &&
-		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+		v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -98,6 +99,12 @@ func (v *VersionedProposerSlashing) String() string {
 		}
 
 		return v.Heze.String()
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return ""
+		}
+
+		return v.Izar.String()
 	case DataVersionPQ:
 		if v.PQ == nil {
 			return ""
@@ -192,6 +199,15 @@ func (v *VersionedProposerSlashing) SignedHeader1() (*VersionedSignedBeaconBlock
 		return &VersionedSignedBeaconBlockHeader{
 			Version: DataVersionHeze,
 			Heze:    v.Heze.SignedHeader1,
+		}, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar proposer slashing")
+		}
+
+		return &VersionedSignedBeaconBlockHeader{
+			Version: DataVersionIzar,
+			Izar:    v.Izar.SignedHeader1,
 		}, nil
 	case DataVersionPQ:
 		if v.PQ == nil {
@@ -290,6 +306,15 @@ func (v *VersionedProposerSlashing) SignedHeader2() (*VersionedSignedBeaconBlock
 		return &VersionedSignedBeaconBlockHeader{
 			Version: DataVersionHeze,
 			Heze:    v.Heze.SignedHeader2,
+		}, nil
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar proposer slashing")
+		}
+
+		return &VersionedSignedBeaconBlockHeader{
+			Version: DataVersionIzar,
+			Izar:    v.Izar.SignedHeader2,
 		}, nil
 	case DataVersionPQ:
 		if v.PQ == nil {

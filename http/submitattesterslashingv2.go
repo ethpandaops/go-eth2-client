@@ -113,6 +113,10 @@ func unversionAttesterSlashing(slashing *spec.VersionedAttesterSlashing) (any, e
 		if slashing.Heze != nil {
 			unversionedSlashing = slashing.Heze
 		}
+	case spec.DataVersionIzar:
+		if slashing.Izar != nil {
+			unversionedSlashing = slashing.Izar
+		}
 	case spec.DataVersionPQ:
 		if slashing.PQ != nil {
 			unversionedSlashing = slashing.PQ

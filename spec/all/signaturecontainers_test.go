@@ -21,8 +21,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/pk910/dynamic-ssz/sszutils"
 	"github.com/stretchr/testify/require"
@@ -57,11 +57,11 @@ func TestSignatureContainerViews(t *testing.T) {
 			expected: version.DataVersionPhase0,
 		},
 		{
-			name:     "SignedBeaconBlockHeader/PQ",
+			name:     "SignedBeaconBlockHeader/Izar",
 			agnostic: &all.SignedBeaconBlockHeader{},
-			view:     &pq.SignedBeaconBlockHeader{Message: header, Signature: pq.XMSSSignature{0x01}},
+			view:     &izar.SignedBeaconBlockHeader{Message: header, Signature: izar.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.SignedBeaconBlockHeader).Version },
-			expected: version.DataVersionPQ,
+			expected: version.DataVersionIzar,
 		},
 		{
 			name:     "ProposerSlashing/Phase0",
@@ -74,14 +74,14 @@ func TestSignatureContainerViews(t *testing.T) {
 			expected: version.DataVersionPhase0,
 		},
 		{
-			name:     "ProposerSlashing/PQ",
+			name:     "ProposerSlashing/Izar",
 			agnostic: &all.ProposerSlashing{},
-			view: &pq.ProposerSlashing{
-				SignedHeader1: &pq.SignedBeaconBlockHeader{Message: header, Signature: pq.XMSSSignature{0x01}},
-				SignedHeader2: &pq.SignedBeaconBlockHeader{Message: header, Signature: pq.XMSSSignature{0x02}},
+			view: &izar.ProposerSlashing{
+				SignedHeader1: &izar.SignedBeaconBlockHeader{Message: header, Signature: izar.XMSSSignature{0x01}},
+				SignedHeader2: &izar.SignedBeaconBlockHeader{Message: header, Signature: izar.XMSSSignature{0x02}},
 			},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.ProposerSlashing).SignedHeader2.Version },
-			expected: version.DataVersionPQ,
+			expected: version.DataVersionIzar,
 		},
 		{
 			name:     "SingleAttestation/Electra",
@@ -91,11 +91,11 @@ func TestSignatureContainerViews(t *testing.T) {
 			expected: version.DataVersionElectra,
 		},
 		{
-			name:     "SingleAttestation/PQ",
+			name:     "SingleAttestation/Izar",
 			agnostic: &all.SingleAttestation{},
-			view:     &pq.SingleAttestation{CommitteeIndex: 3, AttesterIndex: 4, Data: data, Signature: pq.XMSSSignature{0x01}},
+			view:     &izar.SingleAttestation{CommitteeIndex: 3, AttesterIndex: 4, Data: data, Signature: izar.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.SingleAttestation).Version },
-			expected: version.DataVersionPQ,
+			expected: version.DataVersionIzar,
 		},
 		{
 			name:     "PayloadAttestationMessage/Gloas",
@@ -105,11 +105,11 @@ func TestSignatureContainerViews(t *testing.T) {
 			expected: version.DataVersionGloas,
 		},
 		{
-			name:     "PayloadAttestationMessage/PQ",
+			name:     "PayloadAttestationMessage/Izar",
 			agnostic: &all.PayloadAttestationMessage{},
-			view:     &pq.PayloadAttestationMessage{ValidatorIndex: 4, Data: payloadData, Signature: pq.XMSSSignature{0x01}},
+			view:     &izar.PayloadAttestationMessage{ValidatorIndex: 4, Data: payloadData, Signature: izar.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.PayloadAttestationMessage).Version },
-			expected: version.DataVersionPQ,
+			expected: version.DataVersionIzar,
 		},
 		{
 			name:     "SignedProposerPreferences/Gloas",
@@ -119,11 +119,11 @@ func TestSignatureContainerViews(t *testing.T) {
 			expected: version.DataVersionGloas,
 		},
 		{
-			name:     "SignedProposerPreferences/PQ",
+			name:     "SignedProposerPreferences/Izar",
 			agnostic: &all.SignedProposerPreferences{},
-			view:     &pq.SignedProposerPreferences{Message: preferences, Signature: pq.XMSSSignature{0x01}},
+			view:     &izar.SignedProposerPreferences{Message: preferences, Signature: izar.XMSSSignature{0x01}},
 			version:  func(a agnosticView) version.DataVersion { return a.(*all.SignedProposerPreferences).Version },
-			expected: version.DataVersionPQ,
+			expected: version.DataVersionIzar,
 		},
 	}
 
@@ -162,15 +162,15 @@ func TestSignatureContainerViews(t *testing.T) {
 
 func TestSignedBeaconBlockHeaderVersioned(t *testing.T) {
 	agnostic := &all.SignedBeaconBlockHeader{
-		Version:   version.DataVersionPQ,
+		Version:   version.DataVersionIzar,
 		Message:   &phase0.BeaconBlockHeader{Slot: 5},
-		Signature: pq.XMSSSignature{0x01},
+		Signature: izar.XMSSSignature{0x01},
 	}
 
 	versioned, err := agnostic.ToVersioned()
 	require.NoError(t, err)
-	require.Equal(t, version.DataVersionPQ, versioned.Version)
-	require.Equal(t, pq.XMSSSignature{0x01}, versioned.PQ.Signature)
+	require.Equal(t, version.DataVersionIzar, versioned.Version)
+	require.Equal(t, izar.XMSSSignature{0x01}, versioned.Izar.Signature)
 
 	roundTripped := &all.SignedBeaconBlockHeader{}
 	require.NoError(t, roundTripped.FromVersioned(versioned))
@@ -179,7 +179,7 @@ func TestSignedBeaconBlockHeaderVersioned(t *testing.T) {
 
 func TestPubKeyVersioned(t *testing.T) {
 	blsKey := phase0.BLSPubKey{0x01, 47: 0x02}
-	xmssKey := pq.XMSSPubKey{0x03, 31: 0x04}
+	xmssKey := izar.XMSSPubKey{0x03, 31: 0x04}
 
 	tests := []struct {
 		name      string
@@ -187,7 +187,7 @@ func TestPubKeyVersioned(t *testing.T) {
 		version   version.DataVersion
 	}{
 		{name: "BLS", versioned: &spec.VersionedPubKey{Version: spec.DataVersionGloas, BLS: &blsKey}, version: version.DataVersionGloas},
-		{name: "XMSS", versioned: &spec.VersionedPubKey{Version: spec.DataVersionPQ, XMSS: &xmssKey}, version: version.DataVersionPQ},
+		{name: "XMSS", versioned: &spec.VersionedPubKey{Version: spec.DataVersionIzar, XMSS: &xmssKey}, version: version.DataVersionIzar},
 	}
 
 	for _, test := range tests {
