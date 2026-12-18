@@ -104,4 +104,33 @@ func TestPQSignedBeaconBlockView(t *testing.T) {
 	jsonRoot, err := ds.HashTreeRoot(fromJSON.Message)
 	require.NoError(t, err)
 	require.Equal(t, root, jsonRoot)
+
+	// The versioned conversion fills the PQ arm, for a container pq-orbit
+	// changes and for one it shares with Izar.
+	versioned, err := union.ToVersioned()
+	require.NoError(t, err)
+	require.Equal(t, version.DataVersionPQ, versioned.Version)
+	require.NotNil(t, versioned.PQ)
+	require.Nil(t, versioned.Izar)
+
+	roundTripped := &all.SignedBeaconBlock{}
+	require.NoError(t, roundTripped.FromVersioned(versioned))
+
+	roundTrippedRoot, err := ds.HashTreeRoot(roundTripped.Message)
+	require.NoError(t, err)
+	require.Equal(t, root, roundTrippedRoot)
+
+	validator := &all.Validator{Version: version.DataVersionPQ, ValidatorVersion: 1, EffectiveBalance: 32000000000}
+	versionedValidator, err := validator.ToVersioned()
+	require.NoError(t, err)
+	require.NotNil(t, versionedValidator.PQ)
+	require.Nil(t, versionedValidator.Izar)
+
+	_, err = versionedValidator.PublicKey()
+	require.NoError(t, err)
+
+	roundTrippedValidator := &all.Validator{}
+	require.NoError(t, roundTrippedValidator.FromVersioned(versionedValidator))
+	require.Equal(t, version.DataVersionPQ, roundTrippedValidator.Version)
+	require.Equal(t, uint8(1), roundTrippedValidator.ValidatorVersion)
 }
