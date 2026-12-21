@@ -17,8 +17,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/ethpandaops/go-eth2-client/spec/izar"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )

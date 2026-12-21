@@ -15,8 +15,8 @@ package pq
 
 import (
 	"fmt"
-	"github.com/ethpandaops/go-eth2-client/spec/izar"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/goccy/go-yaml"
 )
 
