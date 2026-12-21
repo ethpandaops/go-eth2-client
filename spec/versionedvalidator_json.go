@@ -19,8 +19,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // validatorIdentificationJSON contains fields that identify the fork of the validator.
@@ -85,12 +85,12 @@ func (v *VersionedValidator) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Heze)
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq validator")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar validator")
 		}
 
-		return json.Marshal(v.PQ)
+		return json.Marshal(v.Izar)
 	default:
 		return nil, fmt.Errorf("unsupported validator version %s", v.Version)
 	}
@@ -112,13 +112,13 @@ func (v *VersionedValidator) UnmarshalJSON(input []byte) error {
 	v.Fulu = nil
 	v.Gloas = nil
 	v.Heze = nil
-	v.PQ = nil
+	v.Izar = nil
 
-	if len(strings.TrimPrefix(id.PublicKey, "0x")) == 2*pq.XMSSPubKeySize {
-		v.Version = DataVersionPQ
-		v.PQ = &pq.Validator{}
+	if len(strings.TrimPrefix(id.PublicKey, "0x")) == 2*izar.XMSSPubKeySize {
+		v.Version = DataVersionIzar
+		v.Izar = &izar.Validator{}
 
-		return json.Unmarshal(input, v.PQ)
+		return json.Unmarshal(input, v.Izar)
 	}
 
 	v.Version = DataVersionPhase0

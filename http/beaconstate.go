@@ -30,8 +30,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/fulu"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	dynssz "github.com/pk910/dynamic-ssz"
 )
 
@@ -194,16 +194,16 @@ func (s *Service) beaconStateFromSSZ(ctx context.Context, res *httpResponse) (*a
 		if err != nil {
 			return nil, errors.Join(errors.New("failed to decode heze beacon state"), err)
 		}
-	case spec.DataVersionPQ:
-		response.Data.PQ = &pq.BeaconState{}
+	case spec.DataVersionIzar:
+		response.Data.Izar = &izar.BeaconState{}
 		if s.customSpecSupport {
-			err = dynSSZ.UnmarshalSSZ(response.Data.PQ, res.body)
+			err = dynSSZ.UnmarshalSSZ(response.Data.Izar, res.body)
 		} else {
-			err = response.Data.PQ.UnmarshalSSZ(res.body)
+			err = response.Data.Izar.UnmarshalSSZ(res.body)
 		}
 
 		if err != nil {
-			return nil, errors.Join(errors.New("failed to decode pq beacon state"), err)
+			return nil, errors.Join(errors.New("failed to decode izar beacon state"), err)
 		}
 	default:
 		return nil, fmt.Errorf("unhandled state version %s", res.consensusVersion)
@@ -240,8 +240,8 @@ func (*Service) beaconStateFromJSON(res *httpResponse) (*api.Response[*spec.Vers
 		response.Data.Gloas, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &gloas.BeaconState{})
 	case spec.DataVersionHeze:
 		response.Data.Heze, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &heze.BeaconState{})
-	case spec.DataVersionPQ:
-		response.Data.PQ, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &pq.BeaconState{})
+	case spec.DataVersionIzar:
+		response.Data.Izar, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &izar.BeaconState{})
 	default:
 		err = fmt.Errorf("unsupported version %s", res.consensusVersion)
 	}

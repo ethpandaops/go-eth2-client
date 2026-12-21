@@ -27,8 +27,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/fulu"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -89,9 +89,8 @@ type BeaconState struct {
 	PTCWindow                     [][]phase0.ValidatorIndex
 	ValidatorPQRegistrations      []*heze.ValidatorPQRegistration
 	BuilderPQRegistrations        []*heze.BuilderPQRegistration
-	ValidatorPreregistrations     []*pq.ValidatorPreregistration
-	BuilderPreregistrations       []*pq.BuilderPreregistration
-	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex
+	ValidatorPreregistrations     []*izar.ValidatorPreregistration
+	BuilderPreregistrations       []*izar.BuilderPreregistration
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -116,8 +115,8 @@ func (b *BeaconState) viewType() (any, error) {
 		return (*gloas.BeaconState)(nil), nil
 	case version.DataVersionHeze:
 		return (*heze.BeaconState)(nil), nil
-	case version.DataVersionPQ:
-		return (*pq.BeaconState)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.BeaconState)(nil), nil
 	default:
 		return nil, fmt.Errorf("BeaconState: unsupported version %d", b.Version)
 	}
@@ -261,8 +260,8 @@ func beaconStateVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.BeaconState:
 		return version.DataVersionHeze, nil
-	case *pq.BeaconState:
-		return version.DataVersionPQ, nil
+	case *izar.BeaconState:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("BeaconState: unsupported view type %T", view)
 	}

@@ -19,7 +19,7 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // versionedSignedProposerPreferencesJSON is the spec representation of the struct.
@@ -51,12 +51,12 @@ func (v *VersionedSignedProposerPreferences) MarshalJSON() ([]byte, error) {
 		}
 
 		data = v.Heze
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq signed proposer preferences")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar signed proposer preferences")
 		}
 
-		data = v.PQ
+		data = v.Izar
 	default:
 		return nil, fmt.Errorf("unsupported signed proposer preferences version %s", v.Version)
 	}
@@ -93,7 +93,7 @@ func (v *VersionedSignedProposerPreferences) UnmarshalJSON(input []byte) error {
 	}
 
 	if id.Message != nil && isXMSSSignatureJSON(id.Signature) {
-		version = DataVersionPQ
+		version = DataVersionIzar
 	}
 
 	if version == DataVersionUnknown {
@@ -107,7 +107,7 @@ func (v *VersionedSignedProposerPreferences) UnmarshalJSON(input []byte) error {
 	v.Version = version
 	v.Gloas = nil
 	v.Heze = nil
-	v.PQ = nil
+	v.Izar = nil
 
 	switch version {
 	case DataVersionGloas:
@@ -118,10 +118,10 @@ func (v *VersionedSignedProposerPreferences) UnmarshalJSON(input []byte) error {
 		v.Heze = &gloas.SignedProposerPreferences{}
 
 		return json.Unmarshal(data, v.Heze)
-	case DataVersionPQ:
-		v.PQ = &pq.SignedProposerPreferences{}
+	case DataVersionIzar:
+		v.Izar = &izar.SignedProposerPreferences{}
 
-		return json.Unmarshal(data, v.PQ)
+		return json.Unmarshal(data, v.Izar)
 	default:
 		return fmt.Errorf("unsupported signed proposer preferences version %s", version)
 	}

@@ -18,8 +18,8 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedSingleAttestation contains a versioned single attestation.
@@ -29,12 +29,12 @@ type VersionedSingleAttestation struct {
 	Fulu    *electra.SingleAttestation
 	Gloas   *electra.SingleAttestation
 	Heze    *electra.SingleAttestation
-	PQ      *pq.SingleAttestation
+	Izar    *izar.SingleAttestation
 }
 
 // IsEmpty returns true if no fork-specific single attestation is populated.
 func (v *VersionedSingleAttestation) IsEmpty() bool {
-	return v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil
 }
 
 // String returns a string version of the structure.
@@ -67,12 +67,12 @@ func (v *VersionedSingleAttestation) String() string {
 		}
 
 		return v.Heze.String()
-	case DataVersionPQ:
-		if v.PQ == nil {
+	case DataVersionIzar:
+		if v.Izar == nil {
 			return ""
 		}
 
-		return v.PQ.String()
+		return v.Izar.String()
 	default:
 		return "unknown version"
 	}
@@ -108,12 +108,12 @@ func (v *VersionedSingleAttestation) CommitteeIndex() (phase0.CommitteeIndex, er
 		}
 
 		return v.Heze.CommitteeIndex, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq single attestation")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar single attestation")
 		}
 
-		return v.PQ.CommitteeIndex, nil
+		return v.Izar.CommitteeIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -149,12 +149,12 @@ func (v *VersionedSingleAttestation) AttesterIndex() (phase0.ValidatorIndex, err
 		}
 
 		return v.Heze.AttesterIndex, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq single attestation")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar single attestation")
 		}
 
-		return v.PQ.AttesterIndex, nil
+		return v.Izar.AttesterIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -190,12 +190,12 @@ func (v *VersionedSingleAttestation) Data() (*phase0.AttestationData, error) {
 		}
 
 		return v.Heze.Data, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq single attestation")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar single attestation")
 		}
 
-		return v.PQ.Data, nil
+		return v.Izar.Data, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -231,32 +231,32 @@ func (v *VersionedSingleAttestation) Signature() (phase0.BLSSignature, error) {
 		}
 
 		return v.Heze.Signature, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.BLSSignature{}, errors.New("no pq single attestation")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.BLSSignature{}, errors.New("no izar single attestation")
 		}
 
-		return phase0.BLSSignature{}, errors.New("pq single attestations carry an XMSS signature")
+		return phase0.BLSSignature{}, errors.New("izar single attestations carry an XMSS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
 }
 
 // XMSSSignature returns the XMSS signature of the single attestation.
-func (v *VersionedSingleAttestation) XMSSSignature() (pq.XMSSSignature, error) {
+func (v *VersionedSingleAttestation) XMSSSignature() (izar.XMSSSignature, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella,
 		DataVersionDeneb:
-		return pq.XMSSSignature{}, fmt.Errorf("no single attestation in %s", v.Version)
+		return izar.XMSSSignature{}, fmt.Errorf("no single attestation in %s", v.Version)
 	case DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return pq.XMSSSignature{}, fmt.Errorf("no xmss signature in %s", v.Version)
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return pq.XMSSSignature{}, errors.New("no pq single attestation")
+		return izar.XMSSSignature{}, fmt.Errorf("no xmss signature in %s", v.Version)
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return izar.XMSSSignature{}, errors.New("no izar single attestation")
 		}
 
-		return v.PQ.Signature, nil
+		return v.Izar.Signature, nil
 	default:
-		return pq.XMSSSignature{}, errors.New("unknown version")
+		return izar.XMSSSignature{}, errors.New("unknown version")
 	}
 }

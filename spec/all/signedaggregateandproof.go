@@ -21,7 +21,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -31,7 +30,7 @@ import (
 type SignedAggregateAndProof struct {
 	Version   version.DataVersion
 	Message   *AggregateAndProof
-	Signature pq.XMSSSignature
+	Signature phase0.BLSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -50,8 +49,6 @@ func (s *SignedAggregateAndProof) viewType() (any, error) {
 	case version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*gloas.SignedAggregateAndProof)(nil), nil
-	case version.DataVersionPQ:
-		return (*pq.SignedAggregateAndProof)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedAggregateAndProof: unsupported version %d", s.Version)
 	}
@@ -168,8 +165,6 @@ func signedAggregateAndProofVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.SignedAggregateAndProof:
 		return version.DataVersionGloas, nil
-	case *pq.SignedAggregateAndProof:
-		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedAggregateAndProof: unsupported view type %T", view)
 	}

@@ -18,8 +18,8 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedExecutionPayloadEnvelope contains a versioned execution payload
@@ -29,12 +29,12 @@ type VersionedExecutionPayloadEnvelope struct {
 	Version DataVersion
 	Gloas   *gloas.ExecutionPayloadEnvelope
 	Heze    *heze.ExecutionPayloadEnvelope
-	PQ      *pq.ExecutionPayloadEnvelope
+	Izar    *izar.ExecutionPayloadEnvelope
 }
 
 // IsEmpty returns true if no fork-specific envelope is populated.
 func (v *VersionedExecutionPayloadEnvelope) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.PQ == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil
 }
 
 // String returns a string version of the structure.
@@ -55,12 +55,12 @@ func (v *VersionedExecutionPayloadEnvelope) String() string {
 		}
 
 		return v.Heze.String()
-	case DataVersionPQ:
-		if v.PQ == nil {
+	case DataVersionIzar:
+		if v.Izar == nil {
 			return ""
 		}
 
-		return v.PQ.String()
+		return v.Izar.String()
 	default:
 		return "unknown version"
 	}
@@ -95,12 +95,12 @@ func (v *VersionedExecutionPayloadEnvelope) Payload() (*gloas.ExecutionPayload, 
 		}
 
 		return v.Heze.Payload, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution payload envelope")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution payload envelope")
 		}
 
-		return v.PQ.Payload, nil
+		return v.Izar.Payload, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -141,14 +141,14 @@ func (v *VersionedExecutionPayloadEnvelope) ExecutionRequests() (*VersionedExecu
 			Version: DataVersionHeze,
 			Heze:    v.Heze.ExecutionRequests,
 		}, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq execution payload envelope")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar execution payload envelope")
 		}
 
 		return &VersionedExecutionRequests{
-			Version: DataVersionPQ,
-			PQ:      v.PQ.ExecutionRequests,
+			Version: DataVersionIzar,
+			Izar:    v.Izar.ExecutionRequests,
 		}, nil
 	default:
 		return nil, errors.New("unknown version")
@@ -184,12 +184,12 @@ func (v *VersionedExecutionPayloadEnvelope) BuilderIndex() (gloas.BuilderIndex, 
 		}
 
 		return v.Heze.BuilderIndex, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return 0, errors.New("no pq execution payload envelope")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar execution payload envelope")
 		}
 
-		return v.PQ.BuilderIndex, nil
+		return v.Izar.BuilderIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -224,12 +224,12 @@ func (v *VersionedExecutionPayloadEnvelope) BeaconBlockRoot() (phase0.Root, erro
 		}
 
 		return v.Heze.BeaconBlockRoot, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no pq execution payload envelope")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar execution payload envelope")
 		}
 
-		return v.PQ.BeaconBlockRoot, nil
+		return v.Izar.BeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}
@@ -264,12 +264,12 @@ func (v *VersionedExecutionPayloadEnvelope) ParentBeaconBlockRoot() (phase0.Root
 		}
 
 		return v.Heze.ParentBeaconBlockRoot, nil
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return phase0.Root{}, errors.New("no pq execution payload envelope")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return phase0.Root{}, errors.New("no izar execution payload envelope")
 		}
 
-		return v.PQ.ParentBeaconBlockRoot, nil
+		return v.Izar.ParentBeaconBlockRoot, nil
 	default:
 		return phase0.Root{}, errors.New("unknown version")
 	}

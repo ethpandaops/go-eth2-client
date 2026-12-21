@@ -24,7 +24,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
-	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
+	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
 	apiv2 "github.com/ethpandaops/go-eth2-client/api/v2"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
@@ -87,13 +87,13 @@ func (s *Service) SubmitExecutionPayloadEnvelope(ctx context.Context,
 			KZGProofs:                      kzgProofs,
 			Blobs:                          blobs,
 		}
-	case spec.DataVersionPQ:
-		if versioned.PQ == nil {
-			return errors.Join(errors.New("no pq envelope supplied"), client.ErrInvalidOptions)
+	case spec.DataVersionIzar:
+		if versioned.Izar == nil {
+			return errors.Join(errors.New("no izar envelope supplied"), client.ErrInvalidOptions)
 		}
 
-		contents = &apiv1pq.SignedExecutionPayloadEnvelopeContents{
-			SignedExecutionPayloadEnvelope: versioned.PQ,
+		contents = &apiv1izar.SignedExecutionPayloadEnvelopeContents{
+			SignedExecutionPayloadEnvelope: versioned.Izar,
 			KZGProofs:                      kzgProofs,
 			Blobs:                          blobs,
 		}

@@ -19,7 +19,7 @@ import (
 	"fmt"
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // versionedPayloadAttestationMessageJSON is the spec representation of the struct.
@@ -51,12 +51,12 @@ func (v *VersionedPayloadAttestationMessage) MarshalJSON() ([]byte, error) {
 		}
 
 		data = v.Heze
-	case DataVersionPQ:
-		if v.PQ == nil {
-			return nil, errors.New("no pq payload attestation message")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar payload attestation message")
 		}
 
-		data = v.PQ
+		data = v.Izar
 	default:
 		return nil, fmt.Errorf("unsupported payload attestation message version %s", v.Version)
 	}
@@ -93,7 +93,7 @@ func (v *VersionedPayloadAttestationMessage) UnmarshalJSON(input []byte) error {
 	}
 
 	if id.ValidatorIndex != nil && isXMSSSignatureJSON(id.Signature) {
-		version = DataVersionPQ
+		version = DataVersionIzar
 	}
 
 	if version == DataVersionUnknown {
@@ -107,7 +107,7 @@ func (v *VersionedPayloadAttestationMessage) UnmarshalJSON(input []byte) error {
 	v.Version = version
 	v.Gloas = nil
 	v.Heze = nil
-	v.PQ = nil
+	v.Izar = nil
 
 	switch version {
 	case DataVersionGloas:
@@ -118,10 +118,10 @@ func (v *VersionedPayloadAttestationMessage) UnmarshalJSON(input []byte) error {
 		v.Heze = &gloas.PayloadAttestationMessage{}
 
 		return json.Unmarshal(data, v.Heze)
-	case DataVersionPQ:
-		v.PQ = &pq.PayloadAttestationMessage{}
+	case DataVersionIzar:
+		v.Izar = &izar.PayloadAttestationMessage{}
 
-		return json.Unmarshal(data, v.PQ)
+		return json.Unmarshal(data, v.Izar)
 	default:
 		return fmt.Errorf("unsupported payload attestation message version %s", version)
 	}

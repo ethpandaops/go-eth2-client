@@ -20,8 +20,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -52,8 +52,8 @@ func (s *Builder) viewType() (any, error) {
 	case version.DataVersionGloas,
 		version.DataVersionHeze:
 		return (*gloas.Builder)(nil), nil
-	case version.DataVersionPQ:
-		return (*pq.Builder)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.Builder)(nil), nil
 	default:
 		return nil, fmt.Errorf("Builder: unsupported version %d", s.Version)
 	}
@@ -162,8 +162,8 @@ func builderVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *gloas.Builder:
 		return version.DataVersionGloas, nil
-	case *pq.Builder:
-		return version.DataVersionPQ, nil
+	case *izar.Builder:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("Builder: unsupported view type %T", view)
 	}

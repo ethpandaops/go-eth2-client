@@ -26,8 +26,8 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
-	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"go.opentelemetry.io/otel"
 )
 
@@ -137,8 +137,8 @@ func (s *Service) executionPayloadEnvelopeFromResponse(ctx context.Context,
 		data.Gloas, metadata, err = decodeExecutionPayloadEnvelope[gloas.ExecutionPayloadEnvelope](ctx, s, res)
 	case spec.DataVersionHeze:
 		data.Heze, metadata, err = decodeExecutionPayloadEnvelope[heze.ExecutionPayloadEnvelope](ctx, s, res)
-	case spec.DataVersionPQ:
-		data.PQ, metadata, err = decodeExecutionPayloadEnvelope[pq.ExecutionPayloadEnvelope](ctx, s, res)
+	case spec.DataVersionIzar:
+		data.Izar, metadata, err = decodeExecutionPayloadEnvelope[izar.ExecutionPayloadEnvelope](ctx, s, res)
 	default:
 		return nil, fmt.Errorf("execution payload envelope not available for version %s", res.consensusVersion)
 	}

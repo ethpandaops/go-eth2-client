@@ -50,4 +50,4 @@ types:
     views:
       - ../gloas.SignedExecutionPayloadEnvelopeContents
       - ../heze.SignedExecutionPayloadEnvelopeContents
-      - ../pq.SignedExecutionPayloadEnvelopeContents
+      - ../izar.SignedExecutionPayloadEnvelopeContents
