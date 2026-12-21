@@ -54,6 +54,8 @@ func (s *Builder) viewType() (any, error) {
 		return (*gloas.Builder)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.Builder)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.Builder)(nil), nil
 	default:
 		return nil, fmt.Errorf("Builder: unsupported version %d", s.Version)
 	}

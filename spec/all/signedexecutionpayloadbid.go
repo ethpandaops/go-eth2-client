@@ -40,6 +40,8 @@ func (s *SignedExecutionPayloadBid) viewType() (any, error) {
 		return (*gloas.SignedExecutionPayloadBid)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.SignedExecutionPayloadBid)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.SignedExecutionPayloadBid)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedExecutionPayloadBid: unsupported version %d", s.Version)
 	}

@@ -21,12 +21,14 @@ import (
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
+	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // VersionedEPBSProposal contains a versioned ePBS block proposal, as produced by
@@ -48,8 +50,10 @@ type VersionedEPBSProposal struct {
 	HezeContents *apiv1heze.BlockContents
 	// Izar is the proposal when the execution payload is not included.
 	Izar *izar.BeaconBlock
+	PQ   *pq.BeaconBlock
 	// IzarContents is the proposal when the execution payload is included.
 	IzarContents *apiv1izar.BlockContents
+	PQContents   *apiv1pq.BlockContents
 	// BeaconBlockBodyRoot is the hash tree root of the proposal's beacon block
 	// body, calculated with the codec that decoded the proposal -- the one
 	// aware of whatever preset the connected node actually runs.  The
@@ -251,7 +255,7 @@ func (v *VersionedEPBSProposal) Value() *big.Int {
 // IsEmpty returns true if no proposal is populated.
 func (v *VersionedEPBSProposal) IsEmpty() bool {
 	return v.Gloas == nil && v.GloasContents == nil && v.Heze == nil && v.HezeContents == nil &&
-		v.Izar == nil && v.IzarContents == nil
+		v.Izar == nil && v.IzarContents == nil && v.PQ == nil && v.PQContents == nil
 }
 
 // String returns a string version of the structure.
@@ -303,6 +307,20 @@ func (v *VersionedEPBSProposal) String() string {
 		}
 
 		return v.Izar.String()
+	case spec.DataVersionPQ:
+		if v.ExecutionPayloadIncluded {
+			if v.PQContents == nil {
+				return ""
+			}
+
+			return v.PQContents.String()
+		}
+
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}
@@ -463,6 +481,39 @@ func (v *VersionedEPBSProposal) block() (*epbsProposalBlock, error) {
 		}
 
 		return res, nil
+	case spec.DataVersionPQ:
+		block := v.PQ
+		if v.ExecutionPayloadIncluded {
+			if v.PQContents == nil {
+				return nil, errors.New("no pq block contents")
+			}
+
+			block = v.PQContents.Block
+		}
+
+		if block == nil {
+			return nil, errors.New("no pq beacon block")
+		}
+
+		res := &epbsProposalBlock{
+			slot:          block.Slot,
+			proposerIndex: block.ProposerIndex,
+			parentRoot:    block.ParentRoot,
+			stateRoot:     block.StateRoot,
+		}
+		if block.Body != nil {
+			res.vrfReveal = &block.Body.VRFReveal
+			res.bid = &spec.VersionedSignedExecutionPayloadBid{
+				Version: spec.DataVersionPQ,
+				PQ:      block.Body.SignedExecutionPayloadBid,
+			}
+			res.parentExecutionRequests = &spec.VersionedExecutionRequests{
+				Version: spec.DataVersionPQ,
+				PQ:      block.Body.ParentExecutionRequests,
+			}
+		}
+
+		return res, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -526,6 +577,23 @@ func (v *VersionedEPBSProposal) contents() (*epbsProposalContents, error) {
 			},
 			kzgProofs: v.IzarContents.KZGProofs,
 			blobs:     v.IzarContents.Blobs,
+		}, nil
+	case spec.DataVersionPQ:
+		if !v.ExecutionPayloadIncluded {
+			return nil, errors.New("no block contents; the execution payload was not included")
+		}
+
+		if v.PQContents == nil {
+			return nil, errors.New("no pq block contents")
+		}
+
+		return &epbsProposalContents{
+			envelope: &spec.VersionedExecutionPayloadEnvelope{
+				Version: spec.DataVersionPQ,
+				PQ:      v.PQContents.ExecutionPayloadEnvelope,
+			},
+			kzgProofs: v.PQContents.KZGProofs,
+			blobs:     v.PQContents.Blobs,
 		}, nil
 	default:
 		return nil, ErrUnsupportedVersion

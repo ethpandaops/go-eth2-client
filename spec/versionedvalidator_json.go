@@ -91,6 +91,12 @@ func (v *VersionedValidator) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Izar)
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq validator")
+		}
+
+		return json.Marshal(v.PQ)
 	default:
 		return nil, fmt.Errorf("unsupported validator version %s", v.Version)
 	}
@@ -113,6 +119,7 @@ func (v *VersionedValidator) UnmarshalJSON(input []byte) error {
 	v.Gloas = nil
 	v.Heze = nil
 	v.Izar = nil
+	v.PQ = nil
 
 	if len(strings.TrimPrefix(id.PublicKey, "0x")) == 2*izar.XMSSPubKeySize {
 		v.Version = DataVersionIzar

@@ -44,6 +44,8 @@ const (
 	DataVersionHeze
 	// DataVersionIzar is data applicable for the Izar release of the beacon chain.
 	DataVersionIzar
+	// DataVersionPQ is data applicable for the post-quantum (pq-orbit) fork of the beacon chain, built on Izar.
+	DataVersionPQ
 )
 
 var dataVersionStrings = [...]string{
@@ -58,6 +60,7 @@ var dataVersionStrings = [...]string{
 	"gloas",
 	"heze",
 	"izar",
+	"pq",
 }
 
 var dataVersionMap = map[string]DataVersion{
@@ -71,6 +74,7 @@ var dataVersionMap = map[string]DataVersion{
 	`"gloas"`:     DataVersionGloas,
 	`"heze"`:      DataVersionHeze,
 	`"izar"`:      DataVersionIzar,
+	`"pq"`:        DataVersionPQ,
 }
 
 // MarshalJSON implements json.Marshaler.

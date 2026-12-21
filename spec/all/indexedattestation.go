@@ -22,6 +22,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -34,6 +35,7 @@ type IndexedAttestation struct {
 	AttestingIndices []uint64
 	Data             *phase0.AttestationData
 	Signature        phase0.BLSSignature
+	Signatures       []izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -54,6 +56,8 @@ func (i *IndexedAttestation) viewType() (any, error) {
 		return (*gloas.IndexedAttestation)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.IndexedAttestation)(nil), nil
+	case version.DataVersionPQ:
+		return (*pq.IndexedAttestation)(nil), nil
 	default:
 		return nil, fmt.Errorf("IndexedAttestation: unsupported version %d", i.Version)
 	}
@@ -169,6 +173,8 @@ func indexedAttestationVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *izar.IndexedAttestation:
 		return version.DataVersionIzar, nil
+	case *pq.IndexedAttestation:
+		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("IndexedAttestation: unsupported view type %T", view)
 	}

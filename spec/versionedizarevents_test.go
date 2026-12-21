@@ -23,6 +23,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/stretchr/testify/require"
 )
 
@@ -113,6 +114,14 @@ func TestVersionedAttesterSlashingJSON(t *testing.T) {
 			},
 			version: spec.DataVersionIzar,
 		},
+		{
+			name: "PQ",
+			input: &pq.AttesterSlashing{
+				Attestation1: &pq.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData(), Signatures: []izar.XMSSSignature{{0x01}}},
+				Attestation2: &pq.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData(), Signatures: []izar.XMSSSignature{{0x02}}},
+			},
+			version: spec.DataVersionPQ,
+		},
 	}
 
 	for _, test := range tests {
@@ -130,6 +139,12 @@ func TestVersionedAttesterSlashingJSON(t *testing.T) {
 			indices, err := attestation.AttestingIndices()
 			require.NoError(t, err)
 			require.Equal(t, []uint64{1}, indices)
+
+			if test.version == spec.DataVersionPQ {
+				signatures, err := attestation.XMSSSignatures()
+				require.NoError(t, err)
+				require.Equal(t, []izar.XMSSSignature{{0x01}}, signatures)
+			}
 
 			output, err := json.Marshal(slashing)
 			require.NoError(t, err)

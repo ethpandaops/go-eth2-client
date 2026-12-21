@@ -60,6 +60,12 @@ func (v *VersionedSingleAttestation) MarshalJSON() ([]byte, error) {
 		}
 
 		return json.Marshal(v.Izar)
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq single attestation")
+		}
+
+		return json.Marshal(v.PQ)
 	default:
 		return nil, fmt.Errorf("unsupported single attestation version %s", v.Version)
 	}
@@ -77,6 +83,7 @@ func (v *VersionedSingleAttestation) UnmarshalJSON(input []byte) error {
 	v.Gloas = nil
 	v.Heze = nil
 	v.Izar = nil
+	v.PQ = nil
 
 	if isXMSSSignatureJSON(id.Signature) {
 		v.Version = DataVersionIzar

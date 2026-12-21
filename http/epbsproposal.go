@@ -30,11 +30,13 @@ import (
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
 	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
+	apiv1pq "github.com/ethpandaops/go-eth2-client/api/v1/pq"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"go.opentelemetry.io/otel"
 )
@@ -166,6 +168,10 @@ func epbsProposalVersionFromSpec(specData map[string]any, slot phase0.Slot) spec
 
 	epoch := uint64(slot) / slotsPerEpoch
 
+	if pqForkEpoch, ok := specData["PQ_FORK_EPOCH"].(uint64); ok && epoch >= pqForkEpoch {
+		return spec.DataVersionPQ
+	}
+
 	if izarForkEpoch, ok := specData["IZAR_FORK_EPOCH"].(uint64); ok && epoch >= izarForkEpoch {
 		return spec.DataVersionIzar
 	}
@@ -208,7 +214,7 @@ func (s *Service) assertEPBSProposalMatchesRequest(proposal *api.VersionedEPBSPr
 		return nil
 	}
 
-	if proposal.Version == spec.DataVersionIzar {
+	if proposal.Version == spec.DataVersionIzar || proposal.Version == spec.DataVersionPQ {
 		return assertEPBSProposalVRFRevealMatchesRequest(proposal, opts)
 	}
 
@@ -502,7 +508,7 @@ func (s *Service) epbsProposalFromResponse(ctx context.Context,
 	error,
 ) {
 	if res.consensusVersion != spec.DataVersionGloas && res.consensusVersion != spec.DataVersionHeze &&
-		res.consensusVersion != spec.DataVersionIzar {
+		res.consensusVersion != spec.DataVersionIzar && res.consensusVersion != spec.DataVersionPQ {
 		return nil, fmt.Errorf("epbs proposal not available for version %s", res.consensusVersion)
 	}
 
@@ -795,6 +801,12 @@ func epbsEnvelopeExecutionRequests(envelope *spec.VersionedExecutionPayloadEnvel
 		}
 
 		return envelope.Izar.ExecutionRequests
+	case spec.DataVersionPQ:
+		if envelope.PQ == nil || envelope.PQ.ExecutionRequests == nil {
+			return nil
+		}
+
+		return envelope.PQ.ExecutionRequests
 	default:
 		return nil
 	}
@@ -803,6 +815,18 @@ func epbsEnvelopeExecutionRequests(envelope *spec.VersionedExecutionPayloadEnvel
 // newEPBSProposalData allocates and returns the proposal's container for its
 // version and payload inclusion.
 func newEPBSProposalData(proposal *api.VersionedEPBSProposal) any {
+	if proposal.Version == spec.DataVersionPQ {
+		if proposal.ExecutionPayloadIncluded {
+			proposal.PQContents = &apiv1pq.BlockContents{}
+
+			return proposal.PQContents
+		}
+
+		proposal.PQ = &pq.BeaconBlock{}
+
+		return proposal.PQ
+	}
+
 	if proposal.Version == spec.DataVersionIzar {
 		if proposal.ExecutionPayloadIncluded {
 			proposal.IzarContents = &apiv1izar.BlockContents{}
@@ -874,6 +898,17 @@ func epbsProposalBody(proposal *api.VersionedEPBSProposal) any {
 		}
 
 		return block.Body
+	case spec.DataVersionPQ:
+		block := proposal.PQ
+		if proposal.ExecutionPayloadIncluded && proposal.PQContents != nil {
+			block = proposal.PQContents.Block
+		}
+
+		if block == nil || block.Body == nil {
+			return nil
+		}
+
+		return block.Body
 	default:
 		return nil
 	}
@@ -937,6 +972,22 @@ func epbsProposalBid(proposal *api.VersionedEPBSProposal) (*epbsProposalBidView,
 		}
 
 		bid := signedBid.Izar.Message
+
+		return &epbsProposalBidView{
+			builderIndex:     bid.BuilderIndex,
+			value:            bid.Value,
+			executionPayment: bid.ExecutionPayment,
+			blockHash:        bid.BlockHash,
+			parentBlockRoot:  bid.ParentBlockRoot,
+
+			executionRequestsRoot: bid.ExecutionRequestsRoot,
+		}, nil
+	case spec.DataVersionPQ:
+		if signedBid.PQ == nil || signedBid.PQ.Message == nil {
+			return nil, errNoBid
+		}
+
+		bid := signedBid.PQ.Message
 
 		return &epbsProposalBidView{
 			builderIndex:     bid.BuilderIndex,

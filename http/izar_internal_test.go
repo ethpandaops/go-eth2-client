@@ -106,11 +106,17 @@ func TestEPBSProposalVersionFromSpec(t *testing.T) {
 		"SLOTS_PER_EPOCH": uint64(32),
 		"HEZE_FORK_EPOCH": uint64(2),
 		"IZAR_FORK_EPOCH": uint64(4),
+		"PQ_FORK_EPOCH":   uint64(6),
 	}
 
 	require.Equal(t, spec.DataVersionGloas, epbsProposalVersionFromSpec(specData, 32))
 	require.Equal(t, spec.DataVersionHeze, epbsProposalVersionFromSpec(specData, 64))
 	require.Equal(t, spec.DataVersionIzar, epbsProposalVersionFromSpec(specData, 128))
+	require.Equal(t, spec.DataVersionPQ, epbsProposalVersionFromSpec(specData, 192))
+
+	// A devnet that upgrades Heze to PQ through Izar activates both at the same epoch.
+	specData["PQ_FORK_EPOCH"] = uint64(4)
+	require.Equal(t, spec.DataVersionPQ, epbsProposalVersionFromSpec(specData, 128))
 }
 
 func TestIzarEPBSProposalFromResponse(t *testing.T) {

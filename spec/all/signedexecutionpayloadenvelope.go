@@ -44,6 +44,8 @@ func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
 		return (*heze.SignedExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.SignedExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.SignedExecutionPayloadEnvelope)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedExecutionPayloadEnvelope: unsupported version %d", s.Version)
 	}

@@ -55,6 +55,8 @@ func (s *ProposerSlashing) viewType() (any, error) {
 		return (*phase0.ProposerSlashing)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.ProposerSlashing)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.ProposerSlashing)(nil), nil
 	default:
 		return nil, fmt.Errorf("ProposerSlashing: unsupported version %d", s.Version)
 	}

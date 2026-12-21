@@ -48,6 +48,8 @@ func (s *SignedProposerPreferences) viewType() (any, error) {
 		return (*gloas.SignedProposerPreferences)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.SignedProposerPreferences)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.SignedProposerPreferences)(nil), nil
 	default:
 		return nil, fmt.Errorf("SignedProposerPreferences: unsupported version %d", s.Version)
 	}

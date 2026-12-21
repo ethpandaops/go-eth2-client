@@ -28,6 +28,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 )
 
 // AttestationPool obtains the attestation pool for the given options.
@@ -153,6 +154,13 @@ func (*Service) attestationPoolFromJSON(_ context.Context,
 		for i := range decoded {
 			data[i] = &spec.VersionedAttestation{Version: spec.DataVersionIzar, Izar: decoded[i]}
 		}
+	case spec.DataVersionPQ:
+		var decoded []*pq.Attestation
+		decoded, metadata, err = decodeJSONResponse(bytes.NewReader(httpResponse.body), decoded)
+		data = make([]*spec.VersionedAttestation, len(decoded))
+		for i := range decoded {
+			data[i] = &spec.VersionedAttestation{Version: spec.DataVersionPQ, PQ: decoded[i]}
+		}
 	default:
 		return nil, fmt.Errorf("unsupported attestation version %s", httpResponse.consensusVersion)
 	}
@@ -213,6 +221,10 @@ func verifyAttestationPool(opts *api.AttestationPoolOpts, data []*spec.Versioned
 			if err := verifyIzarAttestation(opts, datum.Izar); err != nil {
 				return err
 			}
+		case spec.DataVersionPQ:
+			if err := verifyPQAttestation(opts, datum.PQ); err != nil {
+				return err
+			}
 		default:
 			return errors.New("unsupported attestation version")
 		}
@@ -256,6 +268,14 @@ func verifyGloasAttestation(opts *api.AttestationPoolOpts, data *gloas.Attestati
 }
 
 func verifyIzarAttestation(opts *api.AttestationPoolOpts, data *izar.Attestation) error {
+	if data == nil {
+		return errors.New("nil attestation in response")
+	}
+
+	return verifyPostElectraAttestation(opts, data.Data, data.CommitteeBits)
+}
+
+func verifyPQAttestation(opts *api.AttestationPoolOpts, data *pq.Attestation) error {
 	if data == nil {
 		return errors.New("nil attestation in response")
 	}

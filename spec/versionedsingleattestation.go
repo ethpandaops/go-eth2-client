@@ -30,11 +30,12 @@ type VersionedSingleAttestation struct {
 	Gloas   *electra.SingleAttestation
 	Heze    *electra.SingleAttestation
 	Izar    *izar.SingleAttestation
+	PQ      *izar.SingleAttestation
 }
 
 // IsEmpty returns true if no fork-specific single attestation is populated.
 func (v *VersionedSingleAttestation) IsEmpty() bool {
-	return v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil
+	return v.Electra == nil && v.Fulu == nil && v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -73,6 +74,12 @@ func (v *VersionedSingleAttestation) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}
@@ -114,6 +121,12 @@ func (v *VersionedSingleAttestation) CommitteeIndex() (phase0.CommitteeIndex, er
 		}
 
 		return v.Izar.CommitteeIndex, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq single attestation")
+		}
+
+		return v.PQ.CommitteeIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -155,6 +168,12 @@ func (v *VersionedSingleAttestation) AttesterIndex() (phase0.ValidatorIndex, err
 		}
 
 		return v.Izar.AttesterIndex, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return 0, errors.New("no pq single attestation")
+		}
+
+		return v.PQ.AttesterIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -196,6 +215,12 @@ func (v *VersionedSingleAttestation) Data() (*phase0.AttestationData, error) {
 		}
 
 		return v.Izar.Data, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq single attestation")
+		}
+
+		return v.PQ.Data, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -237,6 +262,12 @@ func (v *VersionedSingleAttestation) Signature() (phase0.BLSSignature, error) {
 		}
 
 		return phase0.BLSSignature{}, errors.New("izar single attestations carry an XMSS signature")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return phase0.BLSSignature{}, errors.New("no pq single attestation")
+		}
+
+		return phase0.BLSSignature{}, errors.New("pq single attestations carry an XMSS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -256,6 +287,12 @@ func (v *VersionedSingleAttestation) XMSSSignature() (izar.XMSSSignature, error)
 		}
 
 		return v.Izar.Signature, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return izar.XMSSSignature{}, errors.New("no pq single attestation")
+		}
+
+		return v.PQ.Signature, nil
 	default:
 		return izar.XMSSSignature{}, errors.New("unknown version")
 	}

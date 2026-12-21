@@ -48,6 +48,8 @@ func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
 		return (*heze.ExecutionPayloadEnvelope)(nil), nil
 	case version.DataVersionIzar:
 		return (*izar.ExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionPQ:
+		return (*izar.ExecutionPayloadEnvelope)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionPayloadEnvelope: unsupported version %d", e.Version)
 	}

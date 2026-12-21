@@ -28,11 +28,12 @@ type VersionedSignedProposerPreferences struct {
 	Gloas   *gloas.SignedProposerPreferences
 	Heze    *gloas.SignedProposerPreferences
 	Izar    *izar.SignedProposerPreferences
+	PQ      *izar.SignedProposerPreferences
 }
 
 // IsEmpty returns true if no fork-specific signed proposer preferences is populated.
 func (v *VersionedSignedProposerPreferences) IsEmpty() bool {
-	return v.Gloas == nil && v.Heze == nil && v.Izar == nil
+	return v.Gloas == nil && v.Heze == nil && v.Izar == nil && v.PQ == nil
 }
 
 // String returns a string version of the structure.
@@ -59,6 +60,12 @@ func (v *VersionedSignedProposerPreferences) String() string {
 		}
 
 		return v.Izar.String()
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return ""
+		}
+
+		return v.PQ.String()
 	default:
 		return "unknown version"
 	}
@@ -88,6 +95,12 @@ func (v *VersionedSignedProposerPreferences) Message() (*gloas.ProposerPreferenc
 		}
 
 		return v.Izar.Message, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return nil, errors.New("no pq signed proposer preferences")
+		}
+
+		return v.PQ.Message, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -117,6 +130,12 @@ func (v *VersionedSignedProposerPreferences) Signature() (phase0.BLSSignature, e
 		}
 
 		return phase0.BLSSignature{}, errors.New("izar signed proposer preferences carry an XMSS signature")
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return phase0.BLSSignature{}, errors.New("no pq signed proposer preferences")
+		}
+
+		return phase0.BLSSignature{}, errors.New("pq signed proposer preferences carry an XMSS signature")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -136,6 +155,12 @@ func (v *VersionedSignedProposerPreferences) XMSSSignature() (izar.XMSSSignature
 		}
 
 		return v.Izar.Signature, nil
+	case DataVersionPQ:
+		if v.PQ == nil {
+			return izar.XMSSSignature{}, errors.New("no pq signed proposer preferences")
+		}
+
+		return v.PQ.Signature, nil
 	default:
 		return izar.XMSSSignature{}, errors.New("unknown version")
 	}
