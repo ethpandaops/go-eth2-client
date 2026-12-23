@@ -114,6 +114,8 @@ func (s *Service) epbsVersion() (spec.DataVersion, error) {
 		return spec.DataVersionGloas, nil
 	case spec.DataVersionHeze:
 		return spec.DataVersionHeze, nil
+	case spec.DataVersionIzar:
+		return spec.DataVersionIzar, nil
 	default:
 		return spec.DataVersionUnknown, fmt.Errorf("mock does not serve ePBS data for version %s", s.EPBSVersion)
 	}

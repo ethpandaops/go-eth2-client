@@ -21,6 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1gloas "github.com/ethpandaops/go-eth2-client/api/v1/gloas"
 	apiv1heze "github.com/ethpandaops/go-eth2-client/api/v1/heze"
+	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/altair"
 	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
@@ -29,6 +30,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/holiman/uint256"
 )
@@ -65,7 +67,26 @@ func (s *Service) EPBSProposal(ctx context.Context,
 	// against whatever preset the connected node runs and so cannot use it.
 	var bodyRoot [32]byte
 
-	if version == spec.DataVersionHeze {
+	switch version {
+	case spec.DataVersionIzar:
+		block := mockIzarBeaconBlock(opts)
+
+		bodyRoot, err = block.Body.HashTreeRoot()
+		if err != nil {
+			return nil, err
+		}
+
+		if proposal.ExecutionPayloadIncluded {
+			proposal.IzarContents = &apiv1izar.BlockContents{
+				Block:                    block,
+				ExecutionPayloadEnvelope: mockIzarExecutionPayloadEnvelope(),
+				KZGProofs:                []deneb.KZGProof{},
+				Blobs:                    []deneb.Blob{},
+			}
+		} else {
+			proposal.Izar = block
+		}
+	case spec.DataVersionHeze:
 		block := mockHezeBeaconBlock(opts)
 
 		bodyRoot, err = block.Body.HashTreeRoot()
@@ -83,7 +104,7 @@ func (s *Service) EPBSProposal(ctx context.Context,
 		} else {
 			proposal.Heze = block
 		}
-	} else {
+	default:
 		block := mockGloasBeaconBlock(opts)
 
 		bodyRoot, err = block.Body.HashTreeRoot()
@@ -110,6 +131,32 @@ func (s *Service) EPBSProposal(ctx context.Context,
 		Data:     proposal,
 		Metadata: make(map[string]any),
 	}, nil
+}
+
+// mockIzarBeaconBlock is mockGloasBeaconBlock for Izar, echoing back the VRF
+// reveal that takes the place of the RANDAO reveal.
+func mockIzarBeaconBlock(opts *api.EPBSProposalOpts) *izar.BeaconBlock {
+	body := &izar.BeaconBlockBody{
+		Graffiti:          opts.Graffiti,
+		ProposerSlashings: []*izar.ProposerSlashing{},
+		AttesterSlashings: []*izar.AttesterSlashing{},
+		Attestations:      []*izar.Attestation{},
+		SignedExecutionPayloadBid: &izar.SignedExecutionPayloadBid{
+			Message: &gloas.ExecutionPayloadBid{
+				Slot:               opts.Slot,
+				BlobKZGCommitments: []deneb.KZGCommitment{},
+			},
+		},
+		ParentExecutionRequests: mockIzarExecutionRequests(),
+	}
+	if opts.VRFReveal != nil {
+		body.VRFReveal = *opts.VRFReveal
+	}
+
+	return &izar.BeaconBlock{
+		Slot: opts.Slot,
+		Body: body,
+	}
 }
 
 // mockHezeBeaconBlock is mockGloasBeaconBlock for Heze.
@@ -227,5 +274,36 @@ func mockHezeExecutionRequests() *heze.ExecutionRequests {
 		BuilderExits:             []*gloas.BuilderExitRequest{},
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
+	}
+}
+
+// mockIzarExecutionPayloadEnvelope returns an Izar envelope with every nilable
+// field of its payload and requests set.
+func mockIzarExecutionPayloadEnvelope() *izar.ExecutionPayloadEnvelope {
+	return &izar.ExecutionPayloadEnvelope{
+		Payload: &gloas.ExecutionPayload{
+			BaseFeePerGas:   uint256.NewInt(1),
+			ExtraData:       []byte{},
+			Transactions:    []bellatrix.Transaction{},
+			Withdrawals:     []*capella.Withdrawal{},
+			BlockAccessList: []byte{},
+		},
+		ExecutionRequests: mockIzarExecutionRequests(),
+	}
+}
+
+// mockIzarExecutionRequests returns Izar execution requests with every list
+// allocated, so that the container round-trips through JSON unchanged.
+func mockIzarExecutionRequests() *izar.ExecutionRequests {
+	return &izar.ExecutionRequests{
+		Deposits:                 []*electra.DepositRequest{},
+		Withdrawals:              []*electra.WithdrawalRequest{},
+		Consolidations:           []*electra.ConsolidationRequest{},
+		BuilderDeposits:          []*gloas.BuilderDepositRequest{},
+		BuilderExits:             []*gloas.BuilderExitRequest{},
+		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
+		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
+		VoluntaryExits:           []*izar.VoluntaryExitRequest{},
+		SweepThresholds:          []*izar.SetSweepThresholdRequest{},
 	}
 }

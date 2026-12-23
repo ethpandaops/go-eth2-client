@@ -22,6 +22,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // SignedExecutionPayloadEnvelope fetches a signed execution payload envelope given a block ID.
@@ -41,7 +42,18 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 	}
 
 	data := &spec.VersionedSignedExecutionPayloadEnvelope{Version: version}
-	if version == spec.DataVersionHeze {
+	switch version {
+	case spec.DataVersionIzar:
+		data.Izar = &izar.SignedExecutionPayloadEnvelope{
+			Message: &izar.ExecutionPayloadEnvelope{
+				Payload: &gloas.ExecutionPayload{
+					Transactions: []bellatrix.Transaction{},
+					Withdrawals:  []*capella.Withdrawal{},
+				},
+				ExecutionRequests: mockIzarExecutionRequests(),
+			},
+		}
+	case spec.DataVersionHeze:
 		data.Heze = &heze.SignedExecutionPayloadEnvelope{
 			Message: &heze.ExecutionPayloadEnvelope{
 				Payload: &gloas.ExecutionPayload{
@@ -51,7 +63,7 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 				ExecutionRequests: mockHezeExecutionRequests(),
 			},
 		}
-	} else {
+	default:
 		data.Gloas = &gloas.SignedExecutionPayloadEnvelope{
 			Message: &gloas.ExecutionPayloadEnvelope{
 				Payload: &gloas.ExecutionPayload{
