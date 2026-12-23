@@ -18,8 +18,6 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
-	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
-	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
@@ -42,37 +40,15 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 	}
 
 	data := &spec.VersionedSignedExecutionPayloadEnvelope{Version: version}
+	// Every arm reuses the envelope of the proposal mock, whose payload has its
+	// nilable fields (BaseFeePerGas among them) set.
 	switch version {
 	case spec.DataVersionIzar:
-		data.Izar = &izar.SignedExecutionPayloadEnvelope{
-			Message: &izar.ExecutionPayloadEnvelope{
-				Payload: &gloas.ExecutionPayload{
-					Transactions: []bellatrix.Transaction{},
-					Withdrawals:  []*capella.Withdrawal{},
-				},
-				ExecutionRequests: mockIzarExecutionRequests(),
-			},
-		}
+		data.Izar = &izar.SignedExecutionPayloadEnvelope{Message: mockIzarExecutionPayloadEnvelope()}
 	case spec.DataVersionHeze:
-		data.Heze = &heze.SignedExecutionPayloadEnvelope{
-			Message: &heze.ExecutionPayloadEnvelope{
-				Payload: &gloas.ExecutionPayload{
-					Transactions: []bellatrix.Transaction{},
-					Withdrawals:  []*capella.Withdrawal{},
-				},
-				ExecutionRequests: mockHezeExecutionRequests(),
-			},
-		}
+		data.Heze = &heze.SignedExecutionPayloadEnvelope{Message: mockHezeExecutionPayloadEnvelope()}
 	default:
-		data.Gloas = &gloas.SignedExecutionPayloadEnvelope{
-			Message: &gloas.ExecutionPayloadEnvelope{
-				Payload: &gloas.ExecutionPayload{
-					Transactions: []bellatrix.Transaction{},
-					Withdrawals:  []*capella.Withdrawal{},
-				},
-				ExecutionRequests: mockGloasExecutionRequests(),
-			},
-		}
+		data.Gloas = &gloas.SignedExecutionPayloadEnvelope{Message: mockGloasExecutionPayloadEnvelope()}
 	}
 
 	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{

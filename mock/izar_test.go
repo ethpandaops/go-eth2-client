@@ -73,6 +73,7 @@ func TestEPBSVersionIzar(t *testing.T) {
 	signedEnvelope, err := service.SignedExecutionPayloadEnvelope(ctx, &api.SignedExecutionPayloadEnvelopeOpts{})
 	require.NoError(t, err)
 	require.NotNil(t, signedEnvelope.Data.Izar)
+	require.NotNil(t, signedEnvelope.Data.Izar.Message.Payload.BaseFeePerGas)
 
 	attestationData, err := service.PayloadAttestationData(ctx, &api.PayloadAttestationDataOpts{Slot: 123})
 	require.NoError(t, err)
