@@ -89,8 +89,8 @@ type BeaconState struct {
 	PTCWindow                     [][]phase0.ValidatorIndex
 	ValidatorPQRegistrations      []*heze.ValidatorPQRegistration
 	BuilderPQRegistrations        []*heze.BuilderPQRegistration
-	ValidatorPreregistrations     []*izar.ValidatorPreregistration
-	BuilderPreregistrations       []*izar.BuilderPreregistration
+	AttestingSets                 []*izar.AttestingSet
+	CoreEntryBalance              phase0.Gwei
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

@@ -108,8 +108,12 @@ func TestVersionedAttesterSlashingJSON(t *testing.T) {
 		{
 			name: "Izar",
 			input: &izar.AttesterSlashing{
-				Attestation1: &izar.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData()},
-				Attestation2: &izar.IndexedAttestation{AttestingIndices: []uint64{1}, Data: testAttestationData()},
+				Attestation1: &izar.IndexedAttestation{
+					AttestingIndices: []uint64{1}, Data: testAttestationData(), Signatures: []izar.XMSSSignature{{0x01}},
+				},
+				Attestation2: &izar.IndexedAttestation{
+					AttestingIndices: []uint64{1}, Data: testAttestationData(), Signatures: []izar.XMSSSignature{{0x02}},
+				},
 			},
 			version: spec.DataVersionIzar,
 		},
@@ -130,6 +134,12 @@ func TestVersionedAttesterSlashingJSON(t *testing.T) {
 			indices, err := attestation.AttestingIndices()
 			require.NoError(t, err)
 			require.Equal(t, []uint64{1}, indices)
+
+			if test.version == spec.DataVersionIzar {
+				signatures, err := attestation.XMSSSignatures()
+				require.NoError(t, err)
+				require.Equal(t, []izar.XMSSSignature{{0x01}}, signatures)
+			}
 
 			output, err := json.Marshal(slashing)
 			require.NoError(t, err)

@@ -241,7 +241,7 @@ func (v *VersionedIndexedAttestation) Signature() (phase0.BLSSignature, error) {
 			return phase0.BLSSignature{}, errors.New("no izar indexed attestation")
 		}
 
-		return phase0.BLSSignature{}, errors.New("izar indexed attestations carry no signature")
+		return phase0.BLSSignature{}, errors.New("izar indexed attestations carry XMSS signatures")
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -312,5 +312,22 @@ func (v *VersionedIndexedAttestation) String() string {
 		return v.Izar.String()
 	default:
 		return "unknown version"
+	}
+}
+
+// XMSSSignatures returns the XMSS signatures of the indexed attestation, one per attesting index.
+func (v *VersionedIndexedAttestation) XMSSSignatures() ([]izar.XMSSSignature, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("xmss signatures not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar indexed attestation")
+		}
+
+		return v.Izar.Signatures, nil
+	default:
+		return nil, errors.New("unknown version")
 	}
 }

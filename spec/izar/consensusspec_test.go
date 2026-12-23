@@ -56,6 +56,10 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &izar.AttesterSlashing{},
 		},
 		{
+			name: "AttestingSet",
+			s:    &izar.AttestingSet{},
+		},
+		{
 			name: "BeaconBlock",
 			s:    &izar.BeaconBlock{},
 		},
@@ -94,14 +98,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "BuilderPQRegistrationRequest",
 			s:    &heze.BuilderPQRegistrationRequest{},
-		},
-		{
-			name: "BuilderPreregistration",
-			s:    &izar.BuilderPreregistration{},
-		},
-		{
-			name: "BuilderPreregistrationRequest",
-			s:    &izar.BuilderPreregistrationRequest{},
 		},
 		{
 			name: "Checkpoint",
@@ -218,14 +214,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "ValidatorPQRegistrationRequest",
 			s:    &heze.ValidatorPQRegistrationRequest{},
-		},
-		{
-			name: "ValidatorPreregistration",
-			s:    &izar.ValidatorPreregistration{},
-		},
-		{
-			name: "ValidatorPreregistrationRequest",
-			s:    &izar.ValidatorPreregistrationRequest{},
 		},
 		{
 			name: "VoluntaryExitRequest",

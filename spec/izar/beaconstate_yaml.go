@@ -68,8 +68,8 @@ type beaconStateYAML struct {
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `yaml:"latest_execution_payload_bid"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `yaml:"payload_expected_withdrawals"`
 	PTCWindow                     [][]uint64                          `yaml:"ptc_window"`
-	ValidatorPreregistrations     []*ValidatorPreregistration         `yaml:"validator_preregistrations"`
-	BuilderPreregistrations       []*BuilderPreregistration           `yaml:"builder_preregistrations"`
+	AttestingSets                 []*AttestingSet                     `yaml:"attesting_sets"`
+	CoreEntryBalance              uint64                              `yaml:"core_entry_balance"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -172,14 +172,9 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		}
 	}
 
-	validatorPreregistrations := b.ValidatorPreregistrations
-	if validatorPreregistrations == nil {
-		validatorPreregistrations = []*ValidatorPreregistration{}
-	}
-
-	builderPreregistrations := b.BuilderPreregistrations
-	if builderPreregistrations == nil {
-		builderPreregistrations = []*BuilderPreregistration{}
+	attestingSets := b.AttestingSets
+	if attestingSets == nil {
+		attestingSets = []*AttestingSet{}
 	}
 
 	yamlBytes, err := yaml.MarshalWithOptions(&beaconStateYAML{
@@ -223,8 +218,8 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		LatestExecutionPayloadBid:     b.LatestExecutionPayloadBid,
 		PayloadExpectedWithdrawals:    payloadExpectedWithdrawals,
 		PTCWindow:                     pTCWindow,
-		ValidatorPreregistrations:     validatorPreregistrations,
-		BuilderPreregistrations:       builderPreregistrations,
+		AttestingSets:                 attestingSets,
+		CoreEntryBalance:              uint64(b.CoreEntryBalance),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

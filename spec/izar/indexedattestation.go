@@ -20,10 +20,11 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// IndexedAttestation is the Izar indexed attestation.  Like the attestation, it carries no signature.
+// IndexedAttestation is the Izar indexed attestation, with one XMSS signature per attesting index.
 type IndexedAttestation struct {
 	AttestingIndices []uint64                `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"0" ssz-max:"131072" ssz-type:"progressive-list"`
 	Data             *phase0.AttestationData `ssz-index:"1"`
+	Signatures       []XMSSSignature         `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"2" ssz-max:"131072" ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.

@@ -16,19 +16,21 @@ package izar
 import (
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
 
-// ValidatorPreregistrationRequest is the execution layer request to preregister a validator.
-type ValidatorPreregistrationRequest struct {
-	PublicKey             XMSSPubKey
-	WithdrawalCredentials []byte `ssz-size:"32"`
-	VRFRoot               VRFRoot
+// AttestingSet is the core and orbit of an epoch.
+type AttestingSet struct {
+	Epoch               phase0.Epoch
+	Core                []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"16384" ssz-type:"progressive-list"`
+	Orbit               []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"16384" ssz-type:"progressive-list"`
+	OrbitCandidateCount uint64
 }
 
 // String returns a string version of the structure.
-func (v *ValidatorPreregistrationRequest) String() string {
-	data, err := yaml.Marshal(v)
+func (a *AttestingSet) String() string {
+	data, err := yaml.Marshal(a)
 	if err != nil {
 		return fmt.Sprintf("ERR: %v", err)
 	}

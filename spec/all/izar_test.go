@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	bitfield "github.com/OffchainLabs/go-bitfield"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
@@ -31,7 +32,24 @@ func TestIzarSignedBeaconBlockView(t *testing.T) {
 		Message: &izar.BeaconBlock{
 			Slot: 5,
 			Body: &izar.BeaconBlockBody{
-				Attestations: []*izar.Attestation{},
+				Attestations: []*izar.Attestation{{
+					AggregationBits: bitfield.NewBitlist(2),
+					Data:            &phase0.AttestationData{Slot: 4, Source: &phase0.Checkpoint{}, Target: &phase0.Checkpoint{}},
+					Signatures:      []izar.XMSSSignature{{0x05}, {0x06}},
+					CommitteeBits:   bitfield.Bitvector64{0x01},
+				}},
+				AttesterSlashings: []*izar.AttesterSlashing{{
+					Attestation1: &izar.IndexedAttestation{
+						AttestingIndices: []uint64{1},
+						Data:             &phase0.AttestationData{Source: &phase0.Checkpoint{}, Target: &phase0.Checkpoint{}},
+						Signatures:       []izar.XMSSSignature{{0x09}},
+					},
+					Attestation2: &izar.IndexedAttestation{
+						AttestingIndices: []uint64{1},
+						Data:             &phase0.AttestationData{Slot: 1, Source: &phase0.Checkpoint{}, Target: &phase0.Checkpoint{}},
+						Signatures:       []izar.XMSSSignature{{0x0a}},
+					},
+				}},
 				ProposerSlashings: []*izar.ProposerSlashing{{
 					SignedHeader1: &izar.SignedBeaconBlockHeader{
 						Message:   &phase0.BeaconBlockHeader{Slot: 3},
@@ -57,6 +75,10 @@ func TestIzarSignedBeaconBlockView(t *testing.T) {
 	union := &all.SignedBeaconBlock{Version: version.DataVersionIzar}
 	require.NoError(t, ds.UnmarshalSSZ(union, encoded))
 	require.Equal(t, uint32(0x2a), union.Signature.LeafIndex())
+	require.Len(t, union.Message.Body.Attestations, 1)
+	require.Equal(t, []izar.XMSSSignature{{0x05}, {0x06}}, union.Message.Body.Attestations[0].Signatures)
+	require.Len(t, union.Message.Body.AttesterSlashings, 1)
+	require.Equal(t, []izar.XMSSSignature{{0x0a}}, union.Message.Body.AttesterSlashings[0].Attestation2.Signatures)
 	require.Len(t, union.Message.Body.ProposerSlashings, 1)
 	require.Equal(t, version.DataVersionIzar, union.Message.Body.ProposerSlashings[0].SignedHeader1.Version)
 	require.Equal(t, izar.XMSSSignature{0x08}, union.Message.Body.ProposerSlashings[0].SignedHeader2.Signature)
@@ -80,4 +102,30 @@ func TestIzarSignedBeaconBlockView(t *testing.T) {
 	jsonRoot, err := ds.HashTreeRoot(fromJSON.Message)
 	require.NoError(t, err)
 	require.Equal(t, root, jsonRoot)
+
+	// The versioned conversion fills the Izar arm and round-trips.
+	versioned, err := union.ToVersioned()
+	require.NoError(t, err)
+	require.Equal(t, version.DataVersionIzar, versioned.Version)
+	require.NotNil(t, versioned.Izar)
+
+	roundTripped := &all.SignedBeaconBlock{}
+	require.NoError(t, roundTripped.FromVersioned(versioned))
+
+	roundTrippedRoot, err := ds.HashTreeRoot(roundTripped.Message)
+	require.NoError(t, err)
+	require.Equal(t, root, roundTrippedRoot)
+
+	validator := &all.Validator{Version: version.DataVersionIzar, ValidatorVersion: 1, EffectiveBalance: 32000000000}
+	versionedValidator, err := validator.ToVersioned()
+	require.NoError(t, err)
+	require.NotNil(t, versionedValidator.Izar)
+
+	_, err = versionedValidator.PublicKey()
+	require.NoError(t, err)
+
+	roundTrippedValidator := &all.Validator{}
+	require.NoError(t, roundTrippedValidator.FromVersioned(versionedValidator))
+	require.Equal(t, version.DataVersionIzar, roundTrippedValidator.Version)
+	require.Equal(t, uint8(1), roundTrippedValidator.ValidatorVersion)
 }

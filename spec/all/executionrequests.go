@@ -31,18 +31,16 @@ import (
 // requests. The container is introduced in Electra; the builder request fields
 // (BuilderDeposits, BuilderExits) are populated from Gloas onwards (EIP-8282).
 type ExecutionRequests struct {
-	Version                   version.DataVersion
-	Deposits                  []*electra.DepositRequest
-	Withdrawals               []*electra.WithdrawalRequest
-	Consolidations            []*electra.ConsolidationRequest
-	BuilderDeposits           []*gloas.BuilderDepositRequest
-	BuilderExits              []*gloas.BuilderExitRequest
-	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest
-	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest
-	ValidatorPreregistrations []*izar.ValidatorPreregistrationRequest
-	BuilderPreregistrations   []*izar.BuilderPreregistrationRequest
-	VoluntaryExits            []*izar.VoluntaryExitRequest
-	SweepThresholds           []*izar.SetSweepThresholdRequest
+	Version                  version.DataVersion
+	Deposits                 []*electra.DepositRequest
+	Withdrawals              []*electra.WithdrawalRequest
+	Consolidations           []*electra.ConsolidationRequest
+	BuilderDeposits          []*gloas.BuilderDepositRequest
+	BuilderExits             []*gloas.BuilderExitRequest
+	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest
+	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest
+	VoluntaryExits           []*izar.VoluntaryExitRequest
+	SweepThresholds          []*izar.SetSweepThresholdRequest
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

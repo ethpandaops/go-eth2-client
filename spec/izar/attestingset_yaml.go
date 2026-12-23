@@ -16,27 +16,35 @@ package izar
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
 
-// validatorPreregistrationYAML is the spec representation of the struct.
-type validatorPreregistrationYAML struct {
-	PublicKey             string `yaml:"pubkey"`
-	WithdrawalCredentials string `yaml:"withdrawal_credentials"`
-	VRFRoot               string `yaml:"vrf_root"`
-	ExpiryEpoch           uint64 `yaml:"expiry_epoch"`
+type attestingSetYAML struct {
+	Epoch               uint64   `yaml:"epoch"`
+	Core                []uint64 `yaml:"core"`
+	Orbit               []uint64 `yaml:"orbit"`
+	OrbitCandidateCount uint64   `yaml:"orbit_candidate_count"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
-func (v *ValidatorPreregistration) MarshalYAML() ([]byte, error) {
-	yamlBytes, err := yaml.MarshalWithOptions(&validatorPreregistrationYAML{
-		PublicKey:             fmt.Sprintf("%#x", v.PublicKey),
-		WithdrawalCredentials: fmt.Sprintf("%#x", v.WithdrawalCredentials),
-		VRFRoot:               fmt.Sprintf("%#x", v.VRFRoot),
-		ExpiryEpoch:           uint64(v.ExpiryEpoch),
+func (a AttestingSet) MarshalYAML() ([]byte, error) {
+	core := make([]uint64, len(a.Core))
+	for i := range a.Core {
+		core[i] = uint64(a.Core[i])
+	}
+
+	orbit := make([]uint64, len(a.Orbit))
+	for i := range a.Orbit {
+		orbit[i] = uint64(a.Orbit[i])
+	}
+
+	yamlBytes, err := yaml.MarshalWithOptions(&attestingSetYAML{
+		Epoch:               uint64(a.Epoch),
+		Core:                core,
+		Orbit:               orbit,
+		OrbitCandidateCount: a.OrbitCandidateCount,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err
@@ -46,8 +54,8 @@ func (v *ValidatorPreregistration) MarshalYAML() ([]byte, error) {
 }
 
 // UnmarshalYAML implements yaml.Unmarshaler.
-func (v *ValidatorPreregistration) UnmarshalYAML(input []byte) error {
-	var unmarshaled validatorPreregistrationJSON
+func (a *AttestingSet) UnmarshalYAML(input []byte) error {
+	var unmarshaled attestingSetJSON
 	if err := yaml.Unmarshal(input, &unmarshaled); err != nil {
 		return errors.Wrap(err, "failed to unmarshal YAML")
 	}
@@ -56,5 +64,5 @@ func (v *ValidatorPreregistration) UnmarshalYAML(input []byte) error {
 		return errors.Wrap(err, "failed to marshal JSON")
 	}
 
-	return v.UnmarshalJSON(marshaled)
+	return a.UnmarshalJSON(marshaled)
 }

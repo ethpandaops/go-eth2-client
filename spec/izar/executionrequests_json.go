@@ -24,17 +24,15 @@ import (
 
 // executionRequestsJSON is the spec representation of the struct.
 type executionRequestsJSON struct {
-	Deposits                  []*electra.DepositRequest              `json:"deposits"`
-	Withdrawals               []*electra.WithdrawalRequest           `json:"withdrawals"`
-	Consolidations            []*electra.ConsolidationRequest        `json:"consolidations"`
-	BuilderDeposits           []*gloas.BuilderDepositRequest         `json:"builder_deposits"`
-	BuilderExits              []*gloas.BuilderExitRequest            `json:"builder_exits"`
-	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest `json:"validator_pq_registrations"`
-	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest   `json:"builder_pq_registrations"`
-	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `json:"validator_preregistrations"`
-	BuilderPreregistrations   []*BuilderPreregistrationRequest       `json:"builder_preregistrations"`
-	VoluntaryExits            []*VoluntaryExitRequest                `json:"voluntary_exits"`
-	SweepThresholds           []*SetSweepThresholdRequest            `json:"sweep_thresholds"`
+	Deposits                 []*electra.DepositRequest              `json:"deposits"`
+	Withdrawals              []*electra.WithdrawalRequest           `json:"withdrawals"`
+	Consolidations           []*electra.ConsolidationRequest        `json:"consolidations"`
+	BuilderDeposits          []*gloas.BuilderDepositRequest         `json:"builder_deposits"`
+	BuilderExits             []*gloas.BuilderExitRequest            `json:"builder_exits"`
+	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest `json:"validator_pq_registrations"`
+	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `json:"builder_pq_registrations"`
+	VoluntaryExits           []*VoluntaryExitRequest                `json:"voluntary_exits"`
+	SweepThresholds          []*SetSweepThresholdRequest            `json:"sweep_thresholds"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -74,16 +72,6 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 		builderPQRegistrations = []*heze.BuilderPQRegistrationRequest{}
 	}
 
-	validatorPreregistrations := e.ValidatorPreregistrations
-	if validatorPreregistrations == nil {
-		validatorPreregistrations = []*ValidatorPreregistrationRequest{}
-	}
-
-	builderPreregistrations := e.BuilderPreregistrations
-	if builderPreregistrations == nil {
-		builderPreregistrations = []*BuilderPreregistrationRequest{}
-	}
-
 	voluntaryExits := e.VoluntaryExits
 	if voluntaryExits == nil {
 		voluntaryExits = []*VoluntaryExitRequest{}
@@ -95,17 +83,15 @@ func (e *ExecutionRequests) MarshalJSON() ([]byte, error) {
 	}
 
 	return json.Marshal(&executionRequestsJSON{
-		Deposits:                  deposits,
-		Withdrawals:               withdrawals,
-		Consolidations:            consolidations,
-		BuilderDeposits:           builderDeposits,
-		BuilderExits:              builderExits,
-		ValidatorPQRegistrations:  validatorPQRegistrations,
-		BuilderPQRegistrations:    builderPQRegistrations,
-		ValidatorPreregistrations: validatorPreregistrations,
-		BuilderPreregistrations:   builderPreregistrations,
-		VoluntaryExits:            voluntaryExits,
-		SweepThresholds:           sweepThresholds,
+		Deposits:                 deposits,
+		Withdrawals:              withdrawals,
+		Consolidations:           consolidations,
+		BuilderDeposits:          builderDeposits,
+		BuilderExits:             builderExits,
+		ValidatorPQRegistrations: validatorPQRegistrations,
+		BuilderPQRegistrations:   builderPQRegistrations,
+		VoluntaryExits:           voluntaryExits,
+		SweepThresholds:          sweepThresholds,
 	})
 }
 
@@ -150,16 +136,6 @@ func (e *ExecutionRequests) UnmarshalJSON(input []byte) error {
 		return errors.New("builder pq registrations missing")
 	}
 	e.BuilderPQRegistrations = data.BuilderPQRegistrations
-
-	if data.ValidatorPreregistrations == nil {
-		return errors.New("validator preregistrations missing")
-	}
-	e.ValidatorPreregistrations = data.ValidatorPreregistrations
-
-	if data.BuilderPreregistrations == nil {
-		return errors.New("builder preregistrations missing")
-	}
-	e.BuilderPreregistrations = data.BuilderPreregistrations
 
 	if data.VoluntaryExits == nil {
 		return errors.New("voluntary exits missing")

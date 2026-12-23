@@ -26,17 +26,15 @@ import (
 
 // executionRequestsYAML is the spec representation of the struct.
 type executionRequestsYAML struct {
-	Deposits                  []*electra.DepositRequest              `yaml:"deposits"`
-	Withdrawals               []*electra.WithdrawalRequest           `yaml:"withdrawals"`
-	Consolidations            []*electra.ConsolidationRequest        `yaml:"consolidations"`
-	BuilderDeposits           []*gloas.BuilderDepositRequest         `yaml:"builder_deposits"`
-	BuilderExits              []*gloas.BuilderExitRequest            `yaml:"builder_exits"`
-	ValidatorPQRegistrations  []*heze.ValidatorPQRegistrationRequest `yaml:"validator_pq_registrations"`
-	BuilderPQRegistrations    []*heze.BuilderPQRegistrationRequest   `yaml:"builder_pq_registrations"`
-	ValidatorPreregistrations []*ValidatorPreregistrationRequest     `yaml:"validator_preregistrations"`
-	BuilderPreregistrations   []*BuilderPreregistrationRequest       `yaml:"builder_preregistrations"`
-	VoluntaryExits            []*VoluntaryExitRequest                `yaml:"voluntary_exits"`
-	SweepThresholds           []*SetSweepThresholdRequest            `yaml:"sweep_thresholds"`
+	Deposits                 []*electra.DepositRequest              `yaml:"deposits"`
+	Withdrawals              []*electra.WithdrawalRequest           `yaml:"withdrawals"`
+	Consolidations           []*electra.ConsolidationRequest        `yaml:"consolidations"`
+	BuilderDeposits          []*gloas.BuilderDepositRequest         `yaml:"builder_deposits"`
+	BuilderExits             []*gloas.BuilderExitRequest            `yaml:"builder_exits"`
+	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest `yaml:"validator_pq_registrations"`
+	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `yaml:"builder_pq_registrations"`
+	VoluntaryExits           []*VoluntaryExitRequest                `yaml:"voluntary_exits"`
+	SweepThresholds          []*SetSweepThresholdRequest            `yaml:"sweep_thresholds"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -76,16 +74,6 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		builderPQRegistrations = []*heze.BuilderPQRegistrationRequest{}
 	}
 
-	validatorPreregistrations := e.ValidatorPreregistrations
-	if validatorPreregistrations == nil {
-		validatorPreregistrations = []*ValidatorPreregistrationRequest{}
-	}
-
-	builderPreregistrations := e.BuilderPreregistrations
-	if builderPreregistrations == nil {
-		builderPreregistrations = []*BuilderPreregistrationRequest{}
-	}
-
 	voluntaryExits := e.VoluntaryExits
 	if voluntaryExits == nil {
 		voluntaryExits = []*VoluntaryExitRequest{}
@@ -97,17 +85,15 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 	}
 
 	yamlBytes, err := yaml.MarshalWithOptions(&executionRequestsYAML{
-		Deposits:                  deposits,
-		Withdrawals:               withdrawals,
-		Consolidations:            consolidations,
-		BuilderDeposits:           builderDeposits,
-		BuilderExits:              builderExits,
-		ValidatorPQRegistrations:  validatorPQRegistrations,
-		BuilderPQRegistrations:    builderPQRegistrations,
-		ValidatorPreregistrations: validatorPreregistrations,
-		BuilderPreregistrations:   builderPreregistrations,
-		VoluntaryExits:            voluntaryExits,
-		SweepThresholds:           sweepThresholds,
+		Deposits:                 deposits,
+		Withdrawals:              withdrawals,
+		Consolidations:           consolidations,
+		BuilderDeposits:          builderDeposits,
+		BuilderExits:             builderExits,
+		ValidatorPQRegistrations: validatorPQRegistrations,
+		BuilderPQRegistrations:   builderPQRegistrations,
+		VoluntaryExits:           voluntaryExits,
+		SweepThresholds:          sweepThresholds,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err

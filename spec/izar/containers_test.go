@@ -15,6 +15,7 @@ package izar_test
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"testing"
@@ -57,8 +58,16 @@ func testAttestation() *izar.Attestation {
 			Source: &phase0.Checkpoint{},
 			Target: &phase0.Checkpoint{},
 		},
+		Signatures:    []izar.XMSSSignature{testSignature(5), testSignature(6)},
 		CommitteeBits: bitfield.Bitvector64{0x02},
 	}
+}
+
+func testSignature(value byte) izar.XMSSSignature {
+	var signature izar.XMSSSignature
+	copy(signature[:], filled(value, izar.XMSSSignatureSize))
+
+	return signature
 }
 
 func testExecutionRequests() *izar.ExecutionRequests {
@@ -66,14 +75,9 @@ func testExecutionRequests() *izar.ExecutionRequests {
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}},
 		VoluntaryExits:           []*izar.VoluntaryExitRequest{{}},
-		ValidatorPreregistrations: []*izar.ValidatorPreregistrationRequest{{
-			WithdrawalCredentials: filled(9, 32),
-		}},
-		SweepThresholds: []*izar.SetSweepThresholdRequest{{Threshold: 33000000000}},
+		SweepThresholds:          []*izar.SetSweepThresholdRequest{{Threshold: 33000000000}},
 	}
 	copy(requests.VoluntaryExits[0].PublicKey[:], filled(7, izar.XMSSPubKeySize))
-	copy(requests.ValidatorPreregistrations[0].PublicKey[:], filled(8, izar.XMSSPubKeySize))
-	copy(requests.ValidatorPreregistrations[0].VRFRoot[:], filled(10, izar.VRFRootSize))
 	copy(requests.ValidatorPQRegistrations[0].SourceAddress[:], filled(11, 20))
 	copy(requests.ValidatorPQRegistrations[0].ValidatorPubkey[:], filled(12, 48))
 	copy(requests.ValidatorPQRegistrations[0].PQData[:], filled(13, 80))
@@ -118,22 +122,34 @@ func TestContainerRoots(t *testing.T) {
 			name:  "Attestation",
 			value: testAttestation(),
 			fresh: func() any { return &izar.Attestation{} },
-			root:  "b466724785ecd3e15d9cc9ba91b5e7ce4403e64d16b7a7d4292f173f0c0ae42c",
+			root:  "7888079b7b36e710e79c241f9e8cb30b01a061c4e323e61a19ce418ec24da6b6",
 		},
 		{
 			name:  "ExecutionRequests",
 			value: testExecutionRequests(),
 			fresh: func() any { return &izar.ExecutionRequests{} },
-			root:  "9319a50c9b7d521e8ace3b9e05cbbf4443f083781c738052673d334ad0f05937",
+			root:  "f5d4599aedb7165fa4ac86930af125fbd888b76823089c3eece292b41b6e4963",
 		},
 		{
 			name: "IndexedAttestation",
 			value: &izar.IndexedAttestation{
 				AttestingIndices: []uint64{1, 2, 3},
 				Data:             &phase0.AttestationData{Source: &phase0.Checkpoint{}, Target: &phase0.Checkpoint{}},
+				Signatures:       []izar.XMSSSignature{testSignature(5), testSignature(5), testSignature(5)},
 			},
 			fresh: func() any { return &izar.IndexedAttestation{} },
-			root:  "651b02b5341e65a627651d9a95729fb9c872c7001f2328ee507e42f19ea4c36f",
+			root:  "3b00e803053c7dcf1a937ce39d7210c6b8bb8f0ce82891099ba8e69fa70dc31e",
+		},
+		{
+			name: "AttestingSet",
+			value: &izar.AttestingSet{
+				Epoch:               7,
+				Core:                []phase0.ValidatorIndex{3, 1, 2},
+				Orbit:               []phase0.ValidatorIndex{4, 9},
+				OrbitCandidateCount: 11,
+			},
+			fresh: func() any { return &izar.AttestingSet{} },
+			root:  "c8cbdabf9bfb6fdd4f6dfd19452347bc0b4568b33e11f77924647b9bb9f7a04f",
 		},
 		{
 			name:  "Validator",
@@ -150,7 +166,7 @@ func TestContainerRoots(t *testing.T) {
 				},
 			},
 			fresh: func() any { return &izar.SignedExecutionPayloadEnvelope{} },
-			root:  "aa1aa5552e3c04cf89d6e23f1e7892b09ea8d8dba7b979ae96ae9987e28e5997",
+			root:  "231d7757e2fdd05639837f3284c84d9b1112c39da4bc714116e04e83d498c45d",
 		},
 	}
 
@@ -184,5 +200,8 @@ func TestContainerRoots(t *testing.T) {
 
 	encoded, err := ds.MarshalSSZ(testAttestation())
 	require.NoError(t, err)
-	require.Equal(t, "850000000900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020d", hex.EncodeToString(encoded))
+	require.Len(t, encoded, 4666)
+	require.Equal(t, "8900000009000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008a000000020d", hex.EncodeToString(encoded[:138]))
+	encodedHash := sha256.Sum256(encoded)
+	require.Equal(t, "115e1dbaaed9f0545d53322b0a345cbcbe7cb724ccd79dae78127e8a9e202932", hex.EncodeToString(encodedHash[:]))
 }

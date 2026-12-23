@@ -34,6 +34,7 @@ type IndexedAttestation struct {
 	AttestingIndices []uint64
 	Data             *phase0.AttestationData
 	Signature        phase0.BLSSignature
+	Signatures       []izar.XMSSSignature
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

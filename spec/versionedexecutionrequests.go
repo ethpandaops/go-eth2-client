@@ -257,40 +257,6 @@ func (v *VersionedExecutionRequests) String() string {
 	}
 }
 
-// ValidatorPreregistrations returns the validator preregistration requests.
-func (v *VersionedExecutionRequests) ValidatorPreregistrations() ([]*izar.ValidatorPreregistrationRequest, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("validator preregistration requests not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar execution requests")
-		}
-
-		return v.Izar.ValidatorPreregistrations, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
-// BuilderPreregistrations returns the builder preregistration requests.
-func (v *VersionedExecutionRequests) BuilderPreregistrations() ([]*izar.BuilderPreregistrationRequest, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("builder preregistration requests not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar execution requests")
-		}
-
-		return v.Izar.BuilderPreregistrations, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
 // VoluntaryExits returns the voluntary exit requests.
 func (v *VersionedExecutionRequests) VoluntaryExits() ([]*izar.VoluntaryExitRequest, error) {
 	switch v.Version {
