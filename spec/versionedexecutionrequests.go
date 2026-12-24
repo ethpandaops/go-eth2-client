@@ -257,40 +257,6 @@ func (v *VersionedExecutionRequests) String() string {
 	}
 }
 
-// VoluntaryExits returns the voluntary exit requests.
-func (v *VersionedExecutionRequests) VoluntaryExits() ([]*izar.VoluntaryExitRequest, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("voluntary exit requests not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar execution requests")
-		}
-
-		return v.Izar.VoluntaryExits, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
-// SweepThresholds returns the set sweep threshold requests.
-func (v *VersionedExecutionRequests) SweepThresholds() ([]*izar.SetSweepThresholdRequest, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("set sweep threshold requests not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar execution requests")
-		}
-
-		return v.Izar.SweepThresholds, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
 // ValidatorPQRegistrations returns the validator PQ registration requests (EIP-8483, heze onwards).
 func (v *VersionedExecutionRequests) ValidatorPQRegistrations() ([]*heze.ValidatorPQRegistrationRequest, error) {
 	switch v.Version {

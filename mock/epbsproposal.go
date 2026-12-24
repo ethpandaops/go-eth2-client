@@ -303,7 +303,5 @@ func mockIzarExecutionRequests() *izar.ExecutionRequests {
 		BuilderExits:             []*gloas.BuilderExitRequest{},
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
-		VoluntaryExits:           []*izar.VoluntaryExitRequest{},
-		SweepThresholds:          []*izar.SetSweepThresholdRequest{},
 	}
 }

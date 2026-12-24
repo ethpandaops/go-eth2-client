@@ -74,16 +74,11 @@ func testExecutionRequests() *izar.ExecutionRequests {
 	requests := &izar.ExecutionRequests{
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}},
-		VoluntaryExits:           []*izar.VoluntaryExitRequest{{}},
-		SweepThresholds:          []*izar.SetSweepThresholdRequest{{Threshold: 33000000000}},
 	}
-	copy(requests.VoluntaryExits[0].PublicKey[:], filled(7, izar.XMSSPubKeySize))
 	copy(requests.ValidatorPQRegistrations[0].SourceAddress[:], filled(11, 20))
 	copy(requests.ValidatorPQRegistrations[0].ValidatorPubkey[:], filled(12, 48))
 	copy(requests.ValidatorPQRegistrations[0].PQData[:], filled(13, 80))
 	requests.ValidatorPQRegistrations[0].SweepThreshold = 258
-	copy(requests.SweepThresholds[0].SourceAddress[:], filled(17, 20))
-	copy(requests.SweepThresholds[0].ValidatorPubkey[:], filled(18, izar.XMSSPubKeySize))
 	copy(requests.BuilderPQRegistrations[0].SourceAddress[:], filled(14, 20))
 	copy(requests.BuilderPQRegistrations[0].BuilderPubkey[:], filled(15, 48))
 	copy(requests.BuilderPQRegistrations[0].PQData[:], filled(16, 40))
@@ -128,7 +123,7 @@ func TestContainerRoots(t *testing.T) {
 			name:  "ExecutionRequests",
 			value: testExecutionRequests(),
 			fresh: func() any { return &izar.ExecutionRequests{} },
-			root:  "f5d4599aedb7165fa4ac86930af125fbd888b76823089c3eece292b41b6e4963",
+			root:  "903886b7214db196ec79683f0c213d302035f0c29a630afb8d4f28df7ecde080",
 		},
 		{
 			name: "IndexedAttestation",
@@ -166,7 +161,7 @@ func TestContainerRoots(t *testing.T) {
 				},
 			},
 			fresh: func() any { return &izar.SignedExecutionPayloadEnvelope{} },
-			root:  "231d7757e2fdd05639837f3284c84d9b1112c39da4bc714116e04e83d498c45d",
+			root:  "87c516c31f2f63c562608a0bdc5fa13e82aff101002cc95fea2d147864695c57",
 		},
 	}
 

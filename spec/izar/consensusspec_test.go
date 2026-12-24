@@ -180,10 +180,6 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &izar.ProposerSlashing{},
 		},
 		{
-			name: "SetSweepThresholdRequest",
-			s:    &izar.SetSweepThresholdRequest{},
-		},
-		{
 			name: "SignedBeaconBlock",
 			s:    &izar.SignedBeaconBlock{},
 		},
@@ -214,10 +210,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "ValidatorPQRegistrationRequest",
 			s:    &heze.ValidatorPQRegistrationRequest{},
-		},
-		{
-			name: "VoluntaryExitRequest",
-			s:    &izar.VoluntaryExitRequest{},
 		},
 		{
 			name: "Withdrawal",

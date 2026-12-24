@@ -236,7 +236,7 @@ func TestSignedExecutionPayloadEnvelopeContentsIzarViewRoundtrip(t *testing.T) {
 			Message: &izar.ExecutionPayloadEnvelope{
 				Payload: envelope.Message.Payload,
 				ExecutionRequests: &izar.ExecutionRequests{
-					VoluntaryExits: []*izar.VoluntaryExitRequest{{PublicKey: izar.XMSSPubKey{0x01}}},
+					BuilderPQRegistrations: []*heze.BuilderPQRegistrationRequest{{BuilderPubkey: phase0.BLSPubKey{0x01}}},
 				},
 				BuilderIndex:    envelope.Message.BuilderIndex,
 				BeaconBlockRoot: envelope.Message.BeaconBlockRoot,

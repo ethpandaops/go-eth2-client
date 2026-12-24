@@ -31,8 +31,6 @@ type ExecutionRequests struct {
 	BuilderExits             []*gloas.BuilderExitRequest            `dynssz-max:"MAX_BUILDER_EXIT_REQUESTS_PER_PAYLOAD"              ssz-index:"4"               ssz-max:"16"   ssz-type:"progressive-list"`
 	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest `dynssz-max:"MAX_VALIDATOR_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD" ssz-index:"5"               ssz-max:"1024" ssz-type:"progressive-list"`
 	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `dynssz-max:"MAX_BUILDER_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD"   ssz-index:"6"               ssz-max:"1024" ssz-type:"progressive-list"`
-	VoluntaryExits           []*VoluntaryExitRequest                `dynssz-max:"MAX_VOLUNTARY_EXIT_REQUESTS_PER_PAYLOAD"            ssz-index:"7"               ssz-max:"16"   ssz-type:"progressive-list"`
-	SweepThresholds          []*SetSweepThresholdRequest            `dynssz-max:"MAX_SET_SWEEP_THRESHOLD_REQUESTS_PER_PAYLOAD"       ssz-index:"8"               ssz-max:"16"   ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.

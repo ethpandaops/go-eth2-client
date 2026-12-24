@@ -39,8 +39,6 @@ type ExecutionRequests struct {
 	BuilderExits             []*gloas.BuilderExitRequest
 	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest
 	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest
-	VoluntaryExits           []*izar.VoluntaryExitRequest
-	SweepThresholds          []*izar.SetSweepThresholdRequest
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

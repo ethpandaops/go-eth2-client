@@ -33,8 +33,6 @@ type executionRequestsYAML struct {
 	BuilderExits             []*gloas.BuilderExitRequest            `yaml:"builder_exits"`
 	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest `yaml:"validator_pq_registrations"`
 	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `yaml:"builder_pq_registrations"`
-	VoluntaryExits           []*VoluntaryExitRequest                `yaml:"voluntary_exits"`
-	SweepThresholds          []*SetSweepThresholdRequest            `yaml:"sweep_thresholds"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -74,16 +72,6 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		builderPQRegistrations = []*heze.BuilderPQRegistrationRequest{}
 	}
 
-	voluntaryExits := e.VoluntaryExits
-	if voluntaryExits == nil {
-		voluntaryExits = []*VoluntaryExitRequest{}
-	}
-
-	sweepThresholds := e.SweepThresholds
-	if sweepThresholds == nil {
-		sweepThresholds = []*SetSweepThresholdRequest{}
-	}
-
 	yamlBytes, err := yaml.MarshalWithOptions(&executionRequestsYAML{
 		Deposits:                 deposits,
 		Withdrawals:              withdrawals,
@@ -92,8 +80,6 @@ func (e *ExecutionRequests) MarshalYAML() ([]byte, error) {
 		BuilderExits:             builderExits,
 		ValidatorPQRegistrations: validatorPQRegistrations,
 		BuilderPQRegistrations:   builderPQRegistrations,
-		VoluntaryExits:           voluntaryExits,
-		SweepThresholds:          sweepThresholds,
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err
