@@ -129,11 +129,11 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "ExecutionPayloadEnvelope",
-			s:    &izar.ExecutionPayloadEnvelope{},
+			s:    &heze.ExecutionPayloadEnvelope{},
 		},
 		{
 			name: "ExecutionRequests",
-			s:    &izar.ExecutionRequests{},
+			s:    &heze.ExecutionRequests{},
 		},
 		{
 			name: "Fork",
@@ -180,10 +180,6 @@ func TestConsensusSpec(t *testing.T) {
 			s:    &izar.ProposerSlashing{},
 		},
 		{
-			name: "SetSweepThresholdRequest",
-			s:    &izar.SetSweepThresholdRequest{},
-		},
-		{
 			name: "SignedBeaconBlock",
 			s:    &izar.SignedBeaconBlock{},
 		},
@@ -214,10 +210,6 @@ func TestConsensusSpec(t *testing.T) {
 		{
 			name: "ValidatorPQRegistrationRequest",
 			s:    &heze.ValidatorPQRegistrationRequest{},
-		},
-		{
-			name: "VoluntaryExitRequest",
-			s:    &izar.VoluntaryExitRequest{},
 		},
 		{
 			name: "Withdrawal",
@@ -305,7 +297,7 @@ func TestConsensusSpecLimits(t *testing.T) {
 		},
 		{
 			name: "ExecutionRequests",
-			s:    &izar.ExecutionRequests{},
+			s:    &heze.ExecutionRequests{},
 		},
 		{
 			name: "IndexedAttestation",

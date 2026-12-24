@@ -16,6 +16,7 @@ package izar
 import (
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/goccy/go-yaml"
 )
 
@@ -27,7 +28,7 @@ type BeaconBlockBody struct {
 	AttesterSlashings         []*AttesterSlashing        `dynssz-max:"MAX_ATTESTER_SLASHINGS_IZAR" ssz-index:"4" ssz-max:"64" ssz-type:"progressive-list"`
 	Attestations              []*Attestation             `dynssz-max:"MAX_ATTESTATIONS_IZAR"       ssz-index:"5" ssz-max:"16" ssz-type:"progressive-list"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `ssz-index:"10"`
-	ParentExecutionRequests   *ExecutionRequests         `ssz-index:"12"`
+	ParentExecutionRequests   *heze.ExecutionRequests    `ssz-index:"12"`
 }
 
 // String returns a string version of the structure.

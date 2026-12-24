@@ -79,7 +79,7 @@ func (s *Service) EPBSProposal(ctx context.Context,
 		if proposal.ExecutionPayloadIncluded {
 			proposal.IzarContents = &apiv1izar.BlockContents{
 				Block:                    block,
-				ExecutionPayloadEnvelope: mockIzarExecutionPayloadEnvelope(),
+				ExecutionPayloadEnvelope: mockHezeExecutionPayloadEnvelope(),
 				KZGProofs:                []deneb.KZGProof{},
 				Blobs:                    []deneb.Blob{},
 			}
@@ -147,7 +147,7 @@ func mockIzarBeaconBlock(opts *api.EPBSProposalOpts) *izar.BeaconBlock {
 				BlobKZGCommitments: []deneb.KZGCommitment{},
 			},
 		},
-		ParentExecutionRequests: mockIzarExecutionRequests(),
+		ParentExecutionRequests: mockHezeExecutionRequests(),
 	}
 	if opts.VRFReveal != nil {
 		body.VRFReveal = *opts.VRFReveal
@@ -274,36 +274,5 @@ func mockHezeExecutionRequests() *heze.ExecutionRequests {
 		BuilderExits:             []*gloas.BuilderExitRequest{},
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
-	}
-}
-
-// mockIzarExecutionPayloadEnvelope returns an Izar envelope with every nilable
-// field of its payload and requests set.
-func mockIzarExecutionPayloadEnvelope() *izar.ExecutionPayloadEnvelope {
-	return &izar.ExecutionPayloadEnvelope{
-		Payload: &gloas.ExecutionPayload{
-			BaseFeePerGas:   uint256.NewInt(1),
-			ExtraData:       []byte{},
-			Transactions:    []bellatrix.Transaction{},
-			Withdrawals:     []*capella.Withdrawal{},
-			BlockAccessList: []byte{},
-		},
-		ExecutionRequests: mockIzarExecutionRequests(),
-	}
-}
-
-// mockIzarExecutionRequests returns Izar execution requests with every list
-// allocated, so that the container round-trips through JSON unchanged.
-func mockIzarExecutionRequests() *izar.ExecutionRequests {
-	return &izar.ExecutionRequests{
-		Deposits:                 []*electra.DepositRequest{},
-		Withdrawals:              []*electra.WithdrawalRequest{},
-		Consolidations:           []*electra.ConsolidationRequest{},
-		BuilderDeposits:          []*gloas.BuilderDepositRequest{},
-		BuilderExits:             []*gloas.BuilderExitRequest{},
-		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
-		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
-		VoluntaryExits:           []*izar.VoluntaryExitRequest{},
-		SweepThresholds:          []*izar.SetSweepThresholdRequest{},
 	}
 }

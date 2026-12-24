@@ -18,14 +18,15 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
 
 // signedExecutionPayloadEnvelopeYAML is the spec representation of the struct.
 type signedExecutionPayloadEnvelopeYAML struct {
-	Message   *ExecutionPayloadEnvelope `yaml:"message"`
-	Signature string                    `yaml:"signature"`
+	Message   *heze.ExecutionPayloadEnvelope `yaml:"message"`
+	Signature string                         `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.

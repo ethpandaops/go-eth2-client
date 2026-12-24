@@ -223,7 +223,7 @@ func TestVersionedParentExecutionRequests(t *testing.T) {
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{valReq},
 	}
 	gloasReqs := &gloas.ExecutionRequests{}
-	pqReqs := &izar.ExecutionRequests{}
+	pqReqs := &heze.ExecutionRequests{}
 
 	hezeBlock := &heze.BeaconBlock{Body: &heze.BeaconBlockBody{ParentExecutionRequests: hezeReqs}}
 	gloasBlock := &gloas.BeaconBlock{Body: &gloas.BeaconBlockBody{ParentExecutionRequests: gloasReqs}}

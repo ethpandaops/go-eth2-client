@@ -19,13 +19,14 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/pkg/errors"
 )
 
 // signedExecutionPayloadEnvelopeJSON is the spec representation of the struct.
 type signedExecutionPayloadEnvelopeJSON struct {
-	Message   *ExecutionPayloadEnvelope `json:"message"`
-	Signature string                    `json:"signature"`
+	Message   *heze.ExecutionPayloadEnvelope `json:"message"`
+	Signature string                         `json:"signature"`
 }
 
 // MarshalJSON implements json.Marshaler.

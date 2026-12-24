@@ -19,7 +19,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // VersionedExecutionRequests contains versioned execution layer triggered
@@ -31,7 +30,7 @@ type VersionedExecutionRequests struct {
 	Fulu    *electra.ExecutionRequests
 	Gloas   *gloas.ExecutionRequests
 	Heze    *heze.ExecutionRequests
-	Izar    *izar.ExecutionRequests
+	Izar    *heze.ExecutionRequests
 }
 
 // IsEmpty returns true if no fork-specific execution requests are populated.
@@ -254,40 +253,6 @@ func (v *VersionedExecutionRequests) String() string {
 		return v.Izar.String()
 	default:
 		return "unknown version"
-	}
-}
-
-// VoluntaryExits returns the voluntary exit requests.
-func (v *VersionedExecutionRequests) VoluntaryExits() ([]*izar.VoluntaryExitRequest, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("voluntary exit requests not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar execution requests")
-		}
-
-		return v.Izar.VoluntaryExits, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
-// SweepThresholds returns the set sweep threshold requests.
-func (v *VersionedExecutionRequests) SweepThresholds() ([]*izar.SetSweepThresholdRequest, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("set sweep threshold requests not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar execution requests")
-		}
-
-		return v.Izar.SweepThresholds, nil
-	default:
-		return nil, errors.New("unknown version")
 	}
 }
 

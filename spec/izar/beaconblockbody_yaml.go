@@ -18,6 +18,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
 )
@@ -30,7 +31,7 @@ type beaconBlockBodyYAML struct {
 	AttesterSlashings         []*AttesterSlashing        `yaml:"attester_slashings"`
 	Attestations              []*Attestation             `yaml:"attestations"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `yaml:"signed_execution_payload_bid"`
-	ParentExecutionRequests   *ExecutionRequests         `yaml:"parent_execution_requests"`
+	ParentExecutionRequests   *heze.ExecutionRequests    `yaml:"parent_execution_requests"`
 }
 
 // MarshalYAML implements yaml.Marshaler.

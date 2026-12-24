@@ -21,7 +21,6 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/pk910/dynamic-ssz/sszutils"
@@ -39,8 +38,6 @@ type ExecutionRequests struct {
 	BuilderExits             []*gloas.BuilderExitRequest
 	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest
 	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest
-	VoluntaryExits           []*izar.VoluntaryExitRequest
-	SweepThresholds          []*izar.SetSweepThresholdRequest
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -52,10 +49,9 @@ func (e *ExecutionRequests) viewType() (any, error) {
 		return (*electra.ExecutionRequests)(nil), nil
 	case version.DataVersionGloas:
 		return (*gloas.ExecutionRequests)(nil), nil
-	case version.DataVersionHeze:
+	case version.DataVersionHeze,
+		version.DataVersionIzar:
 		return (*heze.ExecutionRequests)(nil), nil
-	case version.DataVersionIzar:
-		return (*izar.ExecutionRequests)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionRequests: unsupported version %d", e.Version)
 	}
@@ -159,7 +155,7 @@ func (e *ExecutionRequests) FromView(view any) error {
 }
 
 // executionRequestsVersion maps an ExecutionRequests view type to its
-// DataVersion. Forks that share a view (Electra/Fulu) resolve to the earliest;
+// DataVersion. Forks that share a view (Electra/Fulu, Heze/Izar) resolve to the earliest;
 // fromVersioned pins the precise version before FromView runs.
 func executionRequestsVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
@@ -169,8 +165,6 @@ func executionRequestsVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.ExecutionRequests:
 		return version.DataVersionHeze, nil
-	case *izar.ExecutionRequests:
-		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("ExecutionRequests: unsupported view type %T", view)
 	}

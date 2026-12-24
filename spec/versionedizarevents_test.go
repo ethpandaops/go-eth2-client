@@ -291,16 +291,11 @@ func TestVersionedIzarAccessors(t *testing.T) {
 
 	requests := &spec.VersionedExecutionRequests{
 		Version: spec.DataVersionIzar,
-		Izar: &izar.ExecutionRequests{
+		Izar: &heze.ExecutionRequests{
 			ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 			BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}, {}},
-			VoluntaryExits:           []*izar.VoluntaryExitRequest{{}},
 		},
 	}
-
-	exits, err := requests.VoluntaryExits()
-	require.NoError(t, err)
-	require.Len(t, exits, 1)
 
 	// Izar keeps the Heze PQ registration requests in the execution requests.
 	validatorPQRegistrations, err := requests.ValidatorPQRegistrations()

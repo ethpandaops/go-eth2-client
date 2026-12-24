@@ -44,7 +44,7 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 	// nilable fields (BaseFeePerGas among them) set.
 	switch version {
 	case spec.DataVersionIzar:
-		data.Izar = &izar.SignedExecutionPayloadEnvelope{Message: mockIzarExecutionPayloadEnvelope()}
+		data.Izar = &izar.SignedExecutionPayloadEnvelope{Message: mockHezeExecutionPayloadEnvelope()}
 	case spec.DataVersionHeze:
 		data.Heze = &heze.SignedExecutionPayloadEnvelope{Message: mockHezeExecutionPayloadEnvelope()}
 	default:

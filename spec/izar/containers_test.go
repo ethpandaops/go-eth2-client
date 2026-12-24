@@ -70,20 +70,15 @@ func testSignature(value byte) izar.XMSSSignature {
 	return signature
 }
 
-func testExecutionRequests() *izar.ExecutionRequests {
-	requests := &izar.ExecutionRequests{
+func testExecutionRequests() *heze.ExecutionRequests {
+	requests := &heze.ExecutionRequests{
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}},
-		VoluntaryExits:           []*izar.VoluntaryExitRequest{{}},
-		SweepThresholds:          []*izar.SetSweepThresholdRequest{{Threshold: 33000000000}},
 	}
-	copy(requests.VoluntaryExits[0].PublicKey[:], filled(7, izar.XMSSPubKeySize))
 	copy(requests.ValidatorPQRegistrations[0].SourceAddress[:], filled(11, 20))
 	copy(requests.ValidatorPQRegistrations[0].ValidatorPubkey[:], filled(12, 48))
 	copy(requests.ValidatorPQRegistrations[0].PQData[:], filled(13, 80))
 	requests.ValidatorPQRegistrations[0].SweepThreshold = 258
-	copy(requests.SweepThresholds[0].SourceAddress[:], filled(17, 20))
-	copy(requests.SweepThresholds[0].ValidatorPubkey[:], filled(18, izar.XMSSPubKeySize))
 	copy(requests.BuilderPQRegistrations[0].SourceAddress[:], filled(14, 20))
 	copy(requests.BuilderPQRegistrations[0].BuilderPubkey[:], filled(15, 48))
 	copy(requests.BuilderPQRegistrations[0].PQData[:], filled(16, 40))
@@ -125,12 +120,6 @@ func TestContainerRoots(t *testing.T) {
 			root:  "7888079b7b36e710e79c241f9e8cb30b01a061c4e323e61a19ce418ec24da6b6",
 		},
 		{
-			name:  "ExecutionRequests",
-			value: testExecutionRequests(),
-			fresh: func() any { return &izar.ExecutionRequests{} },
-			root:  "f5d4599aedb7165fa4ac86930af125fbd888b76823089c3eece292b41b6e4963",
-		},
-		{
 			name: "IndexedAttestation",
 			value: &izar.IndexedAttestation{
 				AttestingIndices: []uint64{1, 2, 3},
@@ -160,13 +149,13 @@ func TestContainerRoots(t *testing.T) {
 		{
 			name: "SignedExecutionPayloadEnvelope",
 			value: &izar.SignedExecutionPayloadEnvelope{
-				Message: &izar.ExecutionPayloadEnvelope{
+				Message: &heze.ExecutionPayloadEnvelope{
 					Payload:           &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(0)},
 					ExecutionRequests: testExecutionRequests(),
 				},
 			},
 			fresh: func() any { return &izar.SignedExecutionPayloadEnvelope{} },
-			root:  "231d7757e2fdd05639837f3284c84d9b1112c39da4bc714116e04e83d498c45d",
+			root:  "87c516c31f2f63c562608a0bdc5fa13e82aff101002cc95fea2d147864695c57",
 		},
 	}
 

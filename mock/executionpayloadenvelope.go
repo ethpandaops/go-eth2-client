@@ -46,7 +46,7 @@ func (s *Service) ExecutionPayloadEnvelope(ctx context.Context,
 	data := &spec.VersionedExecutionPayloadEnvelope{Version: version}
 	switch version {
 	case spec.DataVersionIzar:
-		envelope := mockIzarExecutionPayloadEnvelope()
+		envelope := mockHezeExecutionPayloadEnvelope()
 		envelope.BeaconBlockRoot = opts.BeaconBlockRoot
 		data.Izar = envelope
 	case spec.DataVersionHeze:
