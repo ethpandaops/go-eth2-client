@@ -26,6 +26,7 @@ import (
 type indexedAttestationJSON struct {
 	AttestingIndices []string                `json:"attesting_indices"`
 	Data             *phase0.AttestationData `json:"data"`
+	Signature        []string                `json:"signature"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -38,6 +39,7 @@ func (a *IndexedAttestation) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&indexedAttestationJSON{
 		AttestingIndices: attestingIndices,
 		Data:             a.Data,
+		Signature:        xmssSignaturesToHex(a.Signatures),
 	})
 }
 
@@ -64,6 +66,15 @@ func (a *IndexedAttestation) UnmarshalJSON(input []byte) error {
 		return errors.New("data missing")
 	}
 	a.Data = data.Data
+
+	if data.Signature == nil {
+		return errors.New("signature missing")
+	}
+	signatures, err := xmssSignaturesFromHex(data.Signature)
+	if err != nil {
+		return errors.Wrap(err, "signature")
+	}
+	a.Signatures = signatures
 
 	return nil
 }

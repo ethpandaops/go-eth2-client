@@ -18,6 +18,7 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/codecs"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/pkg/errors"
 )
@@ -25,7 +26,7 @@ import (
 // blockContentsJSON is the spec representation of the struct.
 type blockContentsJSON struct {
 	Block                    *izar.BeaconBlock              `json:"block"`
-	ExecutionPayloadEnvelope *izar.ExecutionPayloadEnvelope `json:"execution_payload_envelope"`
+	ExecutionPayloadEnvelope *heze.ExecutionPayloadEnvelope `json:"execution_payload_envelope"`
 	KZGProofs                []deneb.KZGProof               `json:"kzg_proofs"`
 	Blobs                    []deneb.Blob                   `json:"blobs"`
 }

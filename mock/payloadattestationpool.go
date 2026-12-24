@@ -15,6 +15,7 @@ package mock
 
 import (
 	"context"
+	"fmt"
 
 	bitfield "github.com/OffchainLabs/go-bitfield"
 	"github.com/ethpandaops/go-eth2-client/api"
@@ -33,6 +34,11 @@ func (s *Service) PayloadAttestationPool(_ context.Context,
 	version, err := s.epbsVersion()
 	if err != nil {
 		return nil, err
+	}
+
+	// Izar block bodies carry no payload attestations, so there is no pool container to serve.
+	if version == spec.DataVersionIzar {
+		return nil, fmt.Errorf("payload attestations not available for version %s", version)
 	}
 
 	var slot phase0.Slot

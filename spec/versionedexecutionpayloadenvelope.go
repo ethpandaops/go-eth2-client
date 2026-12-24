@@ -18,7 +18,6 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
-	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
 
@@ -29,7 +28,7 @@ type VersionedExecutionPayloadEnvelope struct {
 	Version DataVersion
 	Gloas   *gloas.ExecutionPayloadEnvelope
 	Heze    *heze.ExecutionPayloadEnvelope
-	Izar    *izar.ExecutionPayloadEnvelope
+	Izar    *heze.ExecutionPayloadEnvelope
 }
 
 // IsEmpty returns true if no fork-specific envelope is populated.

@@ -27,6 +27,7 @@ import (
 type attestationYAML struct {
 	AggregationBits string                  `yaml:"aggregation_bits"`
 	Data            *phase0.AttestationData `yaml:"data"`
+	Signature       []string                `yaml:"signature"`
 	CommitteeBits   string                  `yaml:"committee_bits"`
 }
 
@@ -35,6 +36,7 @@ func (a *Attestation) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&attestationYAML{
 		AggregationBits: fmt.Sprintf("%#x", a.AggregationBits),
 		Data:            a.Data,
+		Signature:       xmssSignaturesToHex(a.Signatures),
 		CommitteeBits:   fmt.Sprintf("%#x", a.CommitteeBits),
 	}, yaml.Flow(true))
 	if err != nil {

@@ -71,8 +71,8 @@ type beaconStateJSON struct {
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `json:"latest_execution_payload_bid"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `json:"payload_expected_withdrawals"`
 	PTCWindow                     [][]string                          `json:"ptc_window"`
-	ValidatorPreregistrations     []*ValidatorPreregistration         `json:"validator_preregistrations"`
-	BuilderPreregistrations       []*BuilderPreregistration           `json:"builder_preregistrations"`
+	AttestingSets                 []*AttestingSet                     `json:"attesting_sets"`
+	CoreEntryBalance              string                              `json:"core_entry_balance"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -180,14 +180,9 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		}
 	}
 
-	validatorPreregistrations := b.ValidatorPreregistrations
-	if validatorPreregistrations == nil {
-		validatorPreregistrations = []*ValidatorPreregistration{}
-	}
-
-	builderPreregistrations := b.BuilderPreregistrations
-	if builderPreregistrations == nil {
-		builderPreregistrations = []*BuilderPreregistration{}
+	attestingSets := b.AttestingSets
+	if attestingSets == nil {
+		attestingSets = []*AttestingSet{}
 	}
 
 	return json.Marshal(&beaconStateJSON{
@@ -231,8 +226,8 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		LatestExecutionPayloadBid:     b.LatestExecutionPayloadBid,
 		PayloadExpectedWithdrawals:    payloadExpectedWithdrawals,
 		PTCWindow:                     pTCWindow,
-		ValidatorPreregistrations:     validatorPreregistrations,
-		BuilderPreregistrations:       builderPreregistrations,
+		AttestingSets:                 attestingSets,
+		CoreEntryBalance:              fmt.Sprintf("%d", b.CoreEntryBalance),
 	})
 }
 
@@ -602,15 +597,19 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 		}
 	}
 
-	if data.ValidatorPreregistrations == nil {
-		return errors.New("validator preregistrations missing")
+	if data.AttestingSets == nil {
+		return errors.New("attesting sets missing")
 	}
-	b.ValidatorPreregistrations = data.ValidatorPreregistrations
+	b.AttestingSets = data.AttestingSets
 
-	if data.BuilderPreregistrations == nil {
-		return errors.New("builder preregistrations missing")
+	if data.CoreEntryBalance == "" {
+		return errors.New("core entry balance missing")
 	}
-	b.BuilderPreregistrations = data.BuilderPreregistrations
+	coreEntryBalance, err := strconv.ParseUint(data.CoreEntryBalance, 10, 64)
+	if err != nil {
+		return errors.Wrap(err, "invalid value for core entry balance")
+	}
+	b.CoreEntryBalance = phase0.Gwei(coreEntryBalance)
 
 	return nil
 }

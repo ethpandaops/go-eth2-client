@@ -23,6 +23,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	apiv1izar "github.com/ethpandaops/go-eth2-client/api/v1/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
+	"github.com/ethpandaops/go-eth2-client/spec/heze"
 
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/spec"
@@ -117,9 +118,9 @@ func TestIzarEPBSProposalFromResponse(t *testing.T) {
 	ctx := context.Background()
 	s := &Service{}
 
-	envelope := &izar.ExecutionPayloadEnvelope{
+	envelope := &heze.ExecutionPayloadEnvelope{
 		Payload:           &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(7)},
-		ExecutionRequests: &izar.ExecutionRequests{},
+		ExecutionRequests: &heze.ExecutionRequests{},
 		BuilderIndex:      12,
 	}
 
@@ -137,7 +138,7 @@ func TestIzarEPBSProposalFromResponse(t *testing.T) {
 				},
 				Signature: izar.XMSSSignature{0x01},
 			},
-			ParentExecutionRequests: &izar.ExecutionRequests{},
+			ParentExecutionRequests: &heze.ExecutionRequests{},
 		},
 	}
 	block.Body.VRFReveal[0] = [izar.VRFRootSize]byte{0x09}

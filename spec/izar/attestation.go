@@ -22,13 +22,12 @@ import (
 	"github.com/pkg/errors"
 )
 
-// Attestation is the Izar attestation.  XMSS signatures cannot be aggregated, so it carries no signature.
+// Attestation is the Izar attestation, with one XMSS signature per attester in validator index order.
 type Attestation struct {
 	AggregationBits bitfield.Bitlist        `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"0" ssz-max:"131072" ssz-type:"progressive-bitlist"`
 	Data            *phase0.AttestationData `ssz-index:"1"`
-	// CommitteeBits is Bitvector[MAX_COMMITTEES_PER_SLOT], so its width follows the
-	// preset: 8 bytes at mainnet, 1 on the minimal preset.  See gloas.Attestation.
-	CommitteeBits bitfield.Bitvector64 `dynssz-size:"MAX_COMMITTEES_PER_SLOT/8" ssz-index:"3" ssz-size:"8"`
+	Signatures      []XMSSSignature         `dynssz-max:"MAX_VALIDATORS_PER_COMMITTEE*MAX_COMMITTEES_PER_SLOT" ssz-index:"2" ssz-max:"131072" ssz-type:"progressive-list"`
+	CommitteeBits   bitfield.Bitvector64    `dynssz-size:"MAX_COMMITTEES_PER_SLOT/8"                           ssz-index:"3" ssz-size:"8"`
 }
 
 // String returns a string version of the structure.

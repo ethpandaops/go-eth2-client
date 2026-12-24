@@ -1414,40 +1414,6 @@ func (v *VersionedBeaconState) String() string {
 	}
 }
 
-// ValidatorPreregistrations returns the validator preregistrations of the state.
-func (v *VersionedBeaconState) ValidatorPreregistrations() ([]*izar.ValidatorPreregistration, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("validator preregistrations not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar state")
-		}
-
-		return v.Izar.ValidatorPreregistrations, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
-// BuilderPreregistrations returns the builder preregistrations of the state.
-func (v *VersionedBeaconState) BuilderPreregistrations() ([]*izar.BuilderPreregistration, error) {
-	switch v.Version {
-	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
-		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
-		return nil, errors.New("builder preregistrations not present before izar")
-	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar state")
-		}
-
-		return v.Izar.BuilderPreregistrations, nil
-	default:
-		return nil, errors.New("unknown version")
-	}
-}
-
 // ValidatorPQRegistrations returns the validator PQ registrations of the state (EIP-8483, heze).
 func (v *VersionedBeaconState) ValidatorPQRegistrations() ([]*heze.ValidatorPQRegistration, error) {
 	switch v.Version {
@@ -1483,5 +1449,40 @@ func (v *VersionedBeaconState) BuilderPQRegistrations() ([]*heze.BuilderPQRegist
 		return nil, errors.New("builder pq registrations not present in izar")
 	default:
 		return nil, errors.New("unknown version")
+	}
+}
+
+// AttestingSets returns the attesting sets of the previous, current and next epochs,
+// indexed by epoch modulo ATTESTING_SET_EPOCHS.
+func (v *VersionedBeaconState) AttestingSets() ([]*izar.AttestingSet, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return nil, errors.New("attesting sets not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return nil, errors.New("no izar state")
+		}
+
+		return v.Izar.AttestingSets, nil
+	default:
+		return nil, errors.New("unknown version")
+	}
+}
+
+// CoreEntryBalance returns the entry budget kept for waiting core entrants.
+func (v *VersionedBeaconState) CoreEntryBalance() (phase0.Gwei, error) {
+	switch v.Version {
+	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb,
+		DataVersionElectra, DataVersionFulu, DataVersionGloas, DataVersionHeze:
+		return 0, errors.New("core entry balance not present before izar")
+	case DataVersionIzar:
+		if v.Izar == nil {
+			return 0, errors.New("no izar state")
+		}
+
+		return v.Izar.CoreEntryBalance, nil
+	default:
+		return 0, errors.New("unknown version")
 	}
 }

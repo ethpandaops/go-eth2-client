@@ -233,10 +233,10 @@ func TestSignedExecutionPayloadEnvelopeContentsIzarViewRoundtrip(t *testing.T) {
 	envelope := testGloasSignedExecutionPayloadEnvelope()
 	view := &apiv1izar.SignedExecutionPayloadEnvelopeContents{
 		SignedExecutionPayloadEnvelope: &izar.SignedExecutionPayloadEnvelope{
-			Message: &izar.ExecutionPayloadEnvelope{
+			Message: &heze.ExecutionPayloadEnvelope{
 				Payload: envelope.Message.Payload,
-				ExecutionRequests: &izar.ExecutionRequests{
-					VoluntaryExits: []*izar.VoluntaryExitRequest{{PublicKey: izar.XMSSPubKey{0x01}}},
+				ExecutionRequests: &heze.ExecutionRequests{
+					ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{SweepThreshold: 1}},
 				},
 				BuilderIndex:    envelope.Message.BuilderIndex,
 				BeaconBlockRoot: envelope.Message.BeaconBlockRoot,

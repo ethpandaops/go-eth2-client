@@ -44,9 +44,12 @@ func (s *Service) PayloadAttestationData(ctx context.Context,
 	}
 
 	data := &spec.VersionedPayloadAttestationData{Version: version}
-	if version == spec.DataVersionHeze {
+	switch version {
+	case spec.DataVersionIzar:
+		data.Izar = attestationData
+	case spec.DataVersionHeze:
 		data.Heze = attestationData
-	} else {
+	default:
 		data.Gloas = attestationData
 	}
 

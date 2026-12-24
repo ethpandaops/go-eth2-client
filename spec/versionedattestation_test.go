@@ -23,6 +23,7 @@ import (
 	"github.com/OffchainLabs/go-bitfield"
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/stretchr/testify/assert"
 )
@@ -100,8 +101,8 @@ func TestVersionedAttestation_UnmarshalJSON(t *testing.T) {
 		bits      uint64
 	}{
 		{
-			name:      "IzarAttestationWithoutSignature",
-			input:     `{"aggregation_bits":"0x0b","data":` + data + `,"committee_bits":"0x0200000000000000"}`,
+			name:      "IzarAttestationWithSignatureList",
+			input:     `{"aggregation_bits":"0x0b","data":` + data + `,"signature":["0x` + strings.Repeat("01", izar.XMSSSignatureSize) + `","0x` + strings.Repeat("02", izar.XMSSSignatureSize) + `"],"committee_bits":"0x0200000000000000"}`,
 			version:   spec.DataVersionIzar,
 			committee: 1,
 			bits:      2,
@@ -132,6 +133,17 @@ func TestVersionedAttestation_UnmarshalJSON(t *testing.T) {
 			attestationData, err := attestation.Data()
 			require.NoError(t, err)
 			require.Equal(t, phase0.Slot(4070), attestationData.Slot)
+
+			signatures, err := attestation.XMSSSignatures()
+			if test.version != spec.DataVersionIzar {
+				require.Error(t, err)
+
+				return
+			}
+
+			require.NoError(t, err)
+			require.Len(t, signatures, 2)
+			require.Equal(t, byte(0x02), signatures[1][0])
 		})
 	}
 }

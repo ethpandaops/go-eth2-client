@@ -7,6 +7,8 @@ types:
     output: attestation_ssz.go
   - name: AttesterSlashing
     output: attesterslashing_ssz.go
+  - name: AttestingSet
+    output: attestingset_ssz.go
   - name: BeaconBlock
     output: beaconblock_ssz.go
   - name: BeaconBlockBody
@@ -15,14 +17,6 @@ types:
     output: beaconstate_ssz.go
   - name: Builder
     output: builder_ssz.go
-  - name: BuilderPreregistration
-    output: builderpreregistration_ssz.go
-  - name: BuilderPreregistrationRequest
-    output: builderpreregistrationrequest_ssz.go
-  - name: ExecutionPayloadEnvelope
-    output: executionpayloadenvelope_ssz.go
-  - name: ExecutionRequests
-    output: executionrequests_ssz.go
   - name: IndexedAttestation
     output: indexedattestation_ssz.go
   - name: PayloadAttestationMessage
@@ -39,15 +33,7 @@ types:
     output: signedexecutionpayloadenvelope_ssz.go
   - name: SignedProposerPreferences
     output: signedproposerpreferences_ssz.go
-  - name: SetSweepThresholdRequest
-    output: setsweepthresholdrequest_ssz.go
   - name: SingleAttestation
     output: singleattestation_ssz.go
   - name: Validator
     output: validator_ssz.go
-  - name: ValidatorPreregistration
-    output: validatorpreregistration_ssz.go
-  - name: ValidatorPreregistrationRequest
-    output: validatorpreregistrationrequest_ssz.go
-  - name: VoluntaryExitRequest
-    output: voluntaryexitrequest_ssz.go

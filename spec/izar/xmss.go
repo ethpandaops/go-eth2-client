@@ -15,6 +15,9 @@ package izar
 
 import (
 	"encoding/binary"
+	"encoding/hex"
+	"fmt"
+	"strings"
 
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 )
@@ -64,4 +67,30 @@ func (p XMSSPubKey) DepositPubKey() phase0.BLSPubKey {
 	copy(pubkey[DepositPrefixSize:], p[:])
 
 	return pubkey
+}
+func xmssSignaturesToHex(signatures []XMSSSignature) []string {
+	res := make([]string, len(signatures))
+	for i := range signatures {
+		res[i] = fmt.Sprintf("%#x", signatures[i])
+	}
+
+	return res
+}
+
+func xmssSignaturesFromHex(input []string) ([]XMSSSignature, error) {
+	res := make([]XMSSSignature, len(input))
+	for i := range input {
+		data, err := hex.DecodeString(strings.TrimPrefix(input[i], "0x"))
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for signature %d: %w", i, err)
+		}
+
+		if len(data) != XMSSSignatureSize {
+			return nil, fmt.Errorf("incorrect length %d for signature %d", len(data), i)
+		}
+
+		copy(res[i][:], data)
+	}
+
+	return res, nil
 }

@@ -18,10 +18,9 @@ import (
 
 	"github.com/ethpandaops/go-eth2-client/api"
 	"github.com/ethpandaops/go-eth2-client/spec"
-	"github.com/ethpandaops/go-eth2-client/spec/bellatrix"
-	"github.com/ethpandaops/go-eth2-client/spec/capella"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // SignedExecutionPayloadEnvelope fetches a signed execution payload envelope given a block ID.
@@ -41,26 +40,15 @@ func (s *Service) SignedExecutionPayloadEnvelope(ctx context.Context,
 	}
 
 	data := &spec.VersionedSignedExecutionPayloadEnvelope{Version: version}
-	if version == spec.DataVersionHeze {
-		data.Heze = &heze.SignedExecutionPayloadEnvelope{
-			Message: &heze.ExecutionPayloadEnvelope{
-				Payload: &gloas.ExecutionPayload{
-					Transactions: []bellatrix.Transaction{},
-					Withdrawals:  []*capella.Withdrawal{},
-				},
-				ExecutionRequests: mockHezeExecutionRequests(),
-			},
-		}
-	} else {
-		data.Gloas = &gloas.SignedExecutionPayloadEnvelope{
-			Message: &gloas.ExecutionPayloadEnvelope{
-				Payload: &gloas.ExecutionPayload{
-					Transactions: []bellatrix.Transaction{},
-					Withdrawals:  []*capella.Withdrawal{},
-				},
-				ExecutionRequests: mockGloasExecutionRequests(),
-			},
-		}
+	// Every arm reuses the envelope of the proposal mock, whose payload has its
+	// nilable fields (BaseFeePerGas among them) set.
+	switch version {
+	case spec.DataVersionIzar:
+		data.Izar = &izar.SignedExecutionPayloadEnvelope{Message: mockHezeExecutionPayloadEnvelope()}
+	case spec.DataVersionHeze:
+		data.Heze = &heze.SignedExecutionPayloadEnvelope{Message: mockHezeExecutionPayloadEnvelope()}
+	default:
+		data.Gloas = &gloas.SignedExecutionPayloadEnvelope{Message: mockGloasExecutionPayloadEnvelope()}
 	}
 
 	return &api.Response[*spec.VersionedSignedExecutionPayloadEnvelope]{

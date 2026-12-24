@@ -28,6 +28,7 @@ import (
 type attestationJSON struct {
 	AggregationBits string                  `json:"aggregation_bits"`
 	Data            *phase0.AttestationData `json:"data"`
+	Signature       []string                `json:"signature"`
 	CommitteeBits   string                  `json:"committee_bits"`
 }
 
@@ -36,6 +37,7 @@ func (a *Attestation) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&attestationJSON{
 		AggregationBits: fmt.Sprintf("%#x", a.AggregationBits),
 		Data:            a.Data,
+		Signature:       xmssSignaturesToHex(a.Signatures),
 		CommitteeBits:   fmt.Sprintf("%#x", a.CommitteeBits),
 	})
 }
@@ -60,6 +62,15 @@ func (a *Attestation) UnmarshalJSON(input []byte) error {
 		return errors.New("data missing")
 	}
 	a.Data = data.Data
+
+	if data.Signature == nil {
+		return errors.New("signature missing")
+	}
+	signatures, err := xmssSignaturesFromHex(data.Signature)
+	if err != nil {
+		return errors.Wrap(err, "signature")
+	}
+	a.Signatures = signatures
 
 	if data.CommitteeBits == "" {
 		return errors.New("committee bits missing")

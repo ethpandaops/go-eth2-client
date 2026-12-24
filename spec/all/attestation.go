@@ -35,6 +35,7 @@ type Attestation struct {
 	AggregationBits bitfield.Bitlist
 	Data            *phase0.AttestationData
 	Signature       phase0.BLSSignature
+	Signatures      []izar.XMSSSignature
 	CommitteeBits   bitfield.Bitvector64
 }
 

@@ -26,6 +26,7 @@ import (
 type indexedAttestationYAML struct {
 	AttestingIndices []uint64                `yaml:"attesting_indices"`
 	Data             *phase0.AttestationData `yaml:"data"`
+	Signature        []string                `yaml:"signature"`
 }
 
 // MarshalYAML implements yaml.Marshaler.
@@ -33,6 +34,7 @@ func (a *IndexedAttestation) MarshalYAML() ([]byte, error) {
 	yamlBytes, err := yaml.MarshalWithOptions(&indexedAttestationYAML{
 		AttestingIndices: a.AttestingIndices,
 		Data:             a.Data,
+		Signature:        xmssSignaturesToHex(a.Signatures),
 	}, yaml.Flow(true))
 	if err != nil {
 		return nil, err
