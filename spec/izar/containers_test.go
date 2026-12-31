@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/goccy/go-yaml"
 	"github.com/holiman/uint256"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/stretchr/testify/require"
@@ -195,4 +196,28 @@ func TestContainerRoots(t *testing.T) {
 	require.Equal(t, "8900000009000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008a000000020d", hex.EncodeToString(encoded[:138]))
 	encodedHash := sha256.Sum256(encoded)
 	require.Equal(t, "115e1dbaaed9f0545d53322b0a345cbcbe7cb724ccd79dae78127e8a9e202932", hex.EncodeToString(encodedHash[:]))
+}
+
+func TestIzarDepositYAML(t *testing.T) {
+	requests := testExecutionRequests()
+	encoded, err := yaml.Marshal(requests)
+	require.NoError(t, err)
+
+	var decoded izar.ExecutionRequests
+	require.NoError(t, yaml.Unmarshal(encoded, &decoded))
+	root, err := requests.HashTreeRoot()
+	require.NoError(t, err)
+	decodedRoot, err := decoded.HashTreeRoot()
+	require.NoError(t, err)
+	require.Equal(t, root, decodedRoot)
+
+	deposit := &izar.PendingValidatorDeposit{
+		PublicKey: izar.XMSSPubKey{1}, VRFRoot: izar.VRFRoot{2}, Amount: 32, MaxEffectiveBalance: 64, Slot: 57,
+	}
+	encoded, err = yaml.Marshal(deposit)
+	require.NoError(t, err)
+
+	var pending izar.PendingValidatorDeposit
+	require.NoError(t, yaml.Unmarshal(encoded, &pending))
+	require.Equal(t, *deposit, pending)
 }

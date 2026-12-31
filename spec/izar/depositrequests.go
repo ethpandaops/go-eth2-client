@@ -35,11 +35,11 @@ type ValidatorDepositRequest struct {
 }
 
 type validatorDepositRequestWire struct {
-	PublicKey           string                      `json:"pubkey" yaml:"pubkey"`
-	VRFRoot             string                      `json:"vrf_root" yaml:"vrf_root"`
-	ExecutionAddress    *bellatrix.ExecutionAddress `json:"execution_address" yaml:"execution_address"`
+	PublicKey           string                      `json:"pubkey"                yaml:"pubkey"`
+	VRFRoot             string                      `json:"vrf_root"              yaml:"vrf_root"`
+	ExecutionAddress    *bellatrix.ExecutionAddress `json:"execution_address"     yaml:"execution_address"`
 	MaxEffectiveBalance *phase0.Gwei                `json:"max_effective_balance" yaml:"max_effective_balance"`
-	Amount              *phase0.Gwei                `json:"amount" yaml:"amount"`
+	Amount              *phase0.Gwei                `json:"amount"                yaml:"amount"`
 }
 
 func (d *ValidatorDepositRequest) wire() validatorDepositRequestWire {
@@ -115,9 +115,9 @@ type BuilderDepositRequest struct {
 }
 
 type builderDepositRequestWire struct {
-	PublicKey        string                      `json:"pubkey" yaml:"pubkey"`
+	PublicKey        string                      `json:"pubkey"            yaml:"pubkey"`
 	ExecutionAddress *bellatrix.ExecutionAddress `json:"execution_address" yaml:"execution_address"`
-	Amount           *phase0.Gwei                `json:"amount" yaml:"amount"`
+	Amount           *phase0.Gwei                `json:"amount"            yaml:"amount"`
 }
 
 func (d *BuilderDepositRequest) wire() builderDepositRequestWire {
@@ -187,12 +187,12 @@ type PendingValidatorDeposit struct {
 }
 
 type pendingValidatorDepositWire struct {
-	PublicKey           string                      `json:"pubkey" yaml:"pubkey"`
-	VRFRoot             string                      `json:"vrf_root" yaml:"vrf_root"`
-	ExecutionAddress    *bellatrix.ExecutionAddress `json:"execution_address" yaml:"execution_address"`
+	PublicKey           string                      `json:"pubkey"                yaml:"pubkey"`
+	VRFRoot             string                      `json:"vrf_root"              yaml:"vrf_root"`
+	ExecutionAddress    *bellatrix.ExecutionAddress `json:"execution_address"     yaml:"execution_address"`
 	MaxEffectiveBalance *phase0.Gwei                `json:"max_effective_balance" yaml:"max_effective_balance"`
-	Amount              *phase0.Gwei                `json:"amount" yaml:"amount"`
-	Slot                *phase0.Slot                `json:"slot" yaml:"slot"`
+	Amount              *phase0.Gwei                `json:"amount"                yaml:"amount"`
+	Slot                *phase0.Slot                `json:"slot"                  yaml:"slot"`
 }
 
 func (d *PendingValidatorDeposit) wire() pendingValidatorDepositWire {

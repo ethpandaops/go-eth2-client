@@ -26,27 +26,27 @@ import (
 
 // ExecutionRequests represents the execution layer triggered requests of an Izar payload.
 type ExecutionRequests struct {
-	Deposits                 []*electra.DepositRequest              `ssz-index:"0" ssz-type:"progressive-list"`
-	Withdrawals              []*electra.WithdrawalRequest           `ssz-index:"1" ssz-type:"progressive-list" dynssz-max:"MAX_WITHDRAWAL_REQUESTS_PER_PAYLOAD" ssz-max:"16"`
-	Consolidations           []*electra.ConsolidationRequest        `ssz-index:"2" ssz-type:"progressive-list" dynssz-max:"MAX_CONSOLIDATION_REQUESTS_PER_PAYLOAD" ssz-max:"2"`
-	LegacyBuilderDeposits    []*gloas.BuilderDepositRequest         `ssz-index:"3" ssz-type:"progressive-list" dynssz-max:"MAX_LEGACY_BUILDER_DEPOSIT_REQUESTS_PER_PAYLOAD" ssz-max:"64"`
-	BuilderExits             []*gloas.BuilderExitRequest            `ssz-index:"4" ssz-type:"progressive-list" dynssz-max:"MAX_BUILDER_EXIT_REQUESTS_PER_PAYLOAD" ssz-max:"16"`
-	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest `ssz-index:"5" ssz-type:"progressive-list" dynssz-max:"MAX_VALIDATOR_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD" ssz-max:"1024"`
-	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `ssz-index:"6" ssz-type:"progressive-list" dynssz-max:"MAX_BUILDER_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD" ssz-max:"1024"`
-	ValidatorDeposits        []*ValidatorDepositRequest             `ssz-index:"7" ssz-type:"progressive-list" dynssz-max:"MAX_VALIDATOR_DEPOSIT_REQUESTS_PER_PAYLOAD" ssz-max:"64"`
-	IzarBuilderDeposits      []*BuilderDepositRequest               `ssz-index:"8" ssz-type:"progressive-list" dynssz-max:"MAX_BUILDER_DEPOSIT_REQUESTS_PER_PAYLOAD" ssz-max:"64"`
+	Deposits                 []*electra.DepositRequest              `ssz-index:"0"                                                   ssz-type:"progressive-list"`
+	Withdrawals              []*electra.WithdrawalRequest           `dynssz-max:"MAX_WITHDRAWAL_REQUESTS_PER_PAYLOAD"                ssz-index:"1"               ssz-max:"16"   ssz-type:"progressive-list"`
+	Consolidations           []*electra.ConsolidationRequest        `dynssz-max:"MAX_CONSOLIDATION_REQUESTS_PER_PAYLOAD"             ssz-index:"2"               ssz-max:"2"    ssz-type:"progressive-list"`
+	LegacyBuilderDeposits    []*gloas.BuilderDepositRequest         `dynssz-max:"MAX_LEGACY_BUILDER_DEPOSIT_REQUESTS_PER_PAYLOAD"    ssz-index:"3"               ssz-max:"64"   ssz-type:"progressive-list"`
+	BuilderExits             []*gloas.BuilderExitRequest            `dynssz-max:"MAX_BUILDER_EXIT_REQUESTS_PER_PAYLOAD"              ssz-index:"4"               ssz-max:"16"   ssz-type:"progressive-list"`
+	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest `dynssz-max:"MAX_VALIDATOR_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD" ssz-index:"5"               ssz-max:"1024" ssz-type:"progressive-list"`
+	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `dynssz-max:"MAX_BUILDER_PQ_REGISTRATION_REQUESTS_PER_PAYLOAD"   ssz-index:"6"               ssz-max:"1024" ssz-type:"progressive-list"`
+	ValidatorDeposits        []*ValidatorDepositRequest             `dynssz-max:"MAX_VALIDATOR_DEPOSIT_REQUESTS_PER_PAYLOAD"         ssz-index:"7"               ssz-max:"64"   ssz-type:"progressive-list"`
+	IzarBuilderDeposits      []*BuilderDepositRequest               `dynssz-max:"MAX_BUILDER_DEPOSIT_REQUESTS_PER_PAYLOAD"           ssz-index:"8"               ssz-max:"64"   ssz-type:"progressive-list"`
 }
 
 type executionRequestsWire struct {
-	Deposits                 []*electra.DepositRequest              `json:"deposits" yaml:"deposits"`
-	Withdrawals              []*electra.WithdrawalRequest           `json:"withdrawals" yaml:"withdrawals"`
-	Consolidations           []*electra.ConsolidationRequest        `json:"consolidations" yaml:"consolidations"`
-	LegacyBuilderDeposits    []*gloas.BuilderDepositRequest         `json:"legacy_builder_deposits" yaml:"legacy_builder_deposits"`
-	BuilderExits             []*gloas.BuilderExitRequest            `json:"builder_exits" yaml:"builder_exits"`
+	Deposits                 []*electra.DepositRequest              `json:"deposits"                   yaml:"deposits"`
+	Withdrawals              []*electra.WithdrawalRequest           `json:"withdrawals"                yaml:"withdrawals"`
+	Consolidations           []*electra.ConsolidationRequest        `json:"consolidations"             yaml:"consolidations"`
+	LegacyBuilderDeposits    []*gloas.BuilderDepositRequest         `json:"legacy_builder_deposits"    yaml:"legacy_builder_deposits"`
+	BuilderExits             []*gloas.BuilderExitRequest            `json:"builder_exits"              yaml:"builder_exits"`
 	ValidatorPQRegistrations []*heze.ValidatorPQRegistrationRequest `json:"validator_pq_registrations" yaml:"validator_pq_registrations"`
-	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `json:"builder_pq_registrations" yaml:"builder_pq_registrations"`
-	ValidatorDeposits        []*ValidatorDepositRequest             `json:"validator_deposits" yaml:"validator_deposits"`
-	IzarBuilderDeposits      []*BuilderDepositRequest               `json:"builder_deposits" yaml:"builder_deposits"`
+	BuilderPQRegistrations   []*heze.BuilderPQRegistrationRequest   `json:"builder_pq_registrations"   yaml:"builder_pq_registrations"`
+	ValidatorDeposits        []*ValidatorDepositRequest             `json:"validator_deposits"         yaml:"validator_deposits"`
+	IzarBuilderDeposits      []*BuilderDepositRequest               `json:"builder_deposits"           yaml:"builder_deposits"`
 }
 
 func presentRequests[T any](requests []*T) []*T {

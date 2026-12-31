@@ -68,7 +68,7 @@ type BeaconState struct {
 	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_IZAR" ssz-index:"45"              ssz-size:"96,64"`
 	AttestingSets                 []*AttestingSet                     `dynssz-size:"ATTESTING_SET_EPOCHS"                                 ssz-index:"48"              ssz-size:"3"`
 	CoreEntryBalance              phase0.Gwei                         `ssz-index:"49"`
-	PendingValidatorDeposits      []*PendingValidatorDeposit          `ssz-index:"50" ssz-type:"progressive-list"`
+	PendingValidatorDeposits      []*PendingValidatorDeposit          `ssz-index:"50"                                                     ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.
