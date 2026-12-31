@@ -16,13 +16,12 @@ package izar
 import (
 	"fmt"
 
-	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/goccy/go-yaml"
 )
 
 // SignedExecutionPayloadEnvelope is the Izar signed execution payload envelope, signed with XMSS.
 type SignedExecutionPayloadEnvelope struct {
-	Message   *heze.ExecutionPayloadEnvelope
+	Message   *ExecutionPayloadEnvelope
 	Signature XMSSSignature
 }
 

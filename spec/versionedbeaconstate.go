@@ -620,7 +620,19 @@ func (v *VersionedBeaconState) EarliestConsolidationEpoch() (phase0.Epoch, error
 	}
 }
 
-// PendingDeposits returns the pending deposits of the state.
+// PendingValidatorDeposits returns the pending validator deposits in Izar.
+func (v *VersionedBeaconState) PendingValidatorDeposits() ([]*izar.PendingValidatorDeposit, error) {
+	if v.Version != DataVersionIzar {
+		return nil, errors.New("pending validator deposits are not present before izar")
+	}
+	if v.Izar == nil {
+		return nil, errors.New("no izar state")
+	}
+
+	return v.Izar.PendingValidatorDeposits, nil
+}
+
+// PendingDeposits returns the legacy pending deposits of the state.
 func (v *VersionedBeaconState) PendingDeposits() ([]*electra.PendingDeposit, error) {
 	switch v.Version {
 	case DataVersionPhase0, DataVersionAltair, DataVersionBellatrix, DataVersionCapella, DataVersionDeneb:
@@ -650,11 +662,7 @@ func (v *VersionedBeaconState) PendingDeposits() ([]*electra.PendingDeposit, err
 
 		return v.Heze.PendingDeposits, nil
 	case DataVersionIzar:
-		if v.Izar == nil {
-			return nil, errors.New("no izar state")
-		}
-
-		return v.Izar.PendingDeposits, nil
+		return nil, errors.New("legacy pending deposits are not present in izar")
 	default:
 		return nil, errors.New("unknown version")
 	}

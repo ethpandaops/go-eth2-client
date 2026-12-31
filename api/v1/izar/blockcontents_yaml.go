@@ -18,7 +18,6 @@ import (
 	"encoding/json"
 
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
-	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/goccy/go-yaml"
 	"github.com/pkg/errors"
@@ -27,7 +26,7 @@ import (
 // blockContentsYAML is the spec representation of the struct.
 type blockContentsYAML struct {
 	Block                    *izar.BeaconBlock              `yaml:"block"`
-	ExecutionPayloadEnvelope *heze.ExecutionPayloadEnvelope `yaml:"execution_payload_envelope"`
+	ExecutionPayloadEnvelope *izar.ExecutionPayloadEnvelope `yaml:"execution_payload_envelope"`
 	KZGProofs                []deneb.KZGProof               `yaml:"kzg_proofs"`
 	Blobs                    []deneb.Blob                   `yaml:"blobs"`
 }

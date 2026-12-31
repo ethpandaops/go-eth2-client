@@ -19,7 +19,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/pkg/errors"
 )
 
@@ -31,7 +30,7 @@ type beaconBlockBodyJSON struct {
 	AttesterSlashings         []*AttesterSlashing        `json:"attester_slashings"`
 	Attestations              []*Attestation             `json:"attestations"`
 	SignedExecutionPayloadBid *SignedExecutionPayloadBid `json:"signed_execution_payload_bid"`
-	ParentExecutionRequests   *heze.ExecutionRequests    `json:"parent_execution_requests"`
+	ParentExecutionRequests   *ExecutionRequests         `json:"parent_execution_requests"`
 }
 
 // MarshalJSON implements json.Marshaler.

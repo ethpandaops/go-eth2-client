@@ -291,7 +291,7 @@ func TestVersionedIzarAccessors(t *testing.T) {
 
 	requests := &spec.VersionedExecutionRequests{
 		Version: spec.DataVersionIzar,
-		Izar: &heze.ExecutionRequests{
+		Izar: &izar.ExecutionRequests{
 			ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 			BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}, {}},
 		},

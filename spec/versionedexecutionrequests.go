@@ -19,6 +19,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 )
 
 // VersionedExecutionRequests contains versioned execution layer triggered
@@ -30,7 +31,7 @@ type VersionedExecutionRequests struct {
 	Fulu    *electra.ExecutionRequests
 	Gloas   *gloas.ExecutionRequests
 	Heze    *heze.ExecutionRequests
-	Izar    *heze.ExecutionRequests
+	Izar    *izar.ExecutionRequests
 }
 
 // IsEmpty returns true if no fork-specific execution requests are populated.
@@ -181,10 +182,34 @@ func (v *VersionedExecutionRequests) BuilderDeposits() ([]*gloas.BuilderDepositR
 			return nil, errors.New("no izar execution requests")
 		}
 
-		return v.Izar.BuilderDeposits, nil
+		return v.Izar.LegacyBuilderDeposits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
+}
+
+// ValidatorDeposits returns Izar validator deposit requests.
+func (v *VersionedExecutionRequests) ValidatorDeposits() ([]*izar.ValidatorDepositRequest, error) {
+	if v.Version != DataVersionIzar {
+		return nil, errors.New("validator deposit requests are not present before izar")
+	}
+	if v.Izar == nil {
+		return nil, errors.New("no izar execution requests")
+	}
+
+	return v.Izar.ValidatorDeposits, nil
+}
+
+// IzarBuilderDeposits returns Izar XMSS builder deposit requests.
+func (v *VersionedExecutionRequests) IzarBuilderDeposits() ([]*izar.BuilderDepositRequest, error) {
+	if v.Version != DataVersionIzar {
+		return nil, errors.New("XMSS builder deposit requests are not present before izar")
+	}
+	if v.Izar == nil {
+		return nil, errors.New("no izar execution requests")
+	}
+
+	return v.Izar.IzarBuilderDeposits, nil
 }
 
 // BuilderExits returns the builder exit requests (EIP-8282, gloas onwards).

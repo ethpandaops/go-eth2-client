@@ -55,7 +55,6 @@ type BeaconState struct {
 	EarliestExitEpoch             phase0.Epoch                        `ssz-index:"31"`
 	ConsolidationBalanceToConsume phase0.Gwei                         `ssz-index:"32"`
 	EarliestConsolidationEpoch    phase0.Epoch                        `ssz-index:"33"`
-	PendingDeposits               []*electra.PendingDeposit           `ssz-index:"34"                                                     ssz-type:"progressive-list"`
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `ssz-index:"35"                                                     ssz-type:"progressive-list"`
 	PendingConsolidations         []*electra.PendingConsolidation     `ssz-index:"36"                                                     ssz-type:"progressive-list"`
 	ProposerLookahead             []phase0.ValidatorIndex             `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH"               ssz-index:"37"              ssz-size:"64"`
@@ -66,9 +65,10 @@ type BeaconState struct {
 	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal   `ssz-index:"42"                                                     ssz-type:"progressive-list"`
 	LatestExecutionPayloadBid     *gloas.ExecutionPayloadBid          `ssz-index:"43"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal               `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD"                           ssz-index:"44"              ssz-max:"16"        ssz-type:"progressive-list"`
-	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_IZAR" ssz-index:"45"              ssz-size:"96,32"`
+	PTCWindow                     [][]phase0.ValidatorIndex           `dynssz-size:"(2+MIN_SEED_LOOKAHEAD)*SLOTS_PER_EPOCH,PTC_SIZE_IZAR" ssz-index:"45"              ssz-size:"96,64"`
 	AttestingSets                 []*AttestingSet                     `dynssz-size:"ATTESTING_SET_EPOCHS"                                 ssz-index:"48"              ssz-size:"3"`
 	CoreEntryBalance              phase0.Gwei                         `ssz-index:"49"`
+	PendingValidatorDeposits      []*PendingValidatorDeposit          `ssz-index:"50"                                                     ssz-type:"progressive-list"`
 }
 
 // String returns a string version of the structure.

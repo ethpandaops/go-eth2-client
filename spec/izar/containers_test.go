@@ -25,6 +25,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
 	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/goccy/go-yaml"
 	"github.com/holiman/uint256"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/stretchr/testify/require"
@@ -70,8 +71,10 @@ func testSignature(value byte) izar.XMSSSignature {
 	return signature
 }
 
-func testExecutionRequests() *heze.ExecutionRequests {
-	requests := &heze.ExecutionRequests{
+func testExecutionRequests() *izar.ExecutionRequests {
+	requests := &izar.ExecutionRequests{
+		ValidatorDeposits:        []*izar.ValidatorDepositRequest{{PublicKey: izar.XMSSPubKey{1}, Amount: 32}},
+		IzarBuilderDeposits:      []*izar.BuilderDepositRequest{{PublicKey: izar.XMSSPubKey{2}, Amount: 64}},
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}},
 	}
@@ -149,13 +152,13 @@ func TestContainerRoots(t *testing.T) {
 		{
 			name: "SignedExecutionPayloadEnvelope",
 			value: &izar.SignedExecutionPayloadEnvelope{
-				Message: &heze.ExecutionPayloadEnvelope{
+				Message: &izar.ExecutionPayloadEnvelope{
 					Payload:           &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(0)},
 					ExecutionRequests: testExecutionRequests(),
 				},
 			},
 			fresh: func() any { return &izar.SignedExecutionPayloadEnvelope{} },
-			root:  "87c516c31f2f63c562608a0bdc5fa13e82aff101002cc95fea2d147864695c57",
+			root:  "b6964291b563c634cfe905f5f48a964cee1b85590646fb0ed1978ed0a9c5596e",
 		},
 	}
 
@@ -193,4 +196,28 @@ func TestContainerRoots(t *testing.T) {
 	require.Equal(t, "8900000009000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008a000000020d", hex.EncodeToString(encoded[:138]))
 	encodedHash := sha256.Sum256(encoded)
 	require.Equal(t, "115e1dbaaed9f0545d53322b0a345cbcbe7cb724ccd79dae78127e8a9e202932", hex.EncodeToString(encodedHash[:]))
+}
+
+func TestIzarDepositYAML(t *testing.T) {
+	requests := testExecutionRequests()
+	encoded, err := yaml.Marshal(requests)
+	require.NoError(t, err)
+
+	var decoded izar.ExecutionRequests
+	require.NoError(t, yaml.Unmarshal(encoded, &decoded))
+	root, err := requests.HashTreeRoot()
+	require.NoError(t, err)
+	decodedRoot, err := decoded.HashTreeRoot()
+	require.NoError(t, err)
+	require.Equal(t, root, decodedRoot)
+
+	deposit := &izar.PendingValidatorDeposit{
+		PublicKey: izar.XMSSPubKey{1}, VRFRoot: izar.VRFRoot{2}, Amount: 32, MaxEffectiveBalance: 64, Slot: 57,
+	}
+	encoded, err = yaml.Marshal(deposit)
+	require.NoError(t, err)
+
+	var pending izar.PendingValidatorDeposit
+	require.NoError(t, yaml.Unmarshal(encoded, &pending))
+	require.Equal(t, *deposit, pending)
 }

@@ -59,7 +59,7 @@ type beaconStateJSON struct {
 	EarliestExitEpoch             string                              `json:"earliest_exit_epoch"`
 	ConsolidationBalanceToConsume string                              `json:"consolidation_balance_to_consume"`
 	EarliestConsolidationEpoch    string                              `json:"earliest_consolidation_epoch"`
-	PendingDeposits               []*electra.PendingDeposit           `json:"pending_deposits"`
+	PendingValidatorDeposits      []*PendingValidatorDeposit          `json:"pending_validator_deposits"`
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `json:"pending_partial_withdrawals"`
 	PendingConsolidations         []*electra.PendingConsolidation     `json:"pending_consolidations"`
 	ProposerLookahead             []string                            `json:"proposer_lookahead"`
@@ -132,9 +132,9 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		historicalSummaries = []*capella.HistoricalSummary{}
 	}
 
-	pendingDeposits := b.PendingDeposits
-	if pendingDeposits == nil {
-		pendingDeposits = []*electra.PendingDeposit{}
+	pendingValidatorDeposits := b.PendingValidatorDeposits
+	if pendingValidatorDeposits == nil {
+		pendingValidatorDeposits = []*PendingValidatorDeposit{}
 	}
 
 	pendingPartialWithdrawals := b.PendingPartialWithdrawals
@@ -214,7 +214,7 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		EarliestExitEpoch:             fmt.Sprintf("%d", b.EarliestExitEpoch),
 		ConsolidationBalanceToConsume: fmt.Sprintf("%d", b.ConsolidationBalanceToConsume),
 		EarliestConsolidationEpoch:    fmt.Sprintf("%d", b.EarliestConsolidationEpoch),
-		PendingDeposits:               pendingDeposits,
+		PendingValidatorDeposits:      pendingValidatorDeposits,
 		PendingPartialWithdrawals:     pendingPartialWithdrawals,
 		PendingConsolidations:         pendingConsolidations,
 		ProposerLookahead:             proposerLookahead,
@@ -512,10 +512,10 @@ func (b *BeaconState) UnmarshalJSON(input []byte) error {
 	}
 	b.EarliestConsolidationEpoch = phase0.Epoch(earliestConsolidationEpoch)
 
-	if data.PendingDeposits == nil {
-		return errors.New("pending deposits missing")
+	if data.PendingValidatorDeposits == nil {
+		return errors.New("pending validator deposits missing")
 	}
-	b.PendingDeposits = data.PendingDeposits
+	b.PendingValidatorDeposits = data.PendingValidatorDeposits
 
 	if data.PendingPartialWithdrawals == nil {
 		return errors.New("pending partial withdrawals missing")

@@ -233,9 +233,9 @@ func TestSignedExecutionPayloadEnvelopeContentsIzarViewRoundtrip(t *testing.T) {
 	envelope := testGloasSignedExecutionPayloadEnvelope()
 	view := &apiv1izar.SignedExecutionPayloadEnvelopeContents{
 		SignedExecutionPayloadEnvelope: &izar.SignedExecutionPayloadEnvelope{
-			Message: &heze.ExecutionPayloadEnvelope{
+			Message: &izar.ExecutionPayloadEnvelope{
 				Payload: envelope.Message.Payload,
-				ExecutionRequests: &heze.ExecutionRequests{
+				ExecutionRequests: &izar.ExecutionRequests{
 					ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{SweepThreshold: 1}},
 				},
 				BuilderIndex:    envelope.Message.BuilderIndex,
