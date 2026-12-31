@@ -20,6 +20,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/heze"
+	"github.com/ethpandaops/go-eth2-client/spec/izar"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -43,9 +44,10 @@ func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
 	switch e.Version {
 	case version.DataVersionGloas:
 		return (*gloas.ExecutionPayloadEnvelope)(nil), nil
-	case version.DataVersionHeze,
-		version.DataVersionIzar:
+	case version.DataVersionHeze:
 		return (*heze.ExecutionPayloadEnvelope)(nil), nil
+	case version.DataVersionIzar:
+		return (*izar.ExecutionPayloadEnvelope)(nil), nil
 	default:
 		return nil, fmt.Errorf("ExecutionPayloadEnvelope: unsupported version %d", e.Version)
 	}
@@ -165,6 +167,8 @@ func executionPayloadEnvelopeVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.ExecutionPayloadEnvelope:
 		return version.DataVersionHeze, nil
+	case *izar.ExecutionPayloadEnvelope:
+		return version.DataVersionIzar, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("ExecutionPayloadEnvelope: unsupported view type %T", view)
 	}

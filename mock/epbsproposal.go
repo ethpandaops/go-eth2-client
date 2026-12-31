@@ -79,7 +79,7 @@ func (s *Service) EPBSProposal(ctx context.Context,
 		if proposal.ExecutionPayloadIncluded {
 			proposal.IzarContents = &apiv1izar.BlockContents{
 				Block:                    block,
-				ExecutionPayloadEnvelope: mockHezeExecutionPayloadEnvelope(),
+				ExecutionPayloadEnvelope: mockIzarExecutionPayloadEnvelope(),
 				KZGProofs:                []deneb.KZGProof{},
 				Blobs:                    []deneb.Blob{},
 			}
@@ -147,7 +147,7 @@ func mockIzarBeaconBlock(opts *api.EPBSProposalOpts) *izar.BeaconBlock {
 				BlobKZGCommitments: []deneb.KZGCommitment{},
 			},
 		},
-		ParentExecutionRequests: mockHezeExecutionRequests(),
+		ParentExecutionRequests: &izar.ExecutionRequests{},
 	}
 	if opts.VRFReveal != nil {
 		body.VRFReveal = *opts.VRFReveal
@@ -225,13 +225,7 @@ func mockGloasBeaconBlock(opts *api.EPBSProposalOpts) *gloas.BeaconBlock {
 // otherwise go unnoticed.
 func mockGloasExecutionPayloadEnvelope() *gloas.ExecutionPayloadEnvelope {
 	return &gloas.ExecutionPayloadEnvelope{
-		Payload: &gloas.ExecutionPayload{
-			BaseFeePerGas:   uint256.NewInt(1),
-			ExtraData:       []byte{},
-			Transactions:    []bellatrix.Transaction{},
-			Withdrawals:     []*capella.Withdrawal{},
-			BlockAccessList: []byte{},
-		},
+		Payload:           mockEPBSExecutionPayload(),
 		ExecutionRequests: mockGloasExecutionRequests(),
 	}
 }
@@ -274,5 +268,22 @@ func mockHezeExecutionRequests() *heze.ExecutionRequests {
 		BuilderExits:             []*gloas.BuilderExitRequest{},
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{},
+	}
+}
+
+func mockIzarExecutionPayloadEnvelope() *izar.ExecutionPayloadEnvelope {
+	return &izar.ExecutionPayloadEnvelope{
+		Payload:           mockEPBSExecutionPayload(),
+		ExecutionRequests: &izar.ExecutionRequests{},
+	}
+}
+
+func mockEPBSExecutionPayload() *gloas.ExecutionPayload {
+	return &gloas.ExecutionPayload{
+		BaseFeePerGas:   uint256.NewInt(1),
+		ExtraData:       []byte{},
+		Transactions:    []bellatrix.Transaction{},
+		Withdrawals:     []*capella.Withdrawal{},
+		BlockAccessList: []byte{},
 	}
 }

@@ -91,6 +91,7 @@ type BeaconState struct {
 	BuilderPQRegistrations        []*heze.BuilderPQRegistration
 	AttestingSets                 []*izar.AttestingSet
 	CoreEntryBalance              phase0.Gwei
+	PendingValidatorDeposits      []*izar.PendingValidatorDeposit
 }
 
 // viewType returns the fork-specific schema type pointer used as the view

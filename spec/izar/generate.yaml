@@ -17,6 +17,16 @@ types:
     output: beaconstate_ssz.go
   - name: Builder
     output: builder_ssz.go
+  - name: BuilderDepositRequest
+    output: builderdepositrequest_ssz.go
+  - name: ExecutionPayloadEnvelope
+    output: executionpayloadenvelope_ssz.go
+  - name: ExecutionRequests
+    output: executionrequests_ssz.go
+  - name: PendingValidatorDeposit
+    output: pendingvalidatordeposit_ssz.go
+  - name: ValidatorDepositRequest
+    output: validatordepositrequest_ssz.go
   - name: IndexedAttestation
     output: indexedattestation_ssz.go
   - name: PayloadAttestationMessage

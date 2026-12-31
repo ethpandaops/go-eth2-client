@@ -137,6 +137,7 @@ types:
     views:
       - ../gloas.ExecutionPayloadEnvelope
       - ../heze.ExecutionPayloadEnvelope
+      - ../izar.ExecutionPayloadEnvelope
 
   - name: SignedExecutionPayloadEnvelope
     output: signedexecutionpayloadenvelope_ssz.go
@@ -153,6 +154,7 @@ types:
       - ../electra.ExecutionRequests
       - ../gloas.ExecutionRequests
       - ../heze.ExecutionRequests
+      - ../izar.ExecutionRequests
 
   - name: SignedBeaconBlockHeader
     output: signedbeaconblockheader_ssz.go

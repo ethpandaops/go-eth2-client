@@ -70,8 +70,10 @@ func testSignature(value byte) izar.XMSSSignature {
 	return signature
 }
 
-func testExecutionRequests() *heze.ExecutionRequests {
-	requests := &heze.ExecutionRequests{
+func testExecutionRequests() *izar.ExecutionRequests {
+	requests := &izar.ExecutionRequests{
+		ValidatorDeposits:        []*izar.ValidatorDepositRequest{{PublicKey: izar.XMSSPubKey{1}, Amount: 32}},
+		IzarBuilderDeposits:      []*izar.BuilderDepositRequest{{PublicKey: izar.XMSSPubKey{2}, Amount: 64}},
 		ValidatorPQRegistrations: []*heze.ValidatorPQRegistrationRequest{{}},
 		BuilderPQRegistrations:   []*heze.BuilderPQRegistrationRequest{{}},
 	}
@@ -149,13 +151,13 @@ func TestContainerRoots(t *testing.T) {
 		{
 			name: "SignedExecutionPayloadEnvelope",
 			value: &izar.SignedExecutionPayloadEnvelope{
-				Message: &heze.ExecutionPayloadEnvelope{
+				Message: &izar.ExecutionPayloadEnvelope{
 					Payload:           &gloas.ExecutionPayload{BaseFeePerGas: uint256.NewInt(0)},
 					ExecutionRequests: testExecutionRequests(),
 				},
 			},
 			fresh: func() any { return &izar.SignedExecutionPayloadEnvelope{} },
-			root:  "87c516c31f2f63c562608a0bdc5fa13e82aff101002cc95fea2d147864695c57",
+			root:  "b6964291b563c634cfe905f5f48a964cee1b85590646fb0ed1978ed0a9c5596e",
 		},
 	}
 

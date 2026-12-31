@@ -56,7 +56,7 @@ type beaconStateYAML struct {
 	EarliestExitEpoch             uint64                              `yaml:"earliest_exit_epoch"`
 	ConsolidationBalanceToConsume uint64                              `yaml:"consolidation_balance_to_consume"`
 	EarliestConsolidationEpoch    uint64                              `yaml:"earliest_consolidation_epoch"`
-	PendingDeposits               []*electra.PendingDeposit           `yaml:"pending_deposits"`
+	PendingValidatorDeposits      []*PendingValidatorDeposit          `yaml:"pending_validator_deposits"`
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `yaml:"pending_partial_withdrawals"`
 	PendingConsolidations         []*electra.PendingConsolidation     `yaml:"pending_consolidations"`
 	ProposerLookahead             []uint64                            `yaml:"proposer_lookahead"`
@@ -124,9 +124,9 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		historicalSummaries = []*capella.HistoricalSummary{}
 	}
 
-	pendingDeposits := b.PendingDeposits
-	if pendingDeposits == nil {
-		pendingDeposits = []*electra.PendingDeposit{}
+	pendingValidatorDeposits := b.PendingValidatorDeposits
+	if pendingValidatorDeposits == nil {
+		pendingValidatorDeposits = []*PendingValidatorDeposit{}
 	}
 
 	pendingPartialWithdrawals := b.PendingPartialWithdrawals
@@ -206,7 +206,7 @@ func (b *BeaconState) MarshalYAML() ([]byte, error) {
 		EarliestExitEpoch:             uint64(b.EarliestExitEpoch),
 		ConsolidationBalanceToConsume: uint64(b.ConsolidationBalanceToConsume),
 		EarliestConsolidationEpoch:    uint64(b.EarliestConsolidationEpoch),
-		PendingDeposits:               pendingDeposits,
+		PendingValidatorDeposits:      pendingValidatorDeposits,
 		PendingPartialWithdrawals:     pendingPartialWithdrawals,
 		PendingConsolidations:         pendingConsolidations,
 		ProposerLookahead:             proposerLookahead,

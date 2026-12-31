@@ -129,11 +129,23 @@ func TestConsensusSpec(t *testing.T) {
 		},
 		{
 			name: "ExecutionPayloadEnvelope",
-			s:    &heze.ExecutionPayloadEnvelope{},
+			s:    &izar.ExecutionPayloadEnvelope{},
 		},
 		{
 			name: "ExecutionRequests",
-			s:    &heze.ExecutionRequests{},
+			s:    &izar.ExecutionRequests{},
+		},
+		{
+			name: "BuilderDepositRequest",
+			s:    &izar.BuilderDepositRequest{},
+		},
+		{
+			name: "PendingValidatorDeposit",
+			s:    &izar.PendingValidatorDeposit{},
+		},
+		{
+			name: "ValidatorDepositRequest",
+			s:    &izar.ValidatorDepositRequest{},
 		},
 		{
 			name: "Fork",
@@ -297,7 +309,7 @@ func TestConsensusSpecLimits(t *testing.T) {
 		},
 		{
 			name: "ExecutionRequests",
-			s:    &heze.ExecutionRequests{},
+			s:    &izar.ExecutionRequests{},
 		},
 		{
 			name: "IndexedAttestation",
