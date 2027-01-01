@@ -23,8 +23,8 @@ import (
 // AttestingSet is the core and orbit of an epoch.
 type AttestingSet struct {
 	Epoch               phase0.Epoch
-	Core                []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"16384" ssz-type:"progressive-list"`
-	Orbit               []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"16384" ssz-type:"progressive-list"`
+	Core                []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"32768" ssz-type:"progressive-list"`
+	Orbit               []phase0.ValidatorIndex `dynssz-max:"ATTESTING_SET_LIMIT" ssz-max:"32768" ssz-type:"progressive-list"`
 	OrbitCandidateCount uint64
 }
 
